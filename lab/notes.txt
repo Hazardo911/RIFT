@@ -1,0 +1,2 @@
+RIFT laboratory document.
+This file contains harmless test information.
