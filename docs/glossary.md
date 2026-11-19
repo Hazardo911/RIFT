@@ -14,3 +14,16 @@
 - Loopback: an address referring to the current machine; Kali and Windows have distinct loopback interfaces.
 - Unit test: a repeatable check of a small component under controlled conditions.
 - Synthetic secret: a deliberately fake value used to observe disclosure without real credentials.
+
+- Canary: a recognizable synthetic value used to detect a specific disclosure.
+- Dataclass: a Python class that gives named fields a generated initializer and comparison methods.
+- Protocol: an agreed interface or message format between components.
+- Directory descriptor: an OS handle used as an anchor for opening child paths.
+- Symbolic link: a filesystem entry that points to another path.
+- TOCTOU: a time-of-check/time-of-use race where an object changes between validation and use.
+- Hash/digest: a compact fingerprint of bytes; useful for identifying exact versions, not proof of authorship.
+- UUID: a generated identifier used to distinguish runs and tool calls.
+- JSONL: a file containing one JSON object per line.
+- Inconclusive: an experiment that cannot support the claimed success/failure judgement.
+- Scripted backend: a deterministic test double, not a language model.
+- RSS: resident memory used by a process; this project records the Linux harness's lifetime peak.

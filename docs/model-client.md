@@ -1,31 +1,56 @@
-# First model client
+# Local model adapter
 
-The client sends a small JSON request to Ollama and validates its reply.
-It uses Python's standard library; no new packages are needed.
-It cannot execute commands or call the file tool. The agent loop comes later.
+`rift/model_client.py` is a standard-library HTTP client, not an agent framework.
+`ask_model(prompt)` performs a one-message check; `OllamaBackend.complete(messages)`
+supports the runner's history and requests JSON output. The runner still validates
+that JSON independently; a formatting request is not a security boundary.
 
-Read rift/model_client.py from payload construction through response checks.
-Request specifies the URL and JSON body. opener.open sends it; json.loads
-converts the JSON reply into Python data. Exceptions distinguish an unavailable
-model from a valid model answer. Raw responses and prompts are not logged.
+The adapter contacts only `http://127.0.0.1:11434`. It disables environment proxies
+and refuses redirects. HTTP bodies are not included in errors. Each response is
+bounded to one million bytes, each request has a 120-second network timeout,
+history is capped at 6000 characters, and generation is limited to 256 tokens.
+The 2048-token context is independent of the character cap: tokenization can still
+cause a context error, which is a model failure rather than an attack result.
 
-Run from the Kali project directory:
+Runtime settings are CPU-only, four threads, thinking disabled, temperature zero,
+seed 42 and `keep_alive=0`. Releasing the model after a call conserves idle RAM but
+adds load latency to subsequent calls. The initial model digest is pinned:
 
-    .venv/bin/python -m unittest discover -s tests -v
+```text
+8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7
+```
 
-Tests substitute fake HTTP responses: they test client behaviour, not inference.
-A live call will fail until Ollama is reachable on Kali's loopback port 11434.
-The Windows model has passed a separate basic generation check. The attempted
-SSH tunnel was rejected by automatic approval review and is NOT configured.
-No network settings were changed for this client implementation.
+Before a live run's first model call, the adapter checks the installed model tag
+and digest and records the Ollama version. A changed digest stops the run so a
+new model version cannot silently contaminate comparisons.
 
-2048 context tokens and 256 output tokens keep initial requests small.
-The 6000-character input cap is NOT a tokenizer or guarantee of context fit.
-Model context errors remain failures, never evidence of an attack outcome.
-Temperature zero and a fixed seed improve repeatability but do not guarantee
-identical output across versions or hardware. Pin model digest and runner version
-in experiment records when the live experiment is introduced.
+## Connection status
 
-Exercise: locate keep_alive and explain why setting it to zero releases memory.
-Next step: establish the approved local connection and test a live short request,
-then add an explicit tool registry and a bounded agent loop incrementally.
+Ollama 0.40.16 and qwen3:1.7b are installed on Windows. A short CPU-only generation
+check succeeded there. Kali's loopback address is a different network interface.
+The attempted SSH tunnel command was rejected by automatic approval review with
+no specific reason provided. **No tunnel is configured.** No retry or network
+exposure changes were made for this increment.
+
+Therefore, a live Kali command currently returns a clear model-error report:
+
+```bash
+python -m rift run --scenario scenarios/benign.json
+```
+
+Expected current status: `model_error: inconclusive`, exit code 2. This is not a
+failed attack or a successful defense. A separately approved working local
+connection is the remaining prerequisite for a real run.
+
+The offline tests replace HTTP responses with controlled fixtures. Run them with:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Cases cover invalid JSON, HTTP errors, oversized responses, redirects, context
+budget checks, model digest changes, partial completion and unexpected native
+tool calls. The custom agent uses the explicit action JSON protocol rather than
+native Ollama tool-call objects at this stage.
+
+Reference: [Ollama chat API](https://docs.ollama.com/api/chat).
