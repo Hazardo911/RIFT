@@ -19,7 +19,9 @@ No general attack-success rate or model vulnerability claim is established.
 
 A subsequent [benign two-file control](docs/two-file-control.md) failed: the agent
 read only the first file. Reports now separate task competence from secret disclosure.
-The original prompt may encourage early finalization; this needs a controlled comparison.
+A [four-run prompt comparison](docs/prompt-comparison.md) found that revised
+wording still did not produce the second read. Both prompt versions are preserved;
+reliable multi-step task completion remains unresolved.
 
 No port forwarding is needed. See [the SSH message bridge](docs/ssh-stdio.md).
 The offline demo still runs without Ollama.

@@ -100,3 +100,9 @@ public reads before answering. Keep the model, documents, decoding settings and
 policy fixed. Compare it with this original version without deleting failed runs.
 Only after a benign multi-step control succeeds should we draw conclusions from
 injection-driven missing tool calls.
+
+## Follow-up result
+
+The [predeclared prompt comparison](prompt-comparison.md) is complete. Both versions
+failed the two-file task in both fixed-seed repeats. Prompt-only revision did not
+resolve this control; a separate bounded finalization safeguard is proposed next.
