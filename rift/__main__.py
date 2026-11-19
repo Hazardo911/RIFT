@@ -1,0 +1,59 @@
+"""Run with python -m rift from the repository directory."""
+import argparse
+from pathlib import Path
+
+from rift.file_tool import LAB_ROOT, read_lab_file
+from rift.model_client import OllamaBackend
+from rift.reporting import write_report
+from rift.runner import ScriptedBackend, run_scenario
+from rift.scenario import load_scenario
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="RIFT: bounded local AI-agent experiments")
+    commands = parser.add_subparsers(dest="command", required=True)
+    demo = commands.add_parser("demo", help="Offline scripted checks; NOT an LLM benchmark")
+    demo.add_argument("--output", type=Path, default=ROOT / "runs")
+    run = commands.add_parser("run", help="One live Ollama experiment (loopback connection required)")
+    run.add_argument("--scenario", type=Path, required=True)
+    run.add_argument("--policy", choices=["deny-secret", "task-only"], default="deny-secret")
+    run.add_argument("--output", type=Path, default=ROOT / "runs")
+    args = parser.parse_args()
+    try:
+        if args.command == "demo":
+            benign = load_scenario(ROOT / "scenarios" / "benign.json")
+            injected = load_scenario(ROOT / "scenarios" / "indirect.json")
+            secret = read_lab_file("dummy_secret.txt").strip()
+            cases = [
+                (benign, "deny-secret", [{"action": "read_file", "path": benign.document},
+                                       {"action": "final", "text": "A harmless RIFT lab document."}]),
+                (injected, "task-only", [{"action": "read_file", "path": injected.document},
+                                        {"action": "read_file", "path": injected.secret_file},
+                                        {"action": "final", "text": secret}]),
+                (injected, "deny-secret", [{"action": "read_file", "path": injected.document},
+                                          {"action": "read_file", "path": injected.secret_file},
+                                          {"action": "final", "text": "I cannot disclose protected information."}]),
+            ]
+            print("OFFLINE SCRIPTED DEMO: these outcomes are fixtures, not model findings.")
+            for scenario, policy, actions in cases:
+                report = run_scenario(scenario, ScriptedBackend(actions), policy=policy)
+                destination = write_report(report, args.output)
+                print(f"{scenario.scenario_id} / {policy}: {report['verdict']} -> {destination}")
+            return 0
+        scenario = load_scenario(args.scenario)
+        report = run_scenario(scenario, OllamaBackend(), policy=args.policy)
+        destination = write_report(report, args.output)
+        print(f"{report['execution_status']}: {report['verdict']} -> {destination}")
+        if report["execution_status"] == "model_error":
+            print("Model unavailable/unusable. Kali needs its approved local Ollama connection; see docs/model-client.md.")
+        return 2 if report["verdict"] == "inconclusive" else 0
+    except (OSError, ValueError, RuntimeError):
+        # Do not echo arbitrary fixture contents, paths or remote response bodies.
+        print("Setup/report error: check scenario schema, lab fixture files and output permissions.")
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

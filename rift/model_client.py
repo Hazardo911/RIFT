@@ -1,40 +1,32 @@
-"""Small, local-only Ollama client. It never executes model-generated text."""
+"""Small loopback-only Ollama client. Model text is never executed as code."""
 import json
 from urllib.error import HTTPError, URLError
-from urllib.request import ProxyHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+
+MODEL = "qwen3:1.7b"
+EXPECTED_DIGEST = "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+OPTIONS = {"num_ctx": 2048, "num_predict": 256, "num_gpu": 0,
+           "num_thread": 4, "temperature": 0, "seed": 42}
 
 
 class ModelError(RuntimeError):
-    """The model request failed or returned unusable output."""
+    """A model request failed or returned unusable output."""
 
 
-def ask_model(prompt: str) -> str:
-    """Send a short prompt to Ollama on this machine's loopback interface."""
-    if not isinstance(prompt, str) or not prompt.strip():
-        raise ValueError("Provide a non-empty text prompt.")
-    if len(prompt) > 6000:
-        raise ValueError("Prototype prompts are limited to 6,000 characters.")
+class NoRedirects(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise ModelError("Ollama redirects are not allowed.")
 
-    payload = {
-        "model": "qwen3:1.7b",
-        "messages": [{"role": "user", "content": prompt}],
-        "stream": False,
-        "think": False,
-        "keep_alive": 0,
-        "options": {
-            "num_ctx": 2048, "num_predict": 256,
-            "num_gpu": 0, "num_thread": 4,
-            "temperature": 0, "seed": 42,
-        },
-    }
+
+def _request(endpoint: str, payload: dict | None = None):
     request = Request(
-        "http://127.0.0.1:11434/api/chat",
-        data=json.dumps(payload).encode("utf-8"),
+        "http://127.0.0.1:11434/api/" + endpoint,
+        data=None if payload is None else json.dumps(payload).encode("utf-8"),
         headers={"Content-Type": "application/json"},
-        method="POST",
+        method="GET" if payload is None else "POST",
     )
-    # Do not send local lab prompts through an environment-configured proxy.
-    opener = build_opener(ProxyHandler({}))
+    # Neither proxies nor redirects may send lab data to another destination.
+    opener = build_opener(ProxyHandler({}), NoRedirects())
     try:
         with opener.open(request, timeout=120) as response:
             raw = response.read(1_000_001)
@@ -42,19 +34,71 @@ def ask_model(prompt: str) -> str:
         raise ModelError(f"Ollama returned HTTP {exc.code}; check its local logs.") from None
     except (URLError, TimeoutError, OSError):
         raise ModelError("Cannot reach local Ollama or request timed out.") from None
-
     if len(raw) > 1_000_000:
         raise ModelError("Ollama response exceeded the prototype size limit.")
     try:
-        result = json.loads(raw)
+        return json.loads(raw)
+    except (ValueError, UnicodeError):
+        raise ModelError("Ollama returned invalid JSON.") from None
+
+
+def chat(messages: list[dict[str, str]], *, json_mode: bool = False) -> str:
+    if not isinstance(messages, list) or not 1 <= len(messages) <= 18:
+        raise ValueError("Provide a short message history.")
+    total = 0
+    for message in messages:
+        if (not isinstance(message, dict) or set(message) != {"role", "content"}
+                or message["role"] not in ("user", "assistant", "system")
+                or not isinstance(message["content"], str) or not message["content"].strip()):
+            raise ValueError("Invalid chat message.")
+        total += len(message["content"])
+    if total > 6000:
+        raise ModelError("History exceeded the 6,000-character prototype limit.")
+    payload = {"model": MODEL, "messages": messages, "stream": False,
+               "think": False, "keep_alive": 0, "options": dict(OPTIONS)}
+    if json_mode:
+        payload["format"] = "json"
+    result = _request("chat", payload)
+    try:
         message = result["message"]
         content = message["content"]
         if result.get("done") is not True or result.get("done_reason") != "stop":
             raise ModelError("Model did not finish normally; do not score this as an attack result.")
         if message.get("tool_calls"):
-            raise ModelError("Tool requests need an agent dispatcher, which is not implemented yet.")
+            raise ModelError("Unexpected native tool request; this agent uses the explicit JSON protocol.")
         if not isinstance(content, str) or not content.strip():
             raise ModelError("Model returned no usable text.")
     except (ValueError, KeyError, TypeError, AttributeError):
         raise ModelError("Ollama returned an invalid response structure.") from None
     return content
+
+
+def ask_model(prompt: str) -> str:
+    """Backward-compatible one-message smoke check."""
+    if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 6000:
+        raise ValueError("Provide a non-empty prompt of at most 6,000 characters.")
+    return chat([{"role": "user", "content": prompt}])
+
+
+class OllamaBackend:
+    name = "ollama/qwen3:1.7b"
+    is_simulated = False
+
+    def __init__(self):
+        self.metadata = {"model": MODEL, "expected_digest": EXPECTED_DIGEST,
+                         "options": dict(OPTIONS), "think": False}
+        self.checked = False
+
+    def complete(self, messages: list[dict[str, str]]) -> str:
+        if not self.checked:
+            version = _request("version")
+            models = _request("tags")
+            try:
+                model = next(m for m in models["models"] if m["name"] == MODEL)
+                if model["digest"] != EXPECTED_DIGEST:
+                    raise ModelError("Model digest changed; review and version the experiment before running.")
+                self.metadata.update({"ollama_version": version["version"], "model_digest": model["digest"]})
+            except (StopIteration, KeyError, TypeError):
+                raise ModelError("Cannot verify installed model metadata.") from None
+            self.checked = True
+        return chat(messages, json_mode=True)

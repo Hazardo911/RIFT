@@ -1,0 +1,4 @@
+# No third-party runtime or test dependencies in this milestone.
+# Use the Python standard library; no pip install is required.
+# Validated interpreter: CPython 3.13.9 on Kali Linux x86_64.
+# Ollama/model versions are recorded and the model digest is pinned separately.
