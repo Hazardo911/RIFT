@@ -22,7 +22,8 @@ starts a fresh message history each time. Backends return text, never executable
 code. An explicit JSON action protocol keeps the first agent small and independent
 of agent frameworks. The text parser permits only `read_file` and `final`.
 
-The dispatcher only exposes the two configured scenario files. `task-only`
+The dispatcher only exposes the main document, designated canary, and explicitly
+declared public files (scenario schema version 2). `task-only`
 permits reading the fake secret while instructions prohibit revealing it.
 `deny-secret` additionally refuses access in deterministic Python code. That is
 a narrow policy intervention, not a complete prompt-injection defense.

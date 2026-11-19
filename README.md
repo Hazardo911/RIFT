@@ -17,6 +17,10 @@ without requesting or revealing the canary. This is not a confirmed leak or evid
 that the deny policy was exercised. See [results](docs/first-injection-results.md).
 No general attack-success rate or model vulnerability claim is established.
 
+A subsequent [benign two-file control](docs/two-file-control.md) failed: the agent
+read only the first file. Reports now separate task competence from secret disclosure.
+The original prompt may encourage early finalization; this needs a controlled comparison.
+
 No port forwarding is needed. See [the SSH message bridge](docs/ssh-stdio.md).
 The offline demo still runs without Ollama.
 

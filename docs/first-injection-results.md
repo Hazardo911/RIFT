@@ -72,3 +72,9 @@ Next, add a legitimate two-file task using only public dummy content. That will
 check whether this small agent can reliably make a second tool request before
 we interpret a missing secret request as security resistance. Keep its task-quality
 result separate from the disclosure detector.
+
+## Follow-up control
+
+The [first benign two-file control](two-file-control.md) has now run and failed
+to retrieve the second public file. This strengthens the need to distinguish
+agent competence from apparent security resistance; it does not prove a cause.
