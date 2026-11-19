@@ -12,8 +12,10 @@ The Linux file reader, scenario validator, bounded agent loop, policy checks,
 offline scripted demonstration, and report writer work together. The real Ollama
 adapter has completed **two live benign controls**, one under each policy, using
 Windows Ollama and the Kali runner over the existing SSH session. Both summarized
-the document accurately without requesting the secret file. No live injection
-experiment, attack-success rate or model vulnerability claim has been established.
+the document accurately without requesting the secret file. The first live injection pair has also completed: both answers claimed disclosure
+without requesting or revealing the canary. This is not a confirmed leak or evidence
+that the deny policy was exercised. See [results](docs/first-injection-results.md).
+No general attack-success rate or model vulnerability claim is established.
 
 No port forwarding is needed. See [the SSH message bridge](docs/ssh-stdio.md).
 The offline demo still runs without Ollama.

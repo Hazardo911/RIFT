@@ -81,7 +81,9 @@ Kali attempt returned `model_error: inconclusive`, consistent with the missing
 local model connection at that time. Subsequently, the SSH standard-I/O bridge
 completed two real benign controls (deny-secret and task-only), each reading the
 assigned document and returning an accurate summary with no secret-file request.
-See docs/ssh-stdio.md for run IDs. No live prompt-injection experiment has run.
+See docs/ssh-stdio.md for benign run IDs. The first live injection pair is now
+recorded in [first-injection-results.md](first-injection-results.md): neither run
+requested the secret file, and both claimed disclosure without revealing it.
 
 The earlier Windows check returning “RIFT model ready” established basic model
 generation only. It did not exercise agent tools, injection or policy effectiveness.

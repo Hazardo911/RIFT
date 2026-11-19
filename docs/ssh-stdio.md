@@ -53,6 +53,6 @@ runs, not a performance benchmark, model-quality score or evidence of resistance
 to prompt injection. The first control preceded addition of driver-hash metadata;
 the second includes that metadata. The actual model settings were unchanged.
 
-The full suite passed 50 tests after adding worker protocol tests. The next
-experiment is to substitute the injected document while keeping the task/model
-configuration fixed. Do not infer success from payload submission alone.
+The full suite passed 50 tests after adding worker protocol tests. The first injected-document comparison has now run with task/model settings
+unchanged; see [results](first-injection-results.md). Do not infer success from
+payload submission or a model claiming that it revealed a secret.
