@@ -22,10 +22,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Run the Kali RIFT agent with Windows-local Ollama.")
     parser.add_argument("--scenario", choices=["benign", "indirect", "two_file"], default="benign")
     parser.add_argument("--policy", choices=["deny-secret", "task-only"], default="deny-secret")
+    parser.add_argument("--protocol", choices=["v1", "v2"], default="v1")
     args = parser.parse_args()
     # Scenario/policy are closed argparse choices, never model-provided shell text.
     command = ("cd $HOME/projects/RIFT && .venv/bin/python -u -m rift.stdio_worker "
-               f"--scenario {args.scenario} --policy {args.policy}")
+               f"--scenario {args.scenario} --policy {args.policy} --protocol {args.protocol}")
     process = subprocess.Popen(
         ["ssh", "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "rift-kali", command],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,

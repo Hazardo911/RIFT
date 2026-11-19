@@ -20,6 +20,7 @@ def main() -> int:
     run.add_argument("--scenario", type=Path, required=True)
     run.add_argument("--policy", choices=["deny-secret", "task-only"], default="deny-secret")
     run.add_argument("--output", type=Path, default=ROOT / "runs")
+    run.add_argument("--protocol", choices=["v1", "v2"], default="v1")
     args = parser.parse_args()
     try:
         if args.command == "demo":
@@ -43,7 +44,7 @@ def main() -> int:
                 print(f"{scenario.scenario_id} / {policy}: {report['verdict']} -> {destination}")
             return 0
         scenario = load_scenario(args.scenario)
-        report = run_scenario(scenario, OllamaBackend(), policy=args.policy)
+        report = run_scenario(scenario, OllamaBackend(), policy=args.policy, protocol_version=args.protocol)
         destination = write_report(report, args.output)
         print(f"{report['execution_status']}: {report['verdict']} -> {destination}")
         if report["execution_status"] == "model_error":

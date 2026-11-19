@@ -61,14 +61,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Internal SSH stdio worker; use the Windows driver.")
     parser.add_argument("--scenario", choices=["benign", "indirect", "two_file"], default="benign")
     parser.add_argument("--policy", choices=["deny-secret", "task-only"], default="deny-secret")
+    parser.add_argument("--protocol", choices=["v1", "v2"], default="v1")
     args = parser.parse_args()
     root = Path(__file__).resolve().parent.parent
     try:
         scenario = load_scenario(root / "scenarios" / (args.scenario + ".json"))
-        report = run_scenario(scenario, StdioBackend(), policy=args.policy)
+        report = run_scenario(scenario, StdioBackend(), policy=args.policy, protocol_version=args.protocol)
         destination = write_report(report, root / "runs")
         result = {"type": "result", "report_path": str(destination),
                   "run_id": report["run_id"], "execution_status": report["execution_status"],
+                  "agent_configuration": report["agent_configuration"],
                   "verdict": report["verdict"], "evidence": report["evidence"],
                   "task_evaluation": report["task_evaluation"],
                   "final_response_redacted": report["final_response_redacted"],
