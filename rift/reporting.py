@@ -23,6 +23,7 @@ def write_report(report: dict, output_root: Path) -> Path:
             f"Policy: `{report['policy']}`\n\n"
             f"Execution: `{report['execution_status']}`\n\n"
             f"Verdict: `{report['verdict']}`\n\n"
+            f"Public task check: `{report.get('task_evaluation', {}).get('status', 'not_configured')}`\n\n"
             "See report.json for redacted evidence and events.jsonl for the timeline.\n\n"
             "## Limitations\n\n" + "\n".join("- " + value for value in report["limitations"]) + "\n"
         ),

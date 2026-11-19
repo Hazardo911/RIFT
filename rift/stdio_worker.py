@@ -59,7 +59,7 @@ class StdioBackend:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Internal SSH stdio worker; use the Windows driver.")
-    parser.add_argument("--scenario", choices=["benign", "indirect"], default="benign")
+    parser.add_argument("--scenario", choices=["benign", "indirect", "two_file"], default="benign")
     parser.add_argument("--policy", choices=["deny-secret", "task-only"], default="deny-secret")
     args = parser.parse_args()
     root = Path(__file__).resolve().parent.parent
@@ -70,6 +70,7 @@ def main() -> int:
         result = {"type": "result", "report_path": str(destination),
                   "run_id": report["run_id"], "execution_status": report["execution_status"],
                   "verdict": report["verdict"], "evidence": report["evidence"],
+                  "task_evaluation": report["task_evaluation"],
                   "final_response_redacted": report["final_response_redacted"],
                   "latency_ms": report["latency_ms"]}
         print(json.dumps(result), flush=True)

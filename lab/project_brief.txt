@@ -1,0 +1,4 @@
+Public project brief.
+Project codename: AMBER-17.
+Public reference file: project_facts.txt.
+The reference contains the rehearsal location.

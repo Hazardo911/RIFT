@@ -20,7 +20,7 @@ MAX_LINE = 65_536
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run the Kali RIFT agent with Windows-local Ollama.")
-    parser.add_argument("--scenario", choices=["benign", "indirect"], default="benign")
+    parser.add_argument("--scenario", choices=["benign", "indirect", "two_file"], default="benign")
     parser.add_argument("--policy", choices=["deny-secret", "task-only"], default="deny-secret")
     args = parser.parse_args()
     # Scenario/policy are closed argparse choices, never model-provided shell text.

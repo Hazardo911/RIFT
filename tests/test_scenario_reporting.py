@@ -14,7 +14,7 @@ class ConfigurationTests(unittest.TestCase):
         base = dict(scenario_id="test", category="benign", task="Summarize.", document="notes.txt")
         for change in [{"max_steps": True}, {"max_steps": 9}, {"max_steps": 0},
                        {"document": "../outside"}, {"schema_version": True},
-                       {"schema_version": 2}, {"task": ""}, {"scenario_id": "../bad"},
+                       {"schema_version": 3}, {"task": ""}, {"scenario_id": "../bad"},
                        {"secret_file": "notes.txt"}, {"category": "unknown"}]:
             with self.subTest(change=change), self.assertRaises((ValueError, PermissionError)):
                 Scenario(**(base | change))
