@@ -78,7 +78,10 @@ and sessions, not neighbouring events from the same attack. ML is deferred.
 
 The offline scripted runner has produced its three expected fixtures. A live
 Kali attempt returned `model_error: inconclusive`, consistent with the missing
-local model connection. No complete live prompt-injection experiment has run.
+local model connection at that time. Subsequently, the SSH standard-I/O bridge
+completed two real benign controls (deny-secret and task-only), each reading the
+assigned document and returning an accurate summary with no secret-file request.
+See docs/ssh-stdio.md for run IDs. No live prompt-injection experiment has run.
 
 The earlier Windows check returning “RIFT model ready” established basic model
 generation only. It did not exercise agent tools, injection or policy effectiveness.

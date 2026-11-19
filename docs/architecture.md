@@ -45,7 +45,8 @@ secret values, arbitrary requested paths, HTTP error bodies or tool contents.
 - Exact-value redaction is intended for the known synthetic canary only. It is
   not a general detector of real personal data or encoded secrets.
 - The HTTP client contacts only local port 11434, without redirects or proxies.
-  On Kali, that means Kali's loopback, not Windows'. No tunnel has been installed.
+  The Windows driver calls Windows loopback; the Kali worker exchanges bounded JSON
+  over the existing authenticated SSH session. No forwarding or new listener is used.
 
 ## Reproducibility
 
@@ -61,7 +62,7 @@ Windows model server. End-to-end resource claims require measuring both systems.
 
 ## Next modules, deliberately deferred
 
-1. Verified live connection and a benign tool-use control.
+1. Live connection and both benign policy controls are verified; next inspect paired injected runs.
 2. Small paired experiments across both policies, with failures reported separately.
 3. Versioned payload variants and richer evidence evaluators.
 4. RAG retrieval, local mock HTTP and restricted command tools in isolated labs.

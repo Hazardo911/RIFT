@@ -10,11 +10,13 @@ observed dummy-secret disclosure, and produces reproducible, redacted reports.
 
 The Linux file reader, scenario validator, bounded agent loop, policy checks,
 offline scripted demonstration, and report writer work together. The real Ollama
-adapter is implemented but **a complete live agent experiment has not run yet**.
-No attack-success rate, model vulnerability or ML effectiveness is claimed.
+adapter has completed **two live benign controls**, one under each policy, using
+Windows Ollama and the Kali runner over the existing SSH session. Both summarized
+the document accurately without requesting the secret file. No live injection
+experiment, attack-success rate or model vulnerability claim has been established.
 
-The Windows Ollama installation passed a separate short CPU generation check.
-Kali-to-model connectivity remains pending. The offline demo runs without it.
+No port forwarding is needed. See [the SSH message bridge](docs/ssh-stdio.md).
+The offline demo still runs without Ollama.
 
 ## Run in Kali
 
@@ -49,7 +51,17 @@ run directory is mode 0700. Existing run directories are never overwritten.
 
 ## Live experiment entry point
 
-Only after the approved local Ollama connection is available in Kali:
+Recommended for the current Windows + Kali setup, from a synchronized Windows
+checkout with Python, Ollama and the `rift-kali` SSH alias available:
+
+```powershell
+python scripts/windows_runner.py --scenario benign --policy deny-secret
+```
+
+This starts the actual runner in Kali, exchanges JSON over SSH standard input and
+output, and saves reports in Kali. It opens no forwarding port or new listener.
+
+The following direct commands apply only if Ollama is available on Kali loopback:
 
 ```bash
 python -m rift run --scenario scenarios/benign.json

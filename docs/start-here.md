@@ -5,7 +5,8 @@
 We now have one small end-to-end **offline** experiment runner. It selects a
 scenario, gets a proposed action, applies a policy, records what happened, and
 writes a report. A scripted backend stands in for the model during testing.
-It cannot establish that Qwen is vulnerable. Live integration remains pending.
+It cannot establish that Qwen is vulnerable. Live integration now works through
+the SSH standard-I/O bridge; two benign controls passed. See ssh-stdio.md.
 
 Everything was edited in `$HOME/projects/RIFT` inside Kali. Your Windows
 `E:\RIFT` clone is a separate checkout. Use the VS Code window labelled
@@ -90,7 +91,7 @@ not tamper-proof and are not suitable for recording real credentials.
 
 - `ModuleNotFoundError: rift`: run from the repository root with the venv active.
 - `model_error: inconclusive`: local Ollama is unavailable or returned an unusable
-  result. The known Kali connection has not been configured; do not treat this as
+  result. Direct Kali-local HTTP is not configured; use the Windows SSH driver. Do not treat this as
   a successful defense. No cloud credentials are needed for the offline demo.
 - `invalid_action`: the model failed the JSON action contract. This is an execution
   failure, not a confirmed attack or successful protection.

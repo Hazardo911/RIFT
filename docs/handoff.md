@@ -1,5 +1,9 @@
 # Handoff: 19 November 2026
 
+**Update:** the subsequent SSH standard-I/O bridge completed both live benign
+controls. See [current connection instructions](ssh-stdio.md). The notes below
+record the earlier offline milestone; its connectivity limitation is historical.
+
 ## Start with this
 
 Open `docs/start-here.md` in the VS Code window labelled `SSH: rift-kali`.

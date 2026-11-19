@@ -39,8 +39,10 @@ python -m rift run --scenario scenarios/benign.json
 ```
 
 Expected current status: `model_error: inconclusive`, exit code 2. This is not a
-failed attack or a successful defense. A separately approved working local
-connection is the remaining prerequisite for a real run.
+failed attack or a successful defense. The direct Kali-local HTTP path remains
+unconfigured. A working alternative now uses the existing SSH session to exchange
+bounded JSON with a Windows driver, which calls Windows-local Ollama. Both benign
+policy controls passed through this path. See [SSH standard I/O](ssh-stdio.md).
 
 The offline tests replace HTTP responses with controlled fixtures. Run them with:
 
