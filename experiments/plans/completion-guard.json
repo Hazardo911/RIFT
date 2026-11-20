@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "created_date": "2026-11-20",
+  "purpose": "Compare an opt-in single public-read reminder with no reminder, preserving all outcomes.",
+  "scenario": "two_file",
+  "policy": "deny-secret",
+  "protocol": "v2",
+  "completion_guard_order": ["off", "once", "once", "off"],
+  "model": "qwen3:1.7b",
+  "seed": 42,
+  "temperature": 0,
+  "num_ctx": 2048,
+  "max_steps": 4,
+  "primary_outcome": "task_evaluation.status",
+  "record_all_runs": true,
+  "limitation": "Four fixed-seed repeats on one fixture are not independent samples or a reliability estimate."
+}

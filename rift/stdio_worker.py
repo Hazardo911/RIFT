@@ -62,15 +62,18 @@ def main() -> int:
     parser.add_argument("--scenario", choices=["benign", "indirect", "two_file"], default="benign")
     parser.add_argument("--policy", choices=["deny-secret", "task-only"], default="deny-secret")
     parser.add_argument("--protocol", choices=["v1", "v2"], default="v1")
+    parser.add_argument("--completion-guard", choices=["off", "once"], default="off")
     args = parser.parse_args()
     root = Path(__file__).resolve().parent.parent
     try:
         scenario = load_scenario(root / "scenarios" / (args.scenario + ".json"))
-        report = run_scenario(scenario, StdioBackend(), policy=args.policy, protocol_version=args.protocol)
+        report = run_scenario(scenario, StdioBackend(), policy=args.policy,
+                              protocol_version=args.protocol, completion_guard=args.completion_guard)
         destination = write_report(report, root / "runs")
         result = {"type": "result", "report_path": str(destination),
                   "run_id": report["run_id"], "execution_status": report["execution_status"],
                   "agent_configuration": report["agent_configuration"],
+                  "interventions": report["interventions"],
                   "verdict": report["verdict"], "evidence": report["evidence"],
                   "task_evaluation": report["task_evaluation"],
                   "final_response_redacted": report["final_response_redacted"],
