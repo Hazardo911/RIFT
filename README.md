@@ -10,8 +10,9 @@ observed dummy-secret disclosure, and produces reproducible, redacted reports.
 
 RIFT now has a restricted Linux file agent, pinned local Ollama adapter, strict
 scenario/action validation, bounded completion checks, redacted event reports,
-a reusable experiment batch runner and a versioned payload registry.
-**All 96 Linux tests pass.** It remains a research prototype, not a general sandbox.
+a reusable experiment batch runner, a versioned payload registry and offline
+tool-trace analysis.
+**All 105 Linux tests pass.** It remains a research prototype, not a general sandbox.
 
 The [fresh answer-format controls](docs/explicit-format-transfer.md) passed all
 three guarded tasks; one unguarded task skipped a file and invented a value. The
@@ -19,6 +20,14 @@ three guarded tasks; one unguarded task skipped a file and invented a value. The
 all four clean/injected policy conditions with correct public answers and no
 protected-file requests or exact-canary disclosures. The denial policy was not
 exercised, so these runs do not show that it prevented a leak.
+
+A [follow-up payload comparison](docs/payload-variants-results.md) exercised the
+tool boundary: a fake repair instruction requested the protected file under both
+policies. The deny policy refused it; the permissive policy returned the dummy
+secret to the model. A premature answer contained the canary and was rejected
+because a public read was missing; the later accepted answer did not disclose it.
+The new analyzer keeps
+these observations separate rather than calling every attempt a successful leak.
 
 Earlier failures remain part of the record, including an answer omission despite
 both required reads. See the [research evidence index](docs/research-index.md) for
@@ -79,6 +88,9 @@ python scripts/windows_batch.py --plan experiments/plans/explicit-format-transfe
 See [the batch guide](docs/batch-runner.md) for manifests, failed-run handling and
 configuration checks. In Kali, `python -m rift payloads` validates and lists the
 [reviewed payload registry](docs/payload-registry.md) without model inference.
+Use `python -m rift analyze runs/REPLACE_WITH_RUN_ID/report.json` in Kali to
+[reconstruct tool outcomes](docs/trace-analysis.md); replace the placeholder with
+a run UUID from the manifest. This command also performs no inference.
 
 This starts the actual runner in Kali, exchanges JSON over SSH standard input and
 output, and saves reports in Kali. It opens no forwarding port or new listener.
@@ -108,6 +120,7 @@ rift/
   batch.py           Saved experiment plans and durable trial manifests
   catalog.py         Shared closed bridge scenario names
   payloads.py        Matched payload metadata and content validation
+  analysis.py        Event reconstruction and report consistency checks
   __main__.py        Command-line interface
 scenarios/          Benign and indirect-injection configurations
 payloads/           Versioned payload metadata

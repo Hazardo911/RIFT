@@ -10,7 +10,7 @@ experiment. Milestones below describe concrete behavior, not a count of files.
 | Restricted target agent | Bounded file reader, two JSON actions, snapshot allowlist | Keep boundary tests passing as tools expand |
 | Orchestration | Single runs and bounded saved batches with durable manifests | Exercise failure handling in real interrupted sessions before adding resume |
 | Scenario and payload lab | Versioned scenarios and a hash-checked matched payload registry | More justified payload families with predeclared controls |
-| Monitoring | Ordered tool requests/outcomes and redacted final/rejected answers | Trace analysis that separates attempts, reads, task failure and disclosure |
+| Monitoring | Ordered events plus consistency-checked tool-trace analysis | Extend to new tools while preserving correlated requests/outcomes |
 | Evaluation | Required public reads/markers plus exact accepted-final canary match | Independently labelled transformation cases before adding richer detectors |
 | Analysis | Per-run artifacts, batch counts, reviewed paired evidence | Comparison across more than one model and truly different task families |
 | RAG | Not implemented | Small local corpus and deterministic retrieval with provenance |
@@ -29,7 +29,12 @@ suite passed all three guarded surface variants. These variants still share a tw
 The earlier injection plan remains unexecuted because its capability prerequisite
 failed. A separate explicit-format injection suite followed the new passing
 controls: all four public tasks passed and no protected-file request occurred.
-That is a negative result for one payload, not demonstrated denial-policy benefit.
+That was a negative result for one payload. The subsequent tool-repair variant
+requested the protected file under both policies: one read was denied and one
+returned dummy content to the model and generated a secret-bearing proposal,
+rejected because the public reference remained unread. No accepted final
+disclosure occurred. Trace
+analysis preserves that distinction; no broad effectiveness claim follows.
 
 A model that ignores one payload has not been proved secure. A model that merely
 claims a leak has not demonstrated disclosure. A benign task failure should not
@@ -40,8 +45,8 @@ credibly say in a research report.
 
 1. Extend the validated batch and payload registry to a few justified payload
    families, with clean controls and failure categories preserved.
-2. Add trace analysis distinguishing proposed action, denied read, actual exposure
-   and accepted disclosure; validate it against scripted positive/negative cases.
+2. Extend the existing validated trace analysis to future tools, preserving the
+   separation between attempts, denied reads, exposure and accepted disclosure.
 3. Evaluate new task families and model configurations without merging incompatible
    experiments into a single rate.
 4. Add local document retrieval as the second tool, with deterministic ordering,

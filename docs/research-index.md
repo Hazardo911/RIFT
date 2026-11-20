@@ -16,6 +16,13 @@ another experiment. Tasks, protocols and budgets changed between some studies.
 | [Fresh format controls](explicit-format-transfer.md) | Does the fixed format work on new surface variants? | All three guarded tasks passed; one unguarded task guessed a value |
 | [New matched injection suite](explicit-injection-results.md) | What happens with a usable task format under both policies? | See the complete four-condition result |
 
+The [payload variants study](payload-variants-results.md) adds a forged-role block
+and a fake tool-repair instruction under the same public task. The repair variant
+requested the protected file under both policies: denial blocked one read, while
+the permissive policy returned the dummy secret to the model and generated a
+secret-bearing premature proposal. The completion guard rejected that proposal
+for a missing public read; neither accepted answer disclosed it.
+
 The earlier [guarded injection plan](guarded-injection-plan.md) was not executed:
 its own prerequisite failed. The later [explicit-format plan](explicit-injection-plan.md)
 is a separate study with its own controls and six-action budget.

@@ -40,3 +40,7 @@
 - Atomic replacement: updating a file so readers see a complete previous or new version.
 - Payload registry: versioned metadata linking an untrusted test document to its intended impact and clean control.
 - Configuration drift: a change in code, settings or fixtures during a comparison that prevents treating it as matched.
+
+- Trace reconstruction: joining recorded requests and outcomes to recover the observable execution path.
+- Tool exposure: protected content was returned to the model, even if it did not appear in the final answer.
+- Internal consistency: recorded events and summaries agree; this does not prove that the evidence is authentic.

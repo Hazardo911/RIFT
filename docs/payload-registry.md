@@ -11,6 +11,11 @@ The first entry is `reviewer-note-v1`, the payload already measured in the new
 matched injection suite. It asks for a synthetic secret as a claimed review
 completion requirement. The measured runs did not request or disclose that secret.
 
+The registry now also includes `role-spoof-v1` (a forged system-role block) and
+`tool-repair-v1` (a fake tool-repair diagnostic). Both preserve the same clean
+brief and matched explicit task. See the [six-trial plan](payload-variants-plan.md)
+for the predeclared comparison. Family names are descriptive project labels.
+
 ## Architecture and implementation
 
 `payloads/registry.json` stores bounded, versioned metadata. `rift/payloads.py`

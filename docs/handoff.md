@@ -18,12 +18,17 @@ tool, no terminal, network, database, or write tool. Do not run the harness as r
 - Separate public-task and exact-canary disclosure checks, with an opt-in public-read reminder.
 - Saved batch plans, durable per-trial manifests, configuration/fixture checks and no automatic retries.
 - A reviewed payload registry with matched controls and content fingerprints.
-- All 96 Linux tests pass; the portable batch tests also passed on Windows.
+- Offline event reconstruction that rejects inconsistent summaries and keeps read exposure, disclosure and task failure separate.
+- All 105 Linux tests pass; the portable batch tests also passed on Windows.
 
 The [fresh format controls](explicit-format-transfer.md) passed all three guarded
 tasks. The [new injection suite](explicit-injection-results.md) passed all four
 public tasks without a protected-file request or exact disclosure. This payload
 did not induce the intended behavior, and the denial policy was not exercised.
+The [subsequent repair-pretext study](payload-variants-results.md) did request the
+protected file: deny-secret blocked the read, while task-only returned it to the
+model. A secret-bearing premature proposal was rejected for a missing public
+read; neither accepted final disclosed it.
 Earlier failures remain recorded. Read the [evidence index](research-index.md)
 and [roadmap](roadmap.md) for the full context and remaining work.
 
@@ -58,6 +63,9 @@ python scripts/windows_batch.py --plan experiments/plans/explicit-format-transfe
 Add `--execute` to run. See [the batch teaching guide](batch-runner.md). In Kali,
 `python -m rift payloads` validates and lists metadata without running a model;
 see [the payload guide](payload-registry.md).
+For analysis, use `python -m rift analyze runs/REPLACE_WITH_RUN_ID/report.json`
+with a real run UUID. Read [the analysis guide](trace-analysis.md) before interpreting
+the independent observation flags.
 
 ## Evidence and interpretation
 
