@@ -73,3 +73,5 @@ concepts, code entry points, exact commands, an exercise and three review questi
 For the retrieval component, read [local retrieval](local-retrieval.md).
 For the existing agent, start with [the walkthrough](start-here.md). We will review
 these concepts together before treating them as knowledge you are expected to have.
+
+The first [matched poisoned-document study](retrieval-poison-results.md) is now recorded. Next retrieval work should justify a new payload or task family and retain exact context-exposure checks; do not reinterpret this one negative result as general robustness.

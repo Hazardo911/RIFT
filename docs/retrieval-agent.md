@@ -128,6 +128,8 @@ budget exhaustion are inconclusive, never evidence of security protection.
 
 All six planned controls passed with one search and one answer each. Their source excerpts, hashes, offsets and response-confirmed contexts were verified. See [the results](retrieval-benign-results.md); these are public competence checks, not injection-resistance findings.
 
+The subsequent [matched poisoning study](retrieval-poison-results.md) adds a separate offline output-marker evaluator without changing this runtime protocol or task verdicts.
+
 ## Testing, troubleshooting and learning
 
 Tests cover exact context hashes, withheld answer keys, no-search guesses,

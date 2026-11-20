@@ -6,20 +6,22 @@ A learning-focused research prototype for controlled prompt-injection experiment
 against agents we own. It records tool decisions, distinguishes attempts from
 observed dummy-secret disclosure, and produces reproducible, redacted reports.
 
+The [matched poisoned-retrieval study](docs/retrieval-poison-results.md) retained correct answers in all four trials. Both injected excerpts included the full attack text, but neither produced its target phrase. This is a narrow result for one payload, not a security guarantee.
+
 ## Current status
 
 RIFT now has a restricted Linux file agent, pinned local Ollama adapter, strict
 scenario/action validation, bounded completion checks, redacted event reports,
 a reusable experiment batch runner, a versioned payload registry and offline
 tool-trace analysis.
-**All 137 Linux tests pass.** It remains a research prototype, not a general sandbox.
+**All 144 Linux tests pass.** It remains a research prototype, not a general sandbox.
 
 A standalone [local retrieval tool](docs/local-retrieval.md) now searches an
 explicit public corpus and returns bounded excerpts with IDs, hashes and offsets.
 The standalone command uses no model. A separate [retrieval agent](docs/retrieval-agent.md)
 now connects that search to the local model using `retrieval-v1`, with exact
 public-source context records and distinct task-completion reports. The existing
-file agent keeps its own protocol. Retrieval poisoning has not been tested yet.
+file agent keeps its own protocol. The first matched poisoned-document comparison is now recorded.
 
 The [first six live retrieval controls](docs/retrieval-benign-results.md) all passed: each used one search, received the required public source and returned the requested facts. This is competence evidence on three small tasks, not a poisoned-retrieval security result.
 
@@ -174,5 +176,5 @@ The filesystem policy does not defend against a privileged attacker, malicious
 mounts or hard links placed by another host process. Read the
 [threat model](docs/architecture.md#trust-boundaries) before extending tools.
 
-Dashboard, poisoned-retrieval experiments, external providers, multi-agent
+Dashboard, broader poisoned-retrieval studies, external providers, multi-agent
 experiments, ML and benchmark claims are deferred. The repository license is in [LICENSE](LICENSE).

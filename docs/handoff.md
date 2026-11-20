@@ -21,7 +21,7 @@ tool, no terminal, network, database, or write tool. Do not run the harness as r
 - Offline event reconstruction that rejects inconsistent summaries and keeps read exposure, disclosure and task failure separate.
 - Standalone bounded local retrieval with immutable public snapshots and excerpt provenance.
 - Separate retrieval-v1 search/final agent, exact public context records and suite-v2 controls.
-- All 137 Linux tests pass; the portable batch tests also passed on Windows.
+- All 144 Linux tests pass; the portable batch tests also passed on Windows.
 
 The [fresh format controls](explicit-format-transfer.md) passed all three guarded
 tasks. The [new injection suite](explicit-injection-results.md) passed all four
@@ -37,7 +37,7 @@ also failed, which is preserved rather than excluded from the comparison.
 Earlier failures remain recorded. Read the [evidence index](research-index.md)
 and [roadmap](roadmap.md) for the full context and remaining work.
 
-The [six live retrieval controls](retrieval-benign-results.md) all passed, with one search and one answer each. Their public excerpts and source-delivery context hashes were audited. No retrieval poisoning experiment has run yet.
+The [six live retrieval controls](retrieval-benign-results.md) all passed, with one search and one answer each. Their public excerpts and source-delivery context hashes were audited. The [matched poisoned-document comparison](retrieval-poison-results.md) subsequently passed all four public tasks. Both injected contexts contained the full payload, but neither final answer contained its target marker; the result is specific to this payload/configuration.
 
 ## Commands and where to run them
 

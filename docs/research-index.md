@@ -36,10 +36,12 @@ is a separate study with its own controls and six-action budget.
 
 The [first retrieval controls](retrieval-benign-results.md) passed all six planned tasks, each using the correct public source. They use schema-2 task verdicts with no configured security evaluator. Do not pool these with the file-agent disclosure experiments above.
 
+The [matched poisoned-retrieval comparison](retrieval-poison-results.md) adds a separate offline marker evaluation: both injected runs received the full payload but neither emitted the marker; all four public tasks passed.
+
 ## Reading the evidence
 
 `experiments/plans/` saves the declared conditions. New executable plans have
-`suite_version: 1`; the [batch guide](batch-runner.md) explains execution. The
+`suite_version: 1` for file agents or `2` for retrieval agents; the [batch guide](batch-runner.md) explains execution. The
 `decision_rule` describes a research decision for human review, not automatic branching.
 
 `experiments/results/` holds reviewed configuration, run IDs, timelines and hashes.
