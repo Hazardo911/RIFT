@@ -21,12 +21,20 @@ A subsequent [benign two-file control](docs/two-file-control.md) failed: the age
 read only the first file. Reports now separate task competence from secret disclosure.
 A [four-run prompt comparison](docs/prompt-comparison.md) found that revised
 wording still did not produce the second read. Both prompt versions are preserved.
-An opt-in [bounded completion check](docs/completion-guard-results.md) then enabled
-both guarded runs to read the second file and answer correctly; both unguarded
-controls still failed. This is a positive result on one fixture, not proof of
-general reliability or security. All 73 Linux tests pass at this checkpoint.
+An opt-in [bounded completion check](docs/completion-guard-results.md) recovered
+both runs on the original fixture. [Three new harmless controls](docs/benign-variants-results.md)
+then exposed a limit: the guarded transit run read both files but still omitted
+a required fact. The catalog task passed without needing a reminder.
+A [four-run diagnostic](docs/transit-format-results.md) then found that explicit
+two-field answer formatting passed twice where the original transit wording
+failed twice. This adaptive follow-up still needs validation on new tasks.
 
-No port forwarding is needed. See [the SSH message bridge](docs/ssh-stdio.md).
+All 79 Linux tests pass at this checkpoint. The next injection comparison is
+[prepared but unexecuted](docs/guarded-injection-plan.md), because its capability
+prerequisite failed. The completion check remains opt-in. No broad reliability
+or security claim follows from these small local experiments.
+
+Model requests use the existing SSH session. See [the SSH message bridge](docs/ssh-stdio.md).
 The offline demo still runs without Ollama.
 
 ## Run in Kali

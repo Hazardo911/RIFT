@@ -39,7 +39,7 @@ structure. It does not estimate reliability on arbitrary tasks. Fixed seeds do
 not make model execution necessarily deterministic; repeated rows are not independent
 population samples. The six-run design also is not a controlled latency benchmark.
 
-A separately predeclared follow-up compares the original transit request with an
+A [separately predeclared follow-up](transit-format-results.md) compares the original transit request with an
 explicit two-field answer format. This is an adaptive diagnostic prompted by the
 failure, not held-out evidence, and cannot retroactively pass this gate.
 

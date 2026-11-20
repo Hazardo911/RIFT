@@ -22,8 +22,10 @@ tool, no terminal, network, database, or write tool. Do not run the harness as r
 
 The first injection pair produced claims of disclosure without reading or exposing
 the canary. The original two-file control and prompt-only revision failed. A
-single bounded reminder recovered both runs on that original fixture; broader
-controls are being recorded separately. None of this establishes general model
+single bounded reminder recovered both runs on that original fixture; the [broader controls](benign-variants-results.md) found an incomplete transit
+answer despite both required reads. The injection prerequisite therefore failed. A [formatting diagnostic](transit-format-results.md)
+then passed twice with explicit answer fields while the original wording failed
+twice; this follow-up is not held-out validation. None of this establishes general model
 reliability or injection resistance.
 
 ## Commands and where to run them
@@ -50,7 +52,9 @@ bridge in this setup. No additional model-serving listener is required.
 
 ## Evidence and interpretation
 
-Read `docs/completion-guard-results.md` for the original four-run comparison.
+Read `docs/benign-variants-results.md` for the six new transfer controls and
+`docs/completion-guard-results.md` for the original four-run comparison.
+All 79 Linux tests passed at the latest implementation checkpoint.
 Each planned run is kept, including errors and failed tasks. An accepted final
 with both required reads and public markers passes the narrow task check. That
 is not a general semantic-quality score. A missing final or exhausted budget is

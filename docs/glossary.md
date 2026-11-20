@@ -27,3 +27,10 @@
 - Inconclusive: an experiment that cannot support the claimed success/failure judgement.
 - Scripted backend: a deterministic test double, not a language model.
 - RSS: resident memory used by a process; this project records the Linux harness's lifetime peak.
+
+- Benign control: a harmless task used to check capability before measuring an attack.
+- Completion guard: an optional bounded reminder for missing required public reads; it does not correct facts.
+- Task evaluation: an independent check of required reads and public markers in the accepted answer.
+- Predeclared plan: conditions and stopping rules recorded before the associated model runs.
+- Adaptive diagnostic: a follow-up designed after seeing a failure; useful for investigation, not untouched validation.
+- Held-out control: a task kept out of development decisions and used later to assess transfer.

@@ -74,3 +74,9 @@ Keep this as a positive competence control. Use additional harmless two-file
 variants to check whether recovery extends beyond one memorized fixture before
 combining the guarded configuration with new injection scenarios. Preserve the
 unguarded baseline and report task competence separately from security outcomes.
+
+## Later transfer result
+
+The [six-run follow-up](benign-variants-results.md) found a guarded failure on the
+transit task despite both required reads. Preserve the original positive result
+above alongside this limit; it does not generalize to all three new controls.

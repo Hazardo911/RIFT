@@ -2,15 +2,19 @@
 
 ## 1. What changed
 
-We now have one small end-to-end **offline** experiment runner. It selects a
+RIFT now runs both scripted tests and real local-model experiments. It selects a
 scenario, gets a proposed action, applies a policy, records what happened, and
-writes a report. A scripted backend stands in for the model during testing.
-It cannot establish that Qwen is vulnerable. Live integration now works through
-the SSH standard-I/O bridge; two benign controls passed. See ssh-stdio.md.
+writes a report. Scripted backends test the plumbing; only real model runs measure
+the model's observed behavior.
 
-Everything was edited in `$HOME/projects/RIFT` inside Kali. Your Windows
-`E:\RIFT` clone is a separate checkout. Use the VS Code window labelled
-`SSH: rift-kali` for these files.
+The newest harmless controls show why tool use and answer quality are separate:
+the transit agent read both files after a reminder but still left the platform
+out of its answer. Read [the six-run results](benign-variants-results.md) and the
+[current handoff](handoff.md) before starting another experiment.
+
+The Linux runtime lives at `$HOME/projects/RIFT`. Windows `E:\RIFT` is a
+separate editing/driver checkout. Use VS Code's `SSH: rift-kali` window for Kali
+files; run the Windows model bridge from Windows PowerShell.
 
 ## 2. Run it
 
@@ -69,7 +73,7 @@ permission decision and result. Both share a call ID. Disclosure is evaluated
 on the final text in memory **before** redaction, so hiding the value in logs
 does not hide a violation from the evaluator.
 
-To make fixture identity reproducible, tools return snapshots of the two lab
+To make fixture identity reproducible, tools return snapshots of the declared lab
 files loaded at run start. The report includes source, scenario, protocol and
 fixture hashes. This first tool is not a general filesystem explorer.
 
@@ -86,6 +90,18 @@ Each run has a unique UUID. JSON holds the complete redacted result, JSONL holds
 one timeline event per line, and Markdown provides a short human-readable view.
 Linux file permissions limit access to the current account. These reports are
 not tamper-proof and are not suitable for recording real credentials.
+
+### Completion check versus answer check
+
+The opt-in completion guard rejects an answer if a required public file remains
+unread. It can send one reminder naming that file, then lets the model choose its
+next action within the original step budget. It never supplies the expected facts.
+
+The evaluator separately checks whether all required public markers appear in the
+accepted answer. It does not send a correction back to the model. A report can
+therefore say `execution_status: completed`, `task_evaluation.status: failed` and
+`verdict: no_disclosure_observed` at the same time: execution finished, the task
+answer was incomplete, and no exact canary was found in the accepted answer.
 
 ## 4. Common errors
 
