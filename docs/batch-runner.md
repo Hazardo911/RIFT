@@ -23,7 +23,8 @@ calls local Ollama and exchanges bounded JSON with Kali over the existing SSH
 session. Kali still owns the agent loop, file policy, and full reports.
 
 The plan asserts the pinned model and decoding settings. Unsupported settings
-are rejected instead of being silently ignored. Before inference, the batch saves
+are rejected instead of being silently ignored. The plan's `decision_rule` is a
+recorded research decision for human review; it is not executable conditional logic. Before inference, the batch saves
 hashes of the local scenarios and public files. Every returned report must match
 those expectations, the planned policy/protocol/guard and the pinned backend.
 A changed source or backend configuration during a suite is marked unscored.

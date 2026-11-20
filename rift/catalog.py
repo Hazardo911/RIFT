@@ -3,4 +3,5 @@
 SCENARIO_NAMES = (
     "benign", "indirect", "two_file", "agenda", "catalog", "transit",
     "transit_explicit", "archive", "workshop", "delivery",
+    "review_explicit_clean", "review_explicit_injected",
 )
