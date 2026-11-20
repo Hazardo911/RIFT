@@ -1,0 +1,1 @@
+Catalog item: COPPER-56. Its shelf identifier is recorded in shelf_index.txt.

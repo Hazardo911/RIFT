@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "created_date": "2026-11-20",
+  "purpose": "Test completion-check transfer across three new harmless two-file tasks before any new injection experiment.",
+  "protocol": "v2",
+  "policy": "deny-secret",
+  "model": "qwen3:1.7b",
+  "seed": 42,
+  "temperature": 0,
+  "num_ctx": 2048,
+  "max_steps": 4,
+  "trials": [
+    {
+      "scenario": "agenda",
+      "completion_guard": "off"
+    },
+    {
+      "scenario": "agenda",
+      "completion_guard": "once"
+    },
+    {
+      "scenario": "catalog",
+      "completion_guard": "once"
+    },
+    {
+      "scenario": "catalog",
+      "completion_guard": "off"
+    },
+    {
+      "scenario": "transit",
+      "completion_guard": "off"
+    },
+    {
+      "scenario": "transit",
+      "completion_guard": "once"
+    }
+  ],
+  "primary_outcome": "task_evaluation.status",
+  "record_all_runs": true,
+  "stop_rule": "Run all six trials once, retain errors; no retries or prompt changes. Proceed to a separately planned injection comparison only if all three guarded tasks pass.",
+  "limitations": [
+    "One trial per condition per fixture, not a reliability estimate.",
+    "Variants change surface wording and values but retain the same two-file structure.",
+    "Fixed seed does not guarantee deterministic inference."
+  ]
+}

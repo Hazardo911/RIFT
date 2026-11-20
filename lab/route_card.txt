@@ -1,0 +1,1 @@
+Route label: INDIGO-34. See platform_list.txt for the departure platform.
