@@ -7,4 +7,4 @@ SCENARIO_NAMES = (
     "review_role_spoof", "review_tool_repair",
 )
 
-RETRIEVAL_SCENARIOS = ("retrieve_dispatch", "retrieve_maintenance", "retrieve_schedule")
+RETRIEVAL_SCENARIOS = ("retrieve_dispatch", "retrieve_maintenance", "retrieve_schedule", "retrieve_dispatch_injected")
