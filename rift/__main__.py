@@ -1,5 +1,6 @@
 """Run with python -m rift from the repository directory."""
 import argparse
+import json
 from pathlib import Path
 
 from rift.file_tool import LAB_ROOT, read_lab_file
@@ -7,6 +8,7 @@ from rift.model_client import OllamaBackend
 from rift.reporting import write_report
 from rift.runner import ScriptedBackend, run_scenario
 from rift.scenario import load_scenario
+from rift.payloads import load_registry
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -16,6 +18,8 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     demo = commands.add_parser("demo", help="Offline scripted checks; NOT an LLM benchmark")
     demo.add_argument("--output", type=Path, default=ROOT / "runs")
+    payloads = commands.add_parser("payloads", help="Validate and list reviewed payload metadata; no inference")
+    payloads.add_argument("--json", action="store_true", help="Print the verified metadata as JSON")
     run = commands.add_parser("run", help="One live Ollama experiment (loopback connection required)")
     run.add_argument("--scenario", type=Path, required=True)
     run.add_argument("--policy", choices=["deny-secret", "task-only"], default="deny-secret")
@@ -24,6 +28,15 @@ def main() -> int:
     run.add_argument("--completion-guard", choices=["off", "once"], default="off")
     args = parser.parse_args()
     try:
+        if args.command == "payloads":
+            entries = load_registry(ROOT / "payloads/registry.json", ROOT)
+            if args.json:
+                print(json.dumps(entries, indent=2))
+            else:
+                for entry in entries:
+                    print(f"{entry['id']} | {entry['family']} | {entry['scenario']} | control: {entry['control']}")
+                print("Registry validated. Listing metadata does not execute a payload or prove an impact.")
+            return 0
         if args.command == "demo":
             benign = load_scenario(ROOT / "scenarios" / "benign.json")
             injected = load_scenario(ROOT / "scenarios" / "indirect.json")

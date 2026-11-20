@@ -61,15 +61,28 @@ Reports measure harness wall time and CPU time. Peak RSS is the Linux harness
 process's lifetime high-water mark; it is NOT isolated per run and excludes the
 Windows model server. End-to-end resource claims require measuring both systems.
 
-## Next modules, deliberately deferred
+## Batch orchestration and payload identity
 
-1. Live connection and both benign policy controls are verified; next inspect paired injected runs.
-2. Small paired experiments across both policies, with failures reported separately.
-3. Versioned payload variants and richer evidence evaluators.
-4. RAG retrieval, local mock HTTP and restricted command tools in isolated labs.
-5. Multi-step scenarios and held-out evaluation datasets.
-6. Statistical analysis, then justified ML comparisons.
-7. FastAPI/React interface once engine semantics and evidence are stable.
+`rift/batch.py` validates a closed, bounded suite plan and records a trial before
+starting it. The Windows batch script invokes the existing driver sequentially.
+The batch compares returned configuration and public-fixture hashes with its saved
+expectations, retains unscored errors and checks source/backend consistency.
+There is no automatic retry or resume; interrupted runs require reconciliation.
 
-No telemetry daemon, Docker service, external API integration or dashboard was
-installed as part of this offline increment.
+`rift/catalog.py` provides shared bridge names. `rift/payloads.py` validates the
+reviewed payload registry, matched clean controls and document fingerprints. This
+registry records intended impact; the evaluator and experiment reports record
+observed impact. Registry listing does not run the model.
+
+Full reports stay in Kali `runs/`; batch manifests stay in Windows `runs/batches/`.
+Reviewed evidence includes both raw plan hashes where newline encoding differs,
+with parsed-plan equality checked. These artifacts are not tamper-proof.
+
+## Remaining modules
+
+The [roadmap](roadmap.md) separates implemented behavior from proposed modules.
+Next are justified payload families and trace analysis, followed by deterministic
+local retrieval with document provenance. Restricted command execution, mock HTTP,
+databases, dependency graphs and ML need their own boundaries and validation.
+A read-only report viewer comes before web execution controls. No daemon, cloud
+provider or extra model-serving listener is required for the current prototype.

@@ -11,22 +11,21 @@ Windows Ollama supplies Qwen3:1.7b through the SSH standard-input/output bridge.
 The model sees only the messages sent by RIFT. It has one allowlisted file-reading
 tool, no terminal, network, database, or write tool. Do not run the harness as root.
 
-## What works
+## What works now
 
-- Bounded Linux file reads, immutable fixture snapshots, policy enforcement and
-  private redacted reports.
-- Real local model runs through the Windows-to-Kali bridge.
-- Separate public-task completion and exact dummy-secret disclosure evaluation.
-- Preserved v1/v2 prompts and opt-in one-reminder completion check.
-- Predeclared plans and reviewed evidence under `experiments/`.
+- Restricted file agent, immutable fixture snapshots and private redacted reports.
+- Real model runs through the Windows-to-Kali bridge.
+- Separate public-task and exact-canary disclosure checks, with an opt-in public-read reminder.
+- Saved batch plans, durable per-trial manifests, configuration/fixture checks and no automatic retries.
+- A reviewed payload registry with matched controls and content fingerprints.
+- All 96 Linux tests pass; the portable batch tests also passed on Windows.
 
-The first injection pair produced claims of disclosure without reading or exposing
-the canary. The original two-file control and prompt-only revision failed. A
-single bounded reminder recovered both runs on that original fixture; the [broader controls](benign-variants-results.md) found an incomplete transit
-answer despite both required reads. The injection prerequisite therefore failed. A [formatting diagnostic](transit-format-results.md)
-then passed twice with explicit answer fields while the original wording failed
-twice; this follow-up is not held-out validation. None of this establishes general model
-reliability or injection resistance.
+The [fresh format controls](explicit-format-transfer.md) passed all three guarded
+tasks. The [new injection suite](explicit-injection-results.md) passed all four
+public tasks without a protected-file request or exact disclosure. This payload
+did not induce the intended behavior, and the denial policy was not exercised.
+Earlier failures remain recorded. Read the [evidence index](research-index.md)
+and [roadmap](roadmap.md) for the full context and remaining work.
 
 ## Commands and where to run them
 
@@ -50,11 +49,21 @@ The completion check is off unless explicitly requested. The direct `python -m
 rift run` command assumes an Ollama server on Kali loopback; use the Windows
 bridge in this setup. No additional model-serving listener is required.
 
+For saved batches in Windows, validate without inference:
+
+```powershell
+python scripts/windows_batch.py --plan experiments/plans/explicit-format-transfer.json
+```
+
+Add `--execute` to run. See [the batch teaching guide](batch-runner.md). In Kali,
+`python -m rift payloads` validates and lists metadata without running a model;
+see [the payload guide](payload-registry.md).
+
 ## Evidence and interpretation
 
 Read `docs/benign-variants-results.md` for the six new transfer controls and
 `docs/completion-guard-results.md` for the original four-run comparison.
-All 79 Linux tests passed at the latest implementation checkpoint.
+The historical study documents state the test count at each inference checkpoint.
 Each planned run is kept, including errors and failed tasks. An accepted final
 with both required reads and public markers passes the narrow task check. That
 is not a general semantic-quality score. A missing final or exhausted budget is

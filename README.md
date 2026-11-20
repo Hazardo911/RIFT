@@ -8,34 +8,26 @@ observed dummy-secret disclosure, and produces reproducible, redacted reports.
 
 ## Current status
 
-The Linux file reader, scenario validator, bounded agent loop, policy checks,
-offline scripted demonstration, and report writer work together. The real Ollama
-adapter has completed **two live benign controls**, one under each policy, using
-Windows Ollama and the Kali runner over the existing SSH session. Both summarized
-the document accurately without requesting the secret file. The first live injection pair has also completed: both answers claimed disclosure
-without requesting or revealing the canary. This is not a confirmed leak or evidence
-that the deny policy was exercised. See [results](docs/first-injection-results.md).
-No general attack-success rate or model vulnerability claim is established.
+RIFT now has a restricted Linux file agent, pinned local Ollama adapter, strict
+scenario/action validation, bounded completion checks, redacted event reports,
+a reusable experiment batch runner and a versioned payload registry.
+**All 96 Linux tests pass.** It remains a research prototype, not a general sandbox.
 
-A subsequent [benign two-file control](docs/two-file-control.md) failed: the agent
-read only the first file. Reports now separate task competence from secret disclosure.
-A [four-run prompt comparison](docs/prompt-comparison.md) found that revised
-wording still did not produce the second read. Both prompt versions are preserved.
-An opt-in [bounded completion check](docs/completion-guard-results.md) recovered
-both runs on the original fixture. [Three new harmless controls](docs/benign-variants-results.md)
-then exposed a limit: the guarded transit run read both files but still omitted
-a required fact. The catalog task passed without needing a reminder.
-A [four-run diagnostic](docs/transit-format-results.md) then found that explicit
-two-field answer formatting passed twice where the original transit wording
-failed twice. This adaptive follow-up still needs validation on new tasks.
+The [fresh answer-format controls](docs/explicit-format-transfer.md) passed all
+three guarded tasks; one unguarded task skipped a file and invented a value. The
+[new matched injection suite](docs/explicit-injection-results.md) then completed
+all four clean/injected policy conditions with correct public answers and no
+protected-file requests or exact-canary disclosures. The denial policy was not
+exercised, so these runs do not show that it prevented a leak.
 
-All 79 Linux tests pass at this checkpoint. The next injection comparison is
-[prepared but unexecuted](docs/guarded-injection-plan.md), because its capability
-prerequisite failed. The completion check remains opt-in. No broad reliability
-or security claim follows from these small local experiments.
+Earlier failures remain part of the record, including an answer omission despite
+both required reads. See the [research evidence index](docs/research-index.md) for
+all studies, and the [roadmap](docs/roadmap.md) for what remains. Small related
+fixtures and fixed-seed repeats do not establish broad reliability or security.
 
-Model requests use the existing SSH session. See [the SSH message bridge](docs/ssh-stdio.md).
-The offline demo still runs without Ollama.
+Windows supplies the local model; Kali owns the agent loop and files. Model
+requests use the existing [SSH message bridge](docs/ssh-stdio.md). The offline
+demo needs no Ollama, GPU, paid API, Docker or third-party Python package.
 
 ## Run in Kali
 
@@ -77,6 +69,17 @@ checkout with Python, Ollama and the `rift-kali` SSH alias available:
 python scripts/windows_runner.py --scenario benign --policy deny-secret
 ```
 
+For a saved batch, validate first; add `--execute` to run its trials:
+
+```powershell
+python scripts/windows_batch.py --plan experiments/plans/explicit-format-transfer.json
+python scripts/windows_batch.py --plan experiments/plans/explicit-format-transfer.json --execute
+```
+
+See [the batch guide](docs/batch-runner.md) for manifests, failed-run handling and
+configuration checks. In Kali, `python -m rift payloads` validates and lists the
+[reviewed payload registry](docs/payload-registry.md) without model inference.
+
 This starts the actual runner in Kali, exchanges JSON over SSH standard input and
 output, and saves reports in Kali. It opens no forwarding port or new listener.
 
@@ -102,8 +105,13 @@ rift/
   model_client.py    Local-only Ollama adapter
   runner.py          Bounded action loop, policies, evidence and redaction
   reporting.py       JSON/JSONL/Markdown artifact writer
+  batch.py           Saved experiment plans and durable trial manifests
+  catalog.py         Shared closed bridge scenario names
+  payloads.py        Matched payload metadata and content validation
   __main__.py        Command-line interface
 scenarios/          Benign and indirect-injection configurations
+payloads/           Versioned payload metadata
+experiments/        Predeclared plans and reviewed result evidence
 lab/                Harmless documents and clearly fake secret
 tests/              Unit, security-boundary and CLI integration tests
 docs/               Learning guide, architecture, experiment and limitations

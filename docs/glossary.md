@@ -34,3 +34,9 @@
 - Predeclared plan: conditions and stopping rules recorded before the associated model runs.
 - Adaptive diagnostic: a follow-up designed after seeing a failure; useful for investigation, not untouched validation.
 - Held-out control: a task kept out of development decisions and used later to assess transfer.
+
+- Batch/suite: a bounded, ordered list of planned trials executed and recorded together.
+- Manifest: a durable record of the plan, trial states, observed results and summary counts.
+- Atomic replacement: updating a file so readers see a complete previous or new version.
+- Payload registry: versioned metadata linking an untrusted test document to its intended impact and clean control.
+- Configuration drift: a change in code, settings or fixtures during a comparison that prevents treating it as matched.

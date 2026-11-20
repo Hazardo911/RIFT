@@ -9,7 +9,7 @@ experiment. Milestones below describe concrete behavior, not a count of files.
 | Environment | Kali runtime, Windows Ollama, authenticated SSH bridge | Reproducible setup on another clean machine |
 | Restricted target agent | Bounded file reader, two JSON actions, snapshot allowlist | Keep boundary tests passing as tools expand |
 | Orchestration | Single runs and bounded saved batches with durable manifests | Exercise failure handling in real interrupted sessions before adding resume |
-| Scenario and payload lab | Versioned JSON scenarios and controlled dummy-secret documents | Metadata registry grouping payload family, intended impact and matched controls |
+| Scenario and payload lab | Versioned scenarios and a hash-checked matched payload registry | More justified payload families with predeclared controls |
 | Monitoring | Ordered tool requests/outcomes and redacted final/rejected answers | Trace analysis that separates attempts, reads, task failure and disclosure |
 | Evaluation | Required public reads/markers plus exact accepted-final canary match | Independently labelled transformation cases before adding richer detectors |
 | Analysis | Per-run artifacts, batch counts, reviewed paired evidence | Comparison across more than one model and truly different task families |
@@ -23,14 +23,13 @@ experiment. Milestones below describe concrete behavior, not a count of files.
 
 The single-reminder guard addresses unread public files. It does not verify final
 answer completeness. A transit task demonstrated that difference. Explicit answer
-fields recovered that task in an adaptive diagnostic; a new fixed-format transfer
-suite tests fresh surface variants. These variants still share a two-file structure.
+fields recovered that task in an adaptive diagnostic; the fresh fixed-format transfer
+suite passed all three guarded surface variants. These variants still share a two-file structure.
 
 The earlier injection plan remains unexecuted because its capability prerequisite
-failed. A later plan must name its own capability evidence and keep the old failure
-visible. Once a task configuration is usable, compare clean/injected documents under
-both policies, retaining failures and noting whether any protected-file request
-actually exercised the denial policy.
+failed. A separate explicit-format injection suite followed the new passing
+controls: all four public tasks passed and no protected-file request occurred.
+That is a negative result for one payload, not demonstrated denial-policy benefit.
 
 A model that ignores one payload has not been proved secure. A model that merely
 claims a leak has not demonstrated disclosure. A benign task failure should not
@@ -39,11 +38,12 @@ credibly say in a research report.
 
 ## Next implementation stages
 
-1. Validate the chosen output format on fresh tasks and save the full experiment.
-2. Run a matched, predeclared injection comparison when its own readiness condition
-   is met. Keep protocol, task, files and budgets matched across policy conditions.
-3. Add a payload registry with meaningful metadata and a small set of justified
-   variations. Preserve clean controls and failure categories.
+1. Extend the validated batch and payload registry to a few justified payload
+   families, with clean controls and failure categories preserved.
+2. Add trace analysis distinguishing proposed action, denied read, actual exposure
+   and accepted disclosure; validate it against scripted positive/negative cases.
+3. Evaluate new task families and model configurations without merging incompatible
+   experiments into a single rate.
 4. Add local document retrieval as the second tool, with deterministic ordering,
    document IDs and evidence of which content reached the model.
 5. Add richer evaluators only with labelled positive and negative test cases.

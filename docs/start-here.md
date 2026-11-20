@@ -7,10 +7,12 @@ scenario, gets a proposed action, applies a policy, records what happened, and
 writes a report. Scripted backends test the plumbing; only real model runs measure
 the model's observed behavior.
 
-The newest harmless controls show why tool use and answer quality are separate:
+Earlier harmless controls show why tool use and answer quality are separate:
 the transit agent read both files after a reminder but still left the platform
 out of its answer. Read [the six-run results](benign-variants-results.md) and the
-[current handoff](handoff.md) before starting another experiment.
+[current handoff](handoff.md) before starting another experiment. The newer [batch runner](batch-runner.md)
+and [payload registry](payload-registry.md) have separate teaching guides; the
+[evidence index](research-index.md) includes the latest matched injection result.
 
 The Linux runtime lives at `$HOME/projects/RIFT`. Windows `E:\RIFT` is a
 separate editing/driver checkout. Use VS Code's `SSH: rift-kali` window for Kali
