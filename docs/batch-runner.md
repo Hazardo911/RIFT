@@ -14,7 +14,9 @@ add agent permissions, shell tools, model providers, or dependencies.
 
 `experiments/plans/*.json` contains plans. New executable plans use `suite_version: 1`;
 older narrative experiment plans keep their existing schema and are not executable
-by this command. `rift/catalog.py` supplies the same closed scenario names to the
+by this command. `suite_version: 2` is now reserved for retrieval-only trials with
+an explicit agent, public-only policy, retrieval-v1 protocol and guard off. Its
+verdict counts concern task competence, not disclosure. `rift/catalog.py` supplies the same closed scenario names to the
 Windows driver and Kali worker. Scenario names cannot become arbitrary shell text.
 
 `rift/batch.py` is portable orchestration logic. `scripts/windows_batch.py` invokes

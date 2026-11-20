@@ -49,3 +49,6 @@
 - Lexical retrieval: selecting documents by matching words or tokens rather than semantic embeddings.
 - Excerpt provenance: document identity, text fingerprints and offsets that identify the returned source slice.
 - Immutable snapshot: an in-memory copy that stays fixed even if the underlying file later changes.
+
+- Response-confirmed supplied context: source text included in a backend request that returned a response; not proof of model attention.
+- Retrieval competence control: a harmless task checking whether an agent retrieves required public sources and answers from visible facts.

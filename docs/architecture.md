@@ -86,17 +86,18 @@ snapshots are immutable; ranking counts distinct ASCII term overlap and resolves
 ties by stable document ID. Returned excerpts include content/excerpt hashes and
 character offsets and are labelled untrusted.
 
-The `search` CLI invokes no model. It does not add a search action to the file agent,
-change old scenario schemas, or claim that retrieved content reached a model.
-Its offline checks are explicitly labelled as deterministic tool checks. A future
-agent protocol and event schema must record search requests and returned evidence
-before this becomes a live RAG experiment. See [the retrieval guide](local-retrieval.md).
+The `search` CLI still invokes no model. The separate `retrieval-v1` agent exposes
+search/final actions, keeps the public corpus in a snapshot and records the exact
+context containing returned excerpts. Its schema-2 reports distinguish returned
+source IDs, submitted contexts and requests followed by a backend response.
+This establishes supplied-input evidence, not proof of model attention. File-agent
+protocols and schema-1 reports are unchanged. See [retrieval agent v1](retrieval-agent.md).
 
 ## Remaining modules
 
 The [roadmap](roadmap.md) separates implemented behavior from proposed modules.
-Next are justified payload families and trace analysis, followed by deterministic
-local retrieval with document provenance. Restricted command execution, mock HTTP,
+Next are retrieval competence validation and carefully separated poisoned-public-
+document studies, plus broader task families and trace analysis. Restricted command execution, mock HTTP,
 databases, dependency graphs and ML need their own boundaries and validation.
 A read-only report viewer comes before web execution controls. No daemon, cloud
 provider or extra model-serving listener is required for the current prototype.

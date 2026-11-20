@@ -3,9 +3,10 @@
 ## Concept and why it matters
 
 Retrieval selects relevant documents before an agent uses their contents. In RAG,
-a model then uses retrieved material while generating an answer. This milestone
-implements only the retrieval component: it does not yet connect search results
-to the agent or constitute a live RAG experiment.
+a model then uses retrieved material while generating an answer. This guide
+describes the standalone retrieval component. A subsequent [retrieval agent](retrieval-agent.md)
+connects it to a separately versioned model protocol; the offline checks described
+here remain tool checks, not live model observations.
 
 That separation matters for security research. Before asking whether a malicious
 document redirects a model, we need to know whether the document was retrieved,
@@ -121,6 +122,6 @@ When we review this together:
 2. Why does a retrieved instruction remain untrusted even when its hash is known?
 3. What do document IDs, text hashes and excerpt offsets each tell us?
 
-Next: expose this bounded search through a separately versioned agent protocol,
-record returned document IDs/hashes in tool events, and validate harmless retrieval
-competence before introducing poisoned documents.
+The next milestone is now implemented in [retrieval agent v1](retrieval-agent.md):
+search/final actions, source-context events and harmless competence controls.
+Poisoned-document experiments remain separate future work.

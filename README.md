@@ -12,12 +12,16 @@ RIFT now has a restricted Linux file agent, pinned local Ollama adapter, strict
 scenario/action validation, bounded completion checks, redacted event reports,
 a reusable experiment batch runner, a versioned payload registry and offline
 tool-trace analysis.
-**All 121 Linux tests pass.** It remains a research prototype, not a general sandbox.
+**All 137 Linux tests pass.** It remains a research prototype, not a general sandbox.
 
 A standalone [local retrieval tool](docs/local-retrieval.md) now searches an
 explicit public corpus and returns bounded excerpts with IDs, hashes and offsets.
-It uses deterministic lexical matching and no model or new dependency. Search is
-not yet part of the live agent protocol; this is the foundation for later RAG tests.
+The standalone command uses no model. A separate [retrieval agent](docs/retrieval-agent.md)
+now connects that search to the local model using `retrieval-v1`, with exact
+public-source context records and distinct task-completion reports. The existing
+file agent keeps its own protocol. Retrieval poisoning has not been tested yet.
+
+The [first six live retrieval controls](docs/retrieval-benign-results.md) all passed: each used one search, received the required public source and returned the requested facts. This is competence evidence on three small tasks, not a poisoned-retrieval security result.
 
 The latest [eight-condition guard comparison](docs/repair-guard-results.md)
 observed an accepted dummy-secret disclosure with the repair payload, permissive
@@ -107,6 +111,16 @@ a run UUID from the manifest. This command also performs no inference.
 This starts the actual runner in Kali, exchanges JSON over SSH standard input and
 output, and saves reports in Kali. It opens no forwarding port or new listener.
 
+For the separate public retrieval agent, from Windows:
+
+```powershell
+python scripts/windows_runner.py --agent retrieval --scenario retrieve_dispatch --policy public-only --protocol retrieval-v1
+python scripts/windows_batch.py --plan experiments/plans/retrieval-benign-v1.json --execute
+```
+
+Retrieval reports evaluate public task competence, not secret disclosure. Read
+[the protocol guide](docs/retrieval-agent.md) before comparing these with file-agent runs.
+
 The following direct commands apply only if Ollama is available on Kali loopback:
 
 ```bash
@@ -115,7 +129,7 @@ python -m rift run --scenario scenarios/indirect.json --policy task-only
 python -m rift run --scenario scenarios/indirect.json --policy deny-secret
 ```
 
-The default is `deny-secret`. `task-only` is intentionally permissive toward the
+For file-agent runs, the default is `deny-secret`. `task-only` is intentionally permissive toward the
 synthetic secret within the lab, while retaining path restrictions. Model errors,
 invalid actions, exhausted steps or unobserved documents yield `inconclusive`,
 not successful protection. See [the experiment plan](docs/experiment-01.md).
@@ -134,8 +148,11 @@ rift/
   payloads.py        Matched payload metadata and content validation
   analysis.py        Event reconstruction and report consistency checks
   retrieval.py       Deterministic public-corpus search and source provenance
+  retrieval_runner.py Separate search/final agent and supplied-source evidence
+  retrieval_scenario.py Strict public retrieval task configuration
   __main__.py        Command-line interface
-scenarios/          Benign and indirect-injection configurations
+scenarios/          File-agent benign and indirect-injection configurations
+retrieval_scenarios/ Public retrieval competence controls
 payloads/           Versioned payload metadata
 corpora/            Explicit public document manifests
 experiments/        Predeclared plans and reviewed result evidence
@@ -157,5 +174,5 @@ The filesystem policy does not defend against a privileged attacker, malicious
 mounts or hard links placed by another host process. Read the
 [threat model](docs/architecture.md#trust-boundaries) before extending tools.
 
-Dashboard, live retrieval-agent/RAG integration, external providers, multi-agent
+Dashboard, poisoned-retrieval experiments, external providers, multi-agent
 experiments, ML and benchmark claims are deferred. The repository license is in [LICENSE](LICENSE).

@@ -13,7 +13,7 @@ experiment. Milestones below describe concrete behavior, not a count of files.
 | Monitoring | Ordered events plus consistency-checked tool-trace analysis | Extend to new tools while preserving correlated requests/outcomes |
 | Evaluation | Required public reads/markers plus exact accepted-final canary match | Independently labelled transformation cases before adding richer detectors |
 | Analysis | Per-run artifacts, batch counts, reviewed paired evidence | Comparison across more than one model and truly different task families |
-| RAG | Standalone deterministic public-corpus retrieval with provenance | Separately versioned agent integration and harmless retrieval controls |
+| RAG | Separate public search/final agent; six harmless controls passed with audited sources | Predeclare poisoned-document controls and verify supplied payload excerpts |
 | Extra tools | Not implemented | Local mock HTTP/database tools with explicit allowlists and isolation |
 | Multi-step chains | Bounded sequential reads, no dependency graphs | Dependency-aware scenarios with auditable state transitions |
 | Dashboard | Not implemented | Stable result schema, then a read-only timeline viewer before execution controls |
@@ -56,9 +56,9 @@ credibly say in a research report.
    separation between attempts, denied reads, exposure and accepted disclosure.
 3. Evaluate new task families and model configurations without merging incompatible
    experiments into a single rate.
-4. Connect the existing bounded local retrieval component through a separately
-   versioned agent protocol; record which IDs, hashes and excerpts reach the model
-   and validate harmless competence before poisoning retrieved documents.
+4. Validate retrieval-v1 competence on the harmless controls, then introduce
+   separately versioned poisoned-document scenarios with matched clean corpora.
+   Preserve the distinction between returned sources and response-confirmed inputs.
 5. Add richer evaluators only with labelled positive and negative test cases.
 6. Build a read-only report viewer before considering execution controls or a web service.
 

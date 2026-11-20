@@ -110,8 +110,9 @@ answer was incomplete, and no exact canary was found in the accepted answer.
 The standalone search command loads a declared public corpus and returns bounded
 excerpts with source IDs, hashes and offsets. Its lexical scores are transparent,
 not semantic relevance or trust guarantees. It makes no model calls. Read the
-[retrieval guide](local-retrieval.md) and try its harmless queries before we connect
-search output to a separately versioned agent.
+[retrieval guide](local-retrieval.md) and try its harmless queries and then read the [retrieval-agent guide](retrieval-agent.md). The separate
+search/final agent now has six passing harmless controls, with no poisoning
+experiment yet.
 
 ## 4. Common errors
 

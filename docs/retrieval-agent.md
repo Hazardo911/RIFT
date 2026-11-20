@@ -124,6 +124,10 @@ context and returns both requested public fields. Failure is retained rather tha
 repaired by feeding expected facts to the model. Model errors, invalid actions or
 budget exhaustion are inconclusive, never evidence of security protection.
 
+## Recorded first result
+
+All six planned controls passed with one search and one answer each. Their source excerpts, hashes, offsets and response-confirmed contexts were verified. See [the results](retrieval-benign-results.md); these are public competence checks, not injection-resistance findings.
+
 ## Testing, troubleshooting and learning
 
 Tests cover exact context hashes, withheld answer keys, no-search guesses,

@@ -32,6 +32,10 @@ The earlier [guarded injection plan](guarded-injection-plan.md) was not executed
 its own prerequisite failed. The later [explicit-format plan](explicit-injection-plan.md)
 is a separate study with its own controls and six-action budget.
 
+## Retrieval-agent evidence (separate report contract)
+
+The [first retrieval controls](retrieval-benign-results.md) passed all six planned tasks, each using the correct public source. They use schema-2 task verdicts with no configured security evaluator. Do not pool these with the file-agent disclosure experiments above.
+
 ## Reading the evidence
 
 `experiments/plans/` saves the declared conditions. New executable plans have

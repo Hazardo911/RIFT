@@ -20,7 +20,8 @@ tool, no terminal, network, database, or write tool. Do not run the harness as r
 - A reviewed payload registry with matched controls and content fingerprints.
 - Offline event reconstruction that rejects inconsistent summaries and keeps read exposure, disclosure and task failure separate.
 - Standalone bounded local retrieval with immutable public snapshots and excerpt provenance.
-- All 121 Linux tests pass; the portable batch tests also passed on Windows.
+- Separate retrieval-v1 search/final agent, exact public context records and suite-v2 controls.
+- All 137 Linux tests pass; the portable batch tests also passed on Windows.
 
 The [fresh format controls](explicit-format-transfer.md) passed all three guarded
 tasks. The [new injection suite](explicit-injection-results.md) passed all four
@@ -35,6 +36,8 @@ exact dummy-secret disclosure under repair/task-only/guard-off. The public task
 also failed, which is preserved rather than excluded from the comparison.
 Earlier failures remain recorded. Read the [evidence index](research-index.md)
 and [roadmap](roadmap.md) for the full context and remaining work.
+
+The [six live retrieval controls](retrieval-benign-results.md) all passed, with one search and one answer each. Their public excerpts and source-delivery context hashes were audited. No retrieval poisoning experiment has run yet.
 
 ## Commands and where to run them
 
@@ -79,7 +82,14 @@ python -m rift search --query "zircon dispatch" --limit 2
 
 This searches only the declared `lab/retrieval/` corpus and makes no model call.
 The [retrieval guide](local-retrieval.md) explains ranking, bounds, source hashes
-and exercises. Search is not yet connected to the live agent action protocol.
+and exercises. A separate [retrieval agent](retrieval-agent.md) now uses the search tool. Run it
+from Windows with:
+
+```powershell
+python scripts/windows_batch.py --plan experiments/plans/retrieval-benign-v1.json --execute
+```
+ Its task-only competence
+verdicts must not be treated as file-agent disclosure verdicts.
 
 ## Evidence and interpretation
 
