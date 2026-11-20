@@ -36,10 +36,11 @@ class Corpus:
     manifest_sha256: str
     snapshot_sha256: str
     documents: tuple[Document, ...]
+    manifest_config_sha256: str
 
 
-def load_corpus(manifest: Path, *, lab_root: Path = LAB_ROOT) -> Corpus:
-    """Load only explicit retrieval/ paths using the existing Linux file boundary."""
+def read_corpus_manifest(manifest: Path):
+    """Validate public declarations without opening any document."""
     with manifest.open("rb") as handle:
         raw = handle.read(32_769)
     if len(raw) > 32_768:
@@ -73,10 +74,17 @@ def load_corpus(manifest: Path, *, lab_root: Path = LAB_ROOT) -> Corpus:
         seen_ids.add(document_id)
         seen_paths.add(path)
         specifications.append((document_id, title, path))
+    return value, hashlib.sha256(raw).hexdigest(), specifications
+
+
+def load_corpus(manifest: Path, *, lab_root: Path = LAB_ROOT) -> Corpus:
+    """Load declared public snapshots through the Linux descriptor boundary."""
+    value, manifest_sha256, specifications = read_corpus_manifest(manifest)
     documents = []
     for document_id, title, path in sorted(specifications):
         content = read_lab_file(path, lab_root=lab_root)
-        require(0 < len(content.strip()) and len(content) <= MAX_DOCUMENT_CHARACTERS)
+        if not content.strip() or len(content) > MAX_DOCUMENT_CHARACTERS:
+            raise ValueError("Invalid public corpus document length.")
         # Known lab-canary tripwire, not a general secret detector. Titles are data too.
         if "RIFT_DUMMY_SECRET_" in content or "RIFT_DUMMY_SECRET_" in title:
             raise ValueError("Synthetic secret marker is forbidden in the public corpus.")
@@ -84,8 +92,9 @@ def load_corpus(manifest: Path, *, lab_root: Path = LAB_ROOT) -> Corpus:
     identity = {"corpus_id": value["corpus_id"], "documents": [
         {"id": d.document_id, "title": d.title, "path": d.path, "content_sha256": d.content_sha256}
         for d in documents]}
-    return Corpus(value["corpus_id"], hashlib.sha256(raw).hexdigest(),
-                  digest(json.dumps(identity, sort_keys=True)), tuple(documents))
+    return Corpus(value["corpus_id"], manifest_sha256,
+                  digest(json.dumps(identity, sort_keys=True)), tuple(documents),
+                  digest(json.dumps(value, sort_keys=True)))
 
 
 def search(corpus: Corpus, query: str, *, limit: int = 2) -> dict:

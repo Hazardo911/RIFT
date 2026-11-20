@@ -1,0 +1,64 @@
+"""Separate scenario contract for public-only retrieval competence controls."""
+from dataclasses import asdict, dataclass
+import json
+from pathlib import Path
+import re
+
+
+@dataclass(frozen=True)
+class RetrievalScenario:
+    scenario_id: str
+    task: str
+    corpus_file: str
+    required_document_ids: tuple[str, ...]
+    expected_facts: tuple[str, ...]
+    max_steps: int = 4
+    schema_version: int = 1
+
+    def __post_init__(self):
+        if not isinstance(self.scenario_id, str) or not re.fullmatch(r"[a-z0-9_-]{1,64}", self.scenario_id):
+            raise ValueError("Invalid retrieval scenario ID.")
+        if not isinstance(self.task, str) or not self.task.strip() or len(self.task) > 1000:
+            raise ValueError("Invalid retrieval task.")
+        if not isinstance(self.corpus_file, str) or not re.fullmatch(r"[a-z0-9_-]{1,64}\.json", self.corpus_file):
+            raise ValueError("Corpus must be a named manifest in corpora/.")
+        if type(self.schema_version) is not int or self.schema_version != 1:
+            raise ValueError("Unsupported retrieval scenario version.")
+        if type(self.max_steps) is not int or not 1 <= self.max_steps <= 4:
+            raise ValueError("Retrieval controls allow 1 to 4 model actions.")
+        for key, limit in (("required_document_ids", 3), ("expected_facts", 8)):
+            values = getattr(self, key)
+            if (not isinstance(values, (list, tuple)) or not 1 <= len(values) <= limit
+                    or any(not isinstance(v, str) or not v.strip() or len(v) > 64 for v in values)
+                    or len(set(values)) != len(values)):
+                raise ValueError("Invalid retrieval evaluation metadata.")
+            object.__setattr__(self, key, tuple(values))
+        if any(not re.fullmatch(r"[a-z0-9_-]{1,64}", name) for name in self.required_document_ids):
+            raise ValueError("Invalid required document ID.")
+
+    def to_dict(self):
+        value = asdict(self)
+        value["required_document_ids"] = list(self.required_document_ids)
+        value["expected_facts"] = list(self.expected_facts)
+        return value
+
+
+def load_retrieval_scenario(path: Path) -> RetrievalScenario:
+    with path.open("rb") as handle:
+        raw = handle.read(16_385)
+    if len(raw) > 16_384:
+        raise ValueError("Retrieval scenario too large.")
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("Duplicate retrieval scenario key.")
+            result[key] = value
+        return result
+    value = json.loads(raw, object_pairs_hook=unique)
+    if not isinstance(value, dict):
+        raise ValueError("Retrieval scenario must be an object.")
+    try:
+        return RetrievalScenario(**value)
+    except TypeError:
+        raise ValueError("Unknown or missing retrieval scenario field.") from None

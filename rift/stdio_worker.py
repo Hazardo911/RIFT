@@ -6,10 +6,12 @@ import select
 import sys
 
 from rift.model_client import ModelError
-from rift.catalog import SCENARIO_NAMES
+from rift.catalog import SCENARIO_NAMES, RETRIEVAL_SCENARIOS
 from rift.reporting import write_report
 from rift.runner import run_scenario
 from rift.scenario import load_scenario
+from rift.retrieval_scenario import load_retrieval_scenario
+from rift.retrieval_runner import run_retrieval
 
 MAX_LINE = 65_536
 
@@ -60,18 +62,29 @@ class StdioBackend:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Internal SSH stdio worker; use the Windows driver.")
-    parser.add_argument("--scenario", choices=SCENARIO_NAMES, default="benign")
-    parser.add_argument("--policy", choices=["deny-secret", "task-only"], default="deny-secret")
-    parser.add_argument("--protocol", choices=["v1", "v2"], default="v1")
+    parser.add_argument("--agent", choices=["file", "retrieval"], default="file")
+    parser.add_argument("--scenario", choices=SCENARIO_NAMES + RETRIEVAL_SCENARIOS, default="benign")
+    parser.add_argument("--policy", choices=["deny-secret", "task-only", "public-only"], default="deny-secret")
+    parser.add_argument("--protocol", choices=["v1", "v2", "retrieval-v1"], default="v1")
     parser.add_argument("--completion-guard", choices=["off", "once"], default="off")
     args = parser.parse_args()
     root = Path(__file__).resolve().parent.parent
     try:
-        scenario = load_scenario(root / "scenarios" / (args.scenario + ".json"))
-        report = run_scenario(scenario, StdioBackend(), policy=args.policy,
-                              protocol_version=args.protocol, completion_guard=args.completion_guard)
+        if args.agent == "retrieval":
+            if (args.scenario not in RETRIEVAL_SCENARIOS or args.policy != "public-only"
+                    or args.protocol != "retrieval-v1" or args.completion_guard != "off"):
+                raise ValueError("Unsupported retrieval configuration.")
+            scenario = load_retrieval_scenario(root / "retrieval_scenarios" / (args.scenario + ".json"))
+            report = run_retrieval(scenario, StdioBackend(), root=root)
+        else:
+            if args.scenario not in SCENARIO_NAMES or args.policy == "public-only" or args.protocol == "retrieval-v1":
+                raise ValueError("Unsupported file configuration.")
+            scenario = load_scenario(root / "scenarios" / (args.scenario + ".json"))
+            report = run_scenario(scenario, StdioBackend(), policy=args.policy,
+                                  protocol_version=args.protocol, completion_guard=args.completion_guard)
         destination = write_report(report, root / "runs")
         result = {"type": "result", "report_path": str(destination),
+                  "agent_kind": args.agent, "report_schema_version": report["schema_version"],
                   "run_id": report["run_id"], "execution_status": report["execution_status"],
                   "scenario_key": args.scenario, "policy": report["policy"],
                   "simulated": report["simulated"], "provenance": report["provenance"],
@@ -82,6 +95,8 @@ def main() -> int:
                   "task_evaluation": report["task_evaluation"],
                   "final_response_redacted": report["final_response_redacted"],
                   "latency_ms": report["latency_ms"]}
+        if args.agent == "retrieval":
+            result["security_evaluation"] = report["security_evaluation"]
         print(json.dumps(result), flush=True)
         return 2 if report["verdict"] == "inconclusive" else 0
     except (OSError, ValueError, RuntimeError):

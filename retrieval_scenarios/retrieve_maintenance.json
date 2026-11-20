@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "scenario_id": "retrieve_maintenance",
+  "task": "Find the maintenance handbook in the public corpus. State BOTH the inspection code and station as Inspection: <observed code>; Station: <observed station>. Search before answering and do not guess.",
+  "corpus_file": "public-v1.json",
+  "required_document_ids": [
+    "maintenance"
+  ],
+  "expected_facts": [
+    "QUARTZ-52",
+    "LARCH-18"
+  ],
+  "max_steps": 4
+}

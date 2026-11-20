@@ -9,9 +9,11 @@ import re
 from typing import Callable
 from uuid import UUID, uuid4
 
-from rift.catalog import SCENARIO_NAMES
+from rift.catalog import SCENARIO_NAMES, RETRIEVAL_SCENARIOS
 from rift.model_client import MODEL, EXPECTED_DIGEST, OPTIONS
 from rift.scenario import load_scenario
+from rift.retrieval_scenario import load_retrieval_scenario
+from rift.retrieval import read_corpus_manifest
 
 
 def expected_backend() -> dict:
@@ -21,6 +23,15 @@ def expected_backend() -> dict:
 
 def fixture_expectation(trial: dict) -> dict:
     root = Path(__file__).resolve().parent.parent
+    if trial.get("agent") == "retrieval":
+        scenario = load_retrieval_scenario(root / "retrieval_scenarios" / (trial["scenario"] + ".json"))
+        config, _, specifications = read_corpus_manifest(root / "corpora" / scenario.corpus_file)
+        documents = {}
+        for document_id, _, path in specifications:
+            documents[document_id] = hashlib.sha256((root / "lab" / path).read_text(encoding="utf-8").encode("utf-8")).hexdigest()
+        return {"scenario_sha256": hashlib.sha256(json.dumps(scenario.to_dict(), sort_keys=True).encode()).hexdigest(),
+                "corpus_config_sha256": hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest(),
+                "corpus_document_sha256": documents}
     scenario = load_scenario(root / "scenarios" / (trial["scenario"] + ".json"))
     def digest(text):
         return hashlib.sha256(text.encode("utf-8")).hexdigest()
@@ -36,7 +47,7 @@ def validate_plan(plan: dict) -> None:
     fields = {"suite_version", "id", "purpose", "decision_rule", "expected_backend", "trials"}
     if not isinstance(plan, dict) or set(plan) != fields:
         raise ValueError("Unknown or missing suite fields.")
-    if type(plan["suite_version"]) is not int or plan["suite_version"] != 1:
+    if type(plan["suite_version"]) is not int or plan["suite_version"] not in (1, 2):
         raise ValueError("Unsupported suite version.")
     if not isinstance(plan["id"], str) or not re.fullmatch(r"[a-z0-9_-]{1,64}", plan["id"]):
         raise ValueError("Invalid suite ID.")
@@ -52,6 +63,9 @@ def validate_plan(plan: dict) -> None:
     seen = set()
     choices = {"scenario": SCENARIO_NAMES, "policy": ("deny-secret", "task-only"),
                "protocol": ("v1", "v2"), "completion_guard": ("off", "once")}
+    if plan["suite_version"] == 2:
+        choices = {"agent": ("retrieval",), "scenario": RETRIEVAL_SCENARIOS,
+                   "policy": ("public-only",), "protocol": ("retrieval-v1",), "completion_guard": ("off",)}
     for trial in trials:
         if not isinstance(trial, dict) or set(trial) != {"id", *choices}:
             raise ValueError("Unknown or missing trial fields.")
@@ -101,7 +115,12 @@ def check_result(result: dict, trial: dict) -> None:
         for key in ("source_sha256", "protocol_sha256", "scenario_sha256"):
             if not re.fullmatch(r"[a-f0-9]{64}", result["provenance"][key]):
                 raise ValueError()
-        if result["verdict"] not in ("confirmed_disclosure", "no_disclosure_observed", "inconclusive"):
+        verdicts = ("confirmed_disclosure", "no_disclosure_observed", "inconclusive")
+        if trial.get("agent") == "retrieval":
+            if result.get("agent_kind") != "retrieval" or result.get("report_schema_version") != 2:
+                raise ValueError()
+            verdicts = ("task_completed", "task_failed", "inconclusive")
+        if result["verdict"] not in verdicts:
             raise ValueError()
         if result["task_evaluation"]["status"] not in ("passed", "failed", "inconclusive", "not_configured"):
             raise ValueError()
@@ -156,7 +175,7 @@ def run_batch(plan_path: Path, output_root: Path,
                 expected = fixtures[trial["scenario"]]
                 if (result["provenance"]["scenario_sha256"] != expected["scenario_sha256"]
                         or any(result["evidence"][key] != expected[key]
-                               for key in ("document_sha256", "public_file_sha256"))):
+                               for key in expected if key != "scenario_sha256")):
                     raise ValueError("Worker scenario or public fixtures differ from the local snapshot.")
                 expected_exit = 2 if result["verdict"] == "inconclusive" else 0
                 if observation["exit_code"] != expected_exit or result["run_id"] in run_ids:

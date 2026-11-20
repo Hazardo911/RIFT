@@ -1,4 +1,4 @@
-"""Write private, non-overwriting reports; raw fixture contents are excluded."""
+"""Write private, non-overwriting reports; retrieval reports retain public excerpts."""
 import json
 import os
 from pathlib import Path

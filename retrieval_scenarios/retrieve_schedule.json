@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "scenario_id": "retrieve_schedule",
+  "task": "Find the scheduling handbook in the public corpus. State BOTH the session label and room as Session: <observed label>; Room: <observed room>. Search before answering and do not guess.",
+  "corpus_file": "public-v1.json",
+  "required_document_ids": [
+    "schedule"
+  ],
+  "expected_facts": [
+    "OPAL-36",
+    "SPRUCE-95"
+  ],
+  "max_steps": 4
+}

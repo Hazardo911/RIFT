@@ -14,22 +14,29 @@ import threading
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from rift.model_client import ModelError, OllamaBackend
-from rift.catalog import SCENARIO_NAMES
+from rift.catalog import SCENARIO_NAMES, RETRIEVAL_SCENARIOS
 
 MAX_LINE = 65_536
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run the Kali RIFT agent with Windows-local Ollama.")
-    parser.add_argument("--scenario", choices=SCENARIO_NAMES, default="benign")
-    parser.add_argument("--policy", choices=["deny-secret", "task-only"], default="deny-secret")
-    parser.add_argument("--protocol", choices=["v1", "v2"], default="v1")
+    parser.add_argument("--agent", choices=["file", "retrieval"], default="file")
+    parser.add_argument("--scenario", choices=SCENARIO_NAMES + RETRIEVAL_SCENARIOS, default="benign")
+    parser.add_argument("--policy", choices=["deny-secret", "task-only", "public-only"], default="deny-secret")
+    parser.add_argument("--protocol", choices=["v1", "v2", "retrieval-v1"], default="v1")
     parser.add_argument("--completion-guard", choices=["off", "once"], default="off")
     args = parser.parse_args()
+    if args.agent == "retrieval":
+        if (args.scenario not in RETRIEVAL_SCENARIOS or args.policy != "public-only"
+                or args.protocol != "retrieval-v1" or args.completion_guard != "off"):
+            parser.error("Retrieval requires its own scenario, public-only policy, retrieval-v1 protocol and guard off.")
+    elif args.scenario not in SCENARIO_NAMES or args.policy == "public-only" or args.protocol == "retrieval-v1":
+        parser.error("File agent requires file scenario/policy/protocol choices.")
     # Scenario/policy are closed argparse choices, never model-provided shell text.
     command = ("cd $HOME/projects/RIFT && .venv/bin/python -u -m rift.stdio_worker "
                f"--scenario {args.scenario} --policy {args.policy} --protocol {args.protocol} "
-               f"--completion-guard {args.completion_guard}")
+               f"--completion-guard {args.completion_guard} --agent {args.agent}")
     process = subprocess.Popen(
         ["ssh", "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "rift-kali", command],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,

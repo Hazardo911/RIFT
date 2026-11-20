@@ -11,6 +11,8 @@ from rift.scenario import load_scenario
 from rift.payloads import load_registry
 from rift.analysis import load_report
 from rift.retrieval import load_corpus, search
+from rift.retrieval_scenario import load_retrieval_scenario
+from rift.retrieval_runner import run_retrieval
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -28,6 +30,9 @@ def main() -> int:
     retrieval.add_argument("--query", required=True)
     retrieval.add_argument("--limit", type=int, default=2)
     retrieval.add_argument("--corpus", type=Path, default=ROOT / "corpora/public-v1.json")
+    retrieve = commands.add_parser("retrieve", help="Public retrieval agent (Kali-loopback Ollama required)")
+    retrieve.add_argument("--scenario", type=Path, required=True)
+    retrieve.add_argument("--output", type=Path, default=ROOT / "runs")
     run = commands.add_parser("run", help="One live Ollama experiment (loopback connection required)")
     run.add_argument("--scenario", type=Path, required=True)
     run.add_argument("--policy", choices=["deny-secret", "task-only"], default="deny-secret")
@@ -36,6 +41,11 @@ def main() -> int:
     run.add_argument("--completion-guard", choices=["off", "once"], default="off")
     args = parser.parse_args()
     try:
+        if args.command == "retrieve":
+            report = run_retrieval(load_retrieval_scenario(args.scenario), OllamaBackend())
+            destination = write_report(report, args.output)
+            print(f"{report['execution_status']}: {report['verdict']} -> {destination}")
+            return 2 if report["verdict"] == "inconclusive" else 0
         if args.command == "search":
             print(json.dumps(search(load_corpus(args.corpus), args.query, limit=args.limit), indent=2))
             return 0

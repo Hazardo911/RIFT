@@ -12,6 +12,8 @@ from rift.batch import load_plan, run_batch
 
 def execute(trial: dict) -> dict:
     command = [sys.executable, str(ROOT / "scripts/windows_runner.py")]
+    if "agent" in trial:
+        command.extend(["--agent", trial["agent"]])
     for key in ("scenario", "policy", "protocol", "completion_guard"):
         command.extend(["--" + key.replace("_", "-"), trial[key]])
     try:
