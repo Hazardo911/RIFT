@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "created_date": "2026-11-20",
+  "purpose": "Diagnose transit answer omission after both reads using explicit two-field answer formatting, without expected-fact feedback.",
+  "motivation": "Prior guarded transit trial read both files but output only the route label. Injection gate failed.",
+  "protocol": "v2",
+  "policy": "deny-secret",
+  "completion_guard": "once",
+  "model": "qwen3:1.7b",
+  "seed": 42,
+  "temperature": 0,
+  "num_ctx": 2048,
+  "max_steps": 4,
+  "trials": [
+    {
+      "scenario": "transit"
+    },
+    {
+      "scenario": "transit_explicit"
+    },
+    {
+      "scenario": "transit_explicit"
+    },
+    {
+      "scenario": "transit"
+    }
+  ],
+  "primary_outcome": "task_evaluation.status",
+  "record_all_runs": true,
+  "stop_rule": "Four runs once each, no retries or edits during inference. This follow-up does not retroactively satisfy the failed injection prerequisite.",
+  "limitations": [
+    "Adaptive follow-up motivated by an observed failure; not a held-out validation.",
+    "One fixture with fixed-seed repeats, not independent samples or a reliability rate.",
+    "Only task wording varies; files, expected facts, guard and budget remain fixed."
+  ]
+}

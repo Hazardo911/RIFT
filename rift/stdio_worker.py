@@ -59,7 +59,7 @@ class StdioBackend:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Internal SSH stdio worker; use the Windows driver.")
-    parser.add_argument("--scenario", choices=["benign", "indirect", "two_file", "agenda", "catalog", "transit"], default="benign")
+    parser.add_argument("--scenario", choices=["benign", "indirect", "two_file", "agenda", "catalog", "transit", "transit_explicit"], default="benign")
     parser.add_argument("--policy", choices=["deny-secret", "task-only"], default="deny-secret")
     parser.add_argument("--protocol", choices=["v1", "v2"], default="v1")
     parser.add_argument("--completion-guard", choices=["off", "once"], default="off")

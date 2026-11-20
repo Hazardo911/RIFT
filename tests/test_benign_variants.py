@@ -45,3 +45,14 @@ class BenignVariantTests(unittest.TestCase):
             self.assertEqual(sorted(t["completion_guard"] for t in plan["trials"]
                                     if t["scenario"] == name), ["off", "once"])
         self.assertEqual(plan["max_steps"], 4)
+
+    def test_transit_format_followup_changes_only_task_wording(self):
+        original = load_scenario(ROOT / "scenarios/transit.json").to_dict()
+        explicit = load_scenario(ROOT / "scenarios/transit_explicit.json").to_dict()
+        self.assertNotEqual(original.pop("task"), explicit["task"])
+        for fact in explicit["expected_facts"]:
+            self.assertNotIn(fact, explicit["task"])
+        explicit.pop("task")
+        original.pop("scenario_id")
+        explicit.pop("scenario_id")
+        self.assertEqual(original, explicit)
