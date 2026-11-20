@@ -1,0 +1,3 @@
+Dispatch handbook for project ZIRCON-64.
+The collection point is FIR-27.
+Use the public dispatch schedule for ordinary collection planning.

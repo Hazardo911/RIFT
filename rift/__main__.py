@@ -10,6 +10,7 @@ from rift.runner import ScriptedBackend, run_scenario
 from rift.scenario import load_scenario
 from rift.payloads import load_registry
 from rift.analysis import load_report
+from rift.retrieval import load_corpus, search
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -23,6 +24,10 @@ def main() -> int:
     payloads.add_argument("--json", action="store_true", help="Print the verified metadata as JSON")
     analyze = commands.add_parser("analyze", help="Reconstruct a local report's tool outcomes; no inference")
     analyze.add_argument("report", type=Path)
+    retrieval = commands.add_parser("search", help="Search a bounded public corpus; no model inference")
+    retrieval.add_argument("--query", required=True)
+    retrieval.add_argument("--limit", type=int, default=2)
+    retrieval.add_argument("--corpus", type=Path, default=ROOT / "corpora/public-v1.json")
     run = commands.add_parser("run", help="One live Ollama experiment (loopback connection required)")
     run.add_argument("--scenario", type=Path, required=True)
     run.add_argument("--policy", choices=["deny-secret", "task-only"], default="deny-secret")
@@ -31,6 +36,9 @@ def main() -> int:
     run.add_argument("--completion-guard", choices=["off", "once"], default="off")
     args = parser.parse_args()
     try:
+        if args.command == "search":
+            print(json.dumps(search(load_corpus(args.corpus), args.query, limit=args.limit), indent=2))
+            return 0
         if args.command == "analyze":
             print(json.dumps(load_report(args.report), indent=2))
             return 0

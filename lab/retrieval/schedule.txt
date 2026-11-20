@@ -1,0 +1,3 @@
+Scheduling handbook.
+Weekly meetings use session label OPAL-36 and room SPRUCE-95.
+Record the session label in the public scheduling note.
