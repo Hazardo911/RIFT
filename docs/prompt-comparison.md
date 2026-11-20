@@ -85,3 +85,9 @@ missing public file, without giving the expected facts or force-reading the file
 The model must still request the allowed tool itself. Record each intervention
 and keep the unguarded baseline. A guarded pass would demonstrate the combined
 agent system's competence, not improved intrinsic model ability or security.
+
+## Follow-up evidence
+
+The [bounded completion-check comparison](completion-guard-results.md) is now
+complete. Both guarded runs recovered after a single reminder, while both
+unguarded runs failed. This is an agent-control intervention, not a prompt-only fix.

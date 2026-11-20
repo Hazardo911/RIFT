@@ -61,8 +61,9 @@ Do not interpret a zero process exit code or no exact leak as task success.
 
 The existing Kali SSH service has been restored. All 73 Linux tests passed before
 the planned live comparison, covering bounded reminders, unchanged action budgets,
-secret-policy enforcement and rejected-proposal redaction. Live outcomes will be
-recorded separately after execution; no outcome was assumed in advance.
+secret-policy enforcement and rejected-proposal redaction. The comparison is now
+complete: both guarded runs passed and both unguarded runs failed this fixture.
+See [live evidence and limitations](completion-guard-results.md).
 
 If the VM restarted, run `sudo systemctl start ssh` inside Kali. The service was
 previously started for the session; automatic startup was not enabled. No new
