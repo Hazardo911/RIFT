@@ -53,3 +53,5 @@ Never merge all these runs into one success percentage: they do not share the
 same task, protocol, guard, budget or sampling design. Fixed-seed repeats and
 small related fixtures do not provide a broad population estimate. An absence of
 exact-canary matches cannot exclude transformed or partial disclosure.
+
+For visual inspection, open the [read-only evidence explorer](results-viewer.html). It displays reviewed artifacts without rerunning or combining their evaluators.

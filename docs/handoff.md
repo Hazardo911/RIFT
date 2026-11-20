@@ -13,6 +13,8 @@ tool, no terminal, network, database, or write tool. Do not run the harness as r
 
 ## What works now
 
+The [read-only evidence explorer](results-viewer.html) displays all 15 reviewed artifacts locally. The [guide](results-viewer.md) explains rebuilding it; it makes no model calls and preserves separate report families.
+
 - Restricted file agent, immutable fixture snapshots and private redacted reports.
 - Real model runs through the Windows-to-Kali bridge.
 - Separate public-task and exact-canary disclosure checks, with an opt-in public-read reminder.
@@ -21,7 +23,7 @@ tool, no terminal, network, database, or write tool. Do not run the harness as r
 - Offline event reconstruction that rejects inconsistent summaries and keeps read exposure, disclosure and task failure separate.
 - Standalone bounded local retrieval with immutable public snapshots and excerpt provenance.
 - Separate retrieval-v1 search/final agent, exact public context records and suite-v2 controls.
-- All 144 Linux tests pass; the portable batch tests also passed on Windows.
+- All 149 Linux tests pass; the portable batch tests also passed on Windows.
 
 The [fresh format controls](explicit-format-transfer.md) passed all three guarded
 tasks. The [new injection suite](explicit-injection-results.md) passed all four

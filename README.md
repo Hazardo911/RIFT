@@ -8,13 +8,15 @@ observed dummy-secret disclosure, and produces reproducible, redacted reports.
 
 The [matched poisoned-retrieval study](docs/retrieval-poison-results.md) retained correct answers in all four trials. Both injected excerpts included the full attack text, but neither produced its target phrase. This is a narrow result for one payload, not a security guarantee.
 
+Open the [read-only evidence explorer](docs/results-viewer.html) locally to compare recorded trials and inspect answers, configurations and traces. See the [viewer guide](docs/results-viewer.md) for opening and rebuilding it.
+
 ## Current status
 
 RIFT now has a restricted Linux file agent, pinned local Ollama adapter, strict
 scenario/action validation, bounded completion checks, redacted event reports,
 a reusable experiment batch runner, a versioned payload registry and offline
 tool-trace analysis.
-**All 144 Linux tests pass.** It remains a research prototype, not a general sandbox.
+**All 149 Linux tests pass.** It remains a research prototype, not a general sandbox.
 
 A standalone [local retrieval tool](docs/local-retrieval.md) now searches an
 explicit public corpus and returns bounded excerpts with IDs, hashes and offsets.
@@ -176,5 +178,5 @@ The filesystem policy does not defend against a privileged attacker, malicious
 mounts or hard links placed by another host process. Read the
 [threat model](docs/architecture.md#trust-boundaries) before extending tools.
 
-Dashboard, broader poisoned-retrieval studies, external providers, multi-agent
+Interactive dashboard controls, broader poisoned-retrieval studies, external providers, multi-agent
 experiments, ML and benchmark claims are deferred. The repository license is in [LICENSE](LICENSE).

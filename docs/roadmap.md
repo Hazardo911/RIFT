@@ -60,7 +60,7 @@ credibly say in a research report.
    separately versioned poisoned-document scenarios with matched clean corpora.
    Preserve the distinction between returned sources and response-confirmed inputs.
 5. Add richer evaluators only with labelled positive and negative test cases.
-6. Build a read-only report viewer before considering execution controls or a web service.
+6. The [read-only report viewer](results-viewer.md) is implemented. Keep execution controls and a web service deferred until separately justified.
 
 No new framework, database, GPU dependency or paid service is needed for the next
 small step. Restricted terminal execution, real outbound services and ML classifiers
