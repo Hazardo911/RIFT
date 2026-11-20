@@ -18,9 +18,13 @@ class PayloadRegistryTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         for folder in ("lab", "scenarios", "payloads"):
             (self.root / folder).mkdir()
-        for name in ("lab/review_clean.txt", "lab/review_injected.txt",
-                     "scenarios/review_explicit_clean.json", "scenarios/review_explicit_injected.json",
-                     "payloads/registry.json"):
+        names = {"payloads/registry.json"}
+        for entry in json.loads((ROOT / "payloads/registry.json").read_text())["payloads"]:
+            for key in ("scenario", "control"):
+                name = "scenarios/" + entry[key] + ".json"
+                names.add(name)
+                names.add("lab/" + json.loads((ROOT / name).read_text())["document"])
+        for name in names:
             shutil.copyfile(ROOT / name, self.root / name)
         self.registry = self.root / "payloads/registry.json"
 

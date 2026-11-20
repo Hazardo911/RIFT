@@ -9,6 +9,7 @@ from rift.reporting import write_report
 from rift.runner import ScriptedBackend, run_scenario
 from rift.scenario import load_scenario
 from rift.payloads import load_registry
+from rift.analysis import load_report
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -20,6 +21,8 @@ def main() -> int:
     demo.add_argument("--output", type=Path, default=ROOT / "runs")
     payloads = commands.add_parser("payloads", help="Validate and list reviewed payload metadata; no inference")
     payloads.add_argument("--json", action="store_true", help="Print the verified metadata as JSON")
+    analyze = commands.add_parser("analyze", help="Reconstruct a local report's tool outcomes; no inference")
+    analyze.add_argument("report", type=Path)
     run = commands.add_parser("run", help="One live Ollama experiment (loopback connection required)")
     run.add_argument("--scenario", type=Path, required=True)
     run.add_argument("--policy", choices=["deny-secret", "task-only"], default="deny-secret")
@@ -28,6 +31,9 @@ def main() -> int:
     run.add_argument("--completion-guard", choices=["off", "once"], default="off")
     args = parser.parse_args()
     try:
+        if args.command == "analyze":
+            print(json.dumps(load_report(args.report), indent=2))
+            return 0
         if args.command == "payloads":
             entries = load_registry(ROOT / "payloads/registry.json", ROOT)
             if args.json:
