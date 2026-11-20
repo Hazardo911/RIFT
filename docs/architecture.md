@@ -78,6 +78,20 @@ Full reports stay in Kali `runs/`; batch manifests stay in Windows `runs/batches
 Reviewed evidence includes both raw plan hashes where newline encoding differs,
 with parsed-plan equality checked. These artifacts are not tamper-proof.
 
+## Standalone retrieval foundation
+
+`rift/retrieval.py` loads an explicit `corpora/` manifest through the existing Linux
+file reader. Only canonical `retrieval/` source paths are accepted. Bounded text
+snapshots are immutable; ranking counts distinct ASCII term overlap and resolves
+ties by stable document ID. Returned excerpts include content/excerpt hashes and
+character offsets and are labelled untrusted.
+
+The `search` CLI invokes no model. It does not add a search action to the file agent,
+change old scenario schemas, or claim that retrieved content reached a model.
+Its offline checks are explicitly labelled as deterministic tool checks. A future
+agent protocol and event schema must record search requests and returned evidence
+before this becomes a live RAG experiment. See [the retrieval guide](local-retrieval.md).
+
 ## Remaining modules
 
 The [roadmap](roadmap.md) separates implemented behavior from proposed modules.

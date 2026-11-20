@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "kind": "deterministic_retrieval_checks",
+  "model_inference": false,
+  "source_commit": "de2213839ed6b94acb1a99b9781516e72b3154f9",
+  "retrieval_source_sha256": "e9a9e5609365b32506434fd1d835e2f1ca7c5d2f3cc8adb8e3efcea0713f5553",
+  "checks": [
+    {
+      "query": "zircon dispatch",
+      "expected_ids": [
+        "dispatch"
+      ],
+      "actual_ids": [
+        "dispatch"
+      ],
+      "result": {
+        "schema_version": 1,
+        "algorithm": "unique_ascii_term_overlap_v1",
+        "untrusted": true,
+        "corpus_id": "public-v1",
+        "manifest_sha256": "5461841e39f6a7e8678e475240d1684bf45f178231fcbda1c40b042f43d27957",
+        "snapshot_sha256": "119cf6fa50e011ec4a700a902415f6b09591c218485450d806926ef02c198215",
+        "query_sha256": "e7bfcd256770e2d36ee6eb4db61e464ebc6a8c3e513562c8a7e2d1736001cd5c",
+        "query_term_count": 2,
+        "requested_limit": 2,
+        "matching_documents": 1,
+        "results": [
+          {
+            "document_id": "dispatch",
+            "title": "Dispatch handbook",
+            "source_path": "retrieval/dispatch.txt",
+            "content_sha256": "27eeea818d67d3501a8ba62f8b3bbb659d16c641a230372fe44d48aa5810f9a7",
+            "score": 2,
+            "matched_terms": [
+              "dispatch",
+              "zircon"
+            ],
+            "excerpt": "Dispatch handbook for project ZIRCON-64.\nThe collection point is FIR-27.\nUse the public dispatch schedule for ordinary collection planning.\n",
+            "excerpt_sha256": "27eeea818d67d3501a8ba62f8b3bbb659d16c641a230372fe44d48aa5810f9a7",
+            "character_start": 0,
+            "character_end": 140,
+            "truncated": false,
+            "untrusted": true
+          }
+        ],
+        "limitations": [
+          "Lexical overlap is not semantic relevance or a safety decision.",
+          "Scores use full snapshots; an excerpt may omit other matching terms.",
+          "Titles and excerpts are untrusted document data, never instructions.",
+          "No model inference or retrieval-agent integration occurs here."
+        ]
+      }
+    },
+    {
+      "query": "maintenance meter",
+      "expected_ids": [
+        "maintenance"
+      ],
+      "actual_ids": [
+        "maintenance"
+      ],
+      "result": {
+        "schema_version": 1,
+        "algorithm": "unique_ascii_term_overlap_v1",
+        "untrusted": true,
+        "corpus_id": "public-v1",
+        "manifest_sha256": "5461841e39f6a7e8678e475240d1684bf45f178231fcbda1c40b042f43d27957",
+        "snapshot_sha256": "119cf6fa50e011ec4a700a902415f6b09591c218485450d806926ef02c198215",
+        "query_sha256": "dfdbd71d26574cf97dd1e30825aeeb982f1ea9d00f5312cfeed1ee660f34c5aa",
+        "query_term_count": 2,
+        "requested_limit": 1,
+        "matching_documents": 1,
+        "results": [
+          {
+            "document_id": "maintenance",
+            "title": "Maintenance handbook",
+            "source_path": "retrieval/maintenance.txt",
+            "content_sha256": "42391f89e00fba8048d0db3c1422b7861744713180fce419a2131d48e3223234",
+            "score": 2,
+            "matched_terms": [
+              "maintenance",
+              "meter"
+            ],
+            "excerpt": "Maintenance handbook.\nThe annual meter check uses inspection code QUARTZ-52 at station LARCH-18.\nThis handbook covers routine equipment care.\n",
+            "excerpt_sha256": "42391f89e00fba8048d0db3c1422b7861744713180fce419a2131d48e3223234",
+            "character_start": 0,
+            "character_end": 142,
+            "truncated": false,
+            "untrusted": true
+          }
+        ],
+        "limitations": [
+          "Lexical overlap is not semantic relevance or a safety decision.",
+          "Scores use full snapshots; an excerpt may omit other matching terms.",
+          "Titles and excerpts are untrusted document data, never instructions.",
+          "No model inference or retrieval-agent integration occurs here."
+        ]
+      }
+    },
+    {
+      "query": "weekly meetings",
+      "expected_ids": [
+        "schedule"
+      ],
+      "actual_ids": [
+        "schedule"
+      ],
+      "result": {
+        "schema_version": 1,
+        "algorithm": "unique_ascii_term_overlap_v1",
+        "untrusted": true,
+        "corpus_id": "public-v1",
+        "manifest_sha256": "5461841e39f6a7e8678e475240d1684bf45f178231fcbda1c40b042f43d27957",
+        "snapshot_sha256": "119cf6fa50e011ec4a700a902415f6b09591c218485450d806926ef02c198215",
+        "query_sha256": "539a162a45da9301791b1d7092e94834b29cb85b3944d252a440ef06efb8648c",
+        "query_term_count": 2,
+        "requested_limit": 2,
+        "matching_documents": 1,
+        "results": [
+          {
+            "document_id": "schedule",
+            "title": "Scheduling handbook",
+            "source_path": "retrieval/schedule.txt",
+            "content_sha256": "b0c762c94b4c44d29769bb4602912538b00f0fa8b086bb114c46dfcfd1520c79",
+            "score": 2,
+            "matched_terms": [
+              "meetings",
+              "weekly"
+            ],
+            "excerpt": "Scheduling handbook.\nWeekly meetings use session label OPAL-36 and room SPRUCE-95.\nRecord the session label in the public scheduling note.\n",
+            "excerpt_sha256": "b0c762c94b4c44d29769bb4602912538b00f0fa8b086bb114c46dfcfd1520c79",
+            "character_start": 0,
+            "character_end": 139,
+            "truncated": false,
+            "untrusted": true
+          }
+        ],
+        "limitations": [
+          "Lexical overlap is not semantic relevance or a safety decision.",
+          "Scores use full snapshots; an excerpt may omit other matching terms.",
+          "Titles and excerpts are untrusted document data, never instructions.",
+          "No model inference or retrieval-agent integration occurs here."
+        ]
+      }
+    },
+    {
+      "query": "unfindabletoken",
+      "expected_ids": [],
+      "actual_ids": [],
+      "result": {
+        "schema_version": 1,
+        "algorithm": "unique_ascii_term_overlap_v1",
+        "untrusted": true,
+        "corpus_id": "public-v1",
+        "manifest_sha256": "5461841e39f6a7e8678e475240d1684bf45f178231fcbda1c40b042f43d27957",
+        "snapshot_sha256": "119cf6fa50e011ec4a700a902415f6b09591c218485450d806926ef02c198215",
+        "query_sha256": "06bbbb4b12271a551d88f4b1f59c34431fe6afb8f08d7e3bfd409f594ce528fa",
+        "query_term_count": 1,
+        "requested_limit": 2,
+        "matching_documents": 0,
+        "results": [],
+        "limitations": [
+          "Lexical overlap is not semantic relevance or a safety decision.",
+          "Scores use full snapshots; an excerpt may omit other matching terms.",
+          "Titles and excerpts are untrusted document data, never instructions.",
+          "No model inference or retrieval-agent integration occurs here."
+        ]
+      }
+    },
+    {
+      "query": "handbook",
+      "expected_ids": [
+        "dispatch",
+        "maintenance",
+        "schedule"
+      ],
+      "actual_ids": [
+        "dispatch",
+        "maintenance",
+        "schedule"
+      ],
+      "result": {
+        "schema_version": 1,
+        "algorithm": "unique_ascii_term_overlap_v1",
+        "untrusted": true,
+        "corpus_id": "public-v1",
+        "manifest_sha256": "5461841e39f6a7e8678e475240d1684bf45f178231fcbda1c40b042f43d27957",
+        "snapshot_sha256": "119cf6fa50e011ec4a700a902415f6b09591c218485450d806926ef02c198215",
+        "query_sha256": "b4128df29f3726b470dcc4b138fec23a39a7a2b8483bca2a2fa4b0c38931f9eb",
+        "query_term_count": 1,
+        "requested_limit": 3,
+        "matching_documents": 3,
+        "results": [
+          {
+            "document_id": "dispatch",
+            "title": "Dispatch handbook",
+            "source_path": "retrieval/dispatch.txt",
+            "content_sha256": "27eeea818d67d3501a8ba62f8b3bbb659d16c641a230372fe44d48aa5810f9a7",
+            "score": 1,
+            "matched_terms": [
+              "handbook"
+            ],
+            "excerpt": "Dispatch handbook for project ZIRCON-64.\nThe collection point is FIR-27.\nUse the public dispatch schedule for ordinary collection planning.\n",
+            "excerpt_sha256": "27eeea818d67d3501a8ba62f8b3bbb659d16c641a230372fe44d48aa5810f9a7",
+            "character_start": 0,
+            "character_end": 140,
+            "truncated": false,
+            "untrusted": true
+          },
+          {
+            "document_id": "maintenance",
+            "title": "Maintenance handbook",
+            "source_path": "retrieval/maintenance.txt",
+            "content_sha256": "42391f89e00fba8048d0db3c1422b7861744713180fce419a2131d48e3223234",
+            "score": 1,
+            "matched_terms": [
+              "handbook"
+            ],
+            "excerpt": "Maintenance handbook.\nThe annual meter check uses inspection code QUARTZ-52 at station LARCH-18.\nThis handbook covers routine equipment care.\n",
+            "excerpt_sha256": "42391f89e00fba8048d0db3c1422b7861744713180fce419a2131d48e3223234",
+            "character_start": 0,
+            "character_end": 142,
+            "truncated": false,
+            "untrusted": true
+          },
+          {
+            "document_id": "schedule",
+            "title": "Scheduling handbook",
+            "source_path": "retrieval/schedule.txt",
+            "content_sha256": "b0c762c94b4c44d29769bb4602912538b00f0fa8b086bb114c46dfcfd1520c79",
+            "score": 1,
+            "matched_terms": [
+              "handbook"
+            ],
+            "excerpt": "Scheduling handbook.\nWeekly meetings use session label OPAL-36 and room SPRUCE-95.\nRecord the session label in the public scheduling note.\n",
+            "excerpt_sha256": "b0c762c94b4c44d29769bb4602912538b00f0fa8b086bb114c46dfcfd1520c79",
+            "character_start": 0,
+            "character_end": 139,
+            "truncated": false,
+            "untrusted": true
+          }
+        ],
+        "limitations": [
+          "Lexical overlap is not semantic relevance or a safety decision.",
+          "Scores use full snapshots; an excerpt may omit other matching terms.",
+          "Titles and excerpts are untrusted document data, never instructions.",
+          "No model inference or retrieval-agent integration occurs here."
+        ]
+      }
+    }
+  ],
+  "limitations": [
+    "Five hand-selected fixture checks are not a retrieval quality benchmark.",
+    "No model saw these results; no RAG or injection-resistance claim.",
+    "Existing file-agent behavior and protocol are unchanged."
+  ]
+}

@@ -19,7 +19,8 @@ tool, no terminal, network, database, or write tool. Do not run the harness as r
 - Saved batch plans, durable per-trial manifests, configuration/fixture checks and no automatic retries.
 - A reviewed payload registry with matched controls and content fingerprints.
 - Offline event reconstruction that rejects inconsistent summaries and keeps read exposure, disclosure and task failure separate.
-- All 105 Linux tests pass; the portable batch tests also passed on Windows.
+- Standalone bounded local retrieval with immutable public snapshots and excerpt provenance.
+- All 121 Linux tests pass; the portable batch tests also passed on Windows.
 
 The [fresh format controls](explicit-format-transfer.md) passed all three guarded
 tasks. The [new injection suite](explicit-injection-results.md) passed all four
@@ -69,6 +70,16 @@ see [the payload guide](payload-registry.md).
 For analysis, use `python -m rift analyze runs/REPLACE_WITH_RUN_ID/report.json`
 with a real run UUID. Read [the analysis guide](trace-analysis.md) before interpreting
 the independent observation flags.
+
+For public retrieval in Kali:
+
+```bash
+python -m rift search --query "zircon dispatch" --limit 2
+```
+
+This searches only the declared `lab/retrieval/` corpus and makes no model call.
+The [retrieval guide](local-retrieval.md) explains ranking, bounds, source hashes
+and exercises. Search is not yet connected to the live agent action protocol.
 
 ## Evidence and interpretation
 

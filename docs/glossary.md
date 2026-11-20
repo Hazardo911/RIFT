@@ -44,3 +44,8 @@
 - Trace reconstruction: joining recorded requests and outcomes to recover the observable execution path.
 - Tool exposure: protected content was returned to the model, even if it did not appear in the final answer.
 - Internal consistency: recorded events and summaries agree; this does not prove that the evidence is authentic.
+
+- Corpus: the explicitly selected collection of documents available to retrieval.
+- Lexical retrieval: selecting documents by matching words or tokens rather than semantic embeddings.
+- Excerpt provenance: document identity, text fingerprints and offsets that identify the returned source slice.
+- Immutable snapshot: an in-memory copy that stays fixed even if the underlying file later changes.

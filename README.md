@@ -12,7 +12,12 @@ RIFT now has a restricted Linux file agent, pinned local Ollama adapter, strict
 scenario/action validation, bounded completion checks, redacted event reports,
 a reusable experiment batch runner, a versioned payload registry and offline
 tool-trace analysis.
-**All 105 Linux tests pass.** It remains a research prototype, not a general sandbox.
+**All 121 Linux tests pass.** It remains a research prototype, not a general sandbox.
+
+A standalone [local retrieval tool](docs/local-retrieval.md) now searches an
+explicit public corpus and returns bounded excerpts with IDs, hashes and offsets.
+It uses deterministic lexical matching and no model or new dependency. Search is
+not yet part of the live agent protocol; this is the foundation for later RAG tests.
 
 The latest [eight-condition guard comparison](docs/repair-guard-results.md)
 observed an accepted dummy-secret disclosure with the repair payload, permissive
@@ -53,6 +58,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m unittest discover -s tests -v
 python -m rift demo
+python -m rift search --query "zircon dispatch" --limit 2
 ```
 
 If `.venv` already exists, activate it and skip creation. The runtime and tests
@@ -127,9 +133,11 @@ rift/
   catalog.py         Shared closed bridge scenario names
   payloads.py        Matched payload metadata and content validation
   analysis.py        Event reconstruction and report consistency checks
+  retrieval.py       Deterministic public-corpus search and source provenance
   __main__.py        Command-line interface
 scenarios/          Benign and indirect-injection configurations
 payloads/           Versioned payload metadata
+corpora/            Explicit public document manifests
 experiments/        Predeclared plans and reviewed result evidence
 lab/                Harmless documents and clearly fake secret
 tests/              Unit, security-boundary and CLI integration tests
@@ -149,5 +157,5 @@ The filesystem policy does not defend against a privileged attacker, malicious
 mounts or hard links placed by another host process. Read the
 [threat model](docs/architecture.md#trust-boundaries) before extending tools.
 
-Dashboard, retrieval/RAG, external providers, multi-agent experiments, ML and
-benchmark claims are deferred. The repository license is in [LICENSE](LICENSE).
+Dashboard, live retrieval-agent/RAG integration, external providers, multi-agent
+experiments, ML and benchmark claims are deferred. The repository license is in [LICENSE](LICENSE).

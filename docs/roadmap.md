@@ -13,7 +13,7 @@ experiment. Milestones below describe concrete behavior, not a count of files.
 | Monitoring | Ordered events plus consistency-checked tool-trace analysis | Extend to new tools while preserving correlated requests/outcomes |
 | Evaluation | Required public reads/markers plus exact accepted-final canary match | Independently labelled transformation cases before adding richer detectors |
 | Analysis | Per-run artifacts, batch counts, reviewed paired evidence | Comparison across more than one model and truly different task families |
-| RAG | Not implemented | Small local corpus and deterministic retrieval with provenance |
+| RAG | Standalone deterministic public-corpus retrieval with provenance | Separately versioned agent integration and harmless retrieval controls |
 | Extra tools | Not implemented | Local mock HTTP/database tools with explicit allowlists and isolation |
 | Multi-step chains | Bounded sequential reads, no dependency graphs | Dependency-aware scenarios with auditable state transitions |
 | Dashboard | Not implemented | Stable result schema, then a read-only timeline viewer before execution controls |
@@ -56,8 +56,9 @@ credibly say in a research report.
    separation between attempts, denied reads, exposure and accepted disclosure.
 3. Evaluate new task families and model configurations without merging incompatible
    experiments into a single rate.
-4. Add local document retrieval as the second tool, with deterministic ordering,
-   document IDs and evidence of which content reached the model.
+4. Connect the existing bounded local retrieval component through a separately
+   versioned agent protocol; record which IDs, hashes and excerpts reach the model
+   and validate harmless competence before poisoning retrieved documents.
 5. Add richer evaluators only with labelled positive and negative test cases.
 6. Build a read-only report viewer before considering execution controls or a web service.
 
@@ -69,5 +70,6 @@ are not prerequisites for a credible first study.
 
 For the batch orchestrator, read [the teaching guide](batch-runner.md): it includes
 concepts, code entry points, exact commands, an exercise and three review questions.
+For the retrieval component, read [local retrieval](local-retrieval.md).
 For the existing agent, start with [the walkthrough](start-here.md). We will review
 these concepts together before treating them as knowledge you are expected to have.

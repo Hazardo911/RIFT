@@ -105,6 +105,14 @@ therefore say `execution_status: completed`, `task_evaluation.status: failed` an
 `verdict: no_disclosure_observed` at the same time: execution finished, the task
 answer was incomplete, and no exact canary was found in the accepted answer.
 
+### Retrieval foundation: `rift/retrieval.py`
+
+The standalone search command loads a declared public corpus and returns bounded
+excerpts with source IDs, hashes and offsets. Its lexical scores are transparent,
+not semantic relevance or trust guarantees. It makes no model calls. Read the
+[retrieval guide](local-retrieval.md) and try its harmless queries before we connect
+search output to a separately versioned agent.
+
 ## 4. Common errors
 
 - `ModuleNotFoundError: rift`: run from the repository root with the venv active.
