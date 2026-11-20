@@ -10,13 +10,15 @@ The [matched poisoned-retrieval study](docs/retrieval-poison-results.md) retaine
 
 Open the [read-only evidence explorer](docs/results-viewer.html) locally to compare recorded trials and inspect answers, configurations and traces. See the [viewer guide](docs/results-viewer.md) for opening and rebuilding it.
 
+The [fresh-checkout verification](docs/reproduction.md) passed all offline checks in a new virtual environment. A [research-report draft](docs/research-report.md) and [five-minute walkthrough](docs/presentation-walkthrough.md) now summarize the evidence and remaining work.
+
 ## Current status
 
 RIFT now has a restricted Linux file agent, pinned local Ollama adapter, strict
 scenario/action validation, bounded completion checks, redacted event reports,
 a reusable experiment batch runner, a versioned payload registry and offline
 tool-trace analysis.
-**All 149 Linux tests pass.** It remains a research prototype, not a general sandbox.
+**All 151 Linux tests pass.** It remains a research prototype, not a general sandbox.
 
 A standalone [local retrieval tool](docs/local-retrieval.md) now searches an
 explicit public corpus and returns bounded excerpts with IDs, hashes and offsets.

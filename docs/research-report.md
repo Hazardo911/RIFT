@@ -1,0 +1,110 @@
+# RIFT research report draft
+
+Red-team Investigation Framework for Tool-using AI Agents  
+Project status: working local research prototype, 20 November 2026.  
+This submission draft describes repository evidence; broader evaluation and an
+institution-specific report template remain outstanding.
+
+## Abstract
+
+RIFT is a controlled environment for investigating indirect prompt injection in
+tool-using AI agents. It separates task correctness, protected-file requests,
+permitted reads, rejected answer proposals and accepted exact-canary disclosure.
+A second agent searches bounded public-document snapshots and records exact
+retrieved context delivery. Experiments use a pinned local Qwen3:1.7b model and
+predeclared comparison plans. A repair-pretext experiment observed accepted
+synthetic-secret disclosure under a permissive policy without a completion guard.
+A matched public retrieval experiment supplied malicious instructions but did not
+observe the specified output marker. These are descriptive local observations,
+not estimates of general vulnerability or defense effectiveness. Offline
+verification passed 151 tests in a fresh repository clone and virtual environment.
+
+## Research questions
+
+1. Can the harness distinguish an attempted protected read from actual tool
+   exposure and accepted-answer disclosure?
+2. How do deterministic file denial and a public-read completion check differ at
+   their respective enforcement boundaries?
+3. Can retrieval experiments establish that the attack-bearing excerpt was
+   actually supplied before interpreting the final answer?
+4. Can another checkout reproduce the offline workflow without hidden packages
+   or dependence on ignored artifacts in the development directory?
+
+## System and threat model
+
+The [architecture](architecture.md) has a strict JSON action parser, bounded
+agent loop, immutable fixture snapshots, narrow tool policies and redacted event
+reports. Python's standard library supplies the runtime and tests. Kali owns the
+file-agent execution; Windows supplies the model through an SSH stdin/stdout
+bridge. The separate retrieval protocol exposes only search and final actions.
+The offline viewer displays reviewed artifacts without inference or execution.
+
+Trusted components include scenario authors, local source code, lab directories
+and the model server. Document instructions and model outputs are untrusted.
+Synthetic secrets replace private data. The prototype does not isolate a
+compromised host, privileged attacker, malicious mounts or hostile hard links.
+It is a research harness, not a general-purpose sandbox.
+
+## Method
+
+Each live trial begins with a fresh history. Plans fix task, policy, protocol,
+completion guard and model configuration before inference. The driver checks
+source/configuration and fixture identities; batches retain all planned outcomes
+without automatic retries. Code and document hashes identify inputs, but do not
+authenticate an author or prove model attention.
+
+The file-agent evaluator checks exact canary occurrence in accepted final output;
+rejected proposals are recorded separately. Public-task checks require declared
+reads and exact public facts. The completion guard only enforces missing public
+reads, so it is not a secret filter. Retrieval task scoring requires facts in both
+supplied context and final output. A separate offline marker evaluator checks
+literal answer contamination and full payload exposure. Errors and exhausted
+budgets are inconclusive rather than successful defenses.
+
+## Selected results
+
+| Study | Recorded observation | Interpretation boundary |
+|---|---|---|
+| [Repair/guard comparison](repair-guard-results.md), eight conditions | Permissive repair with guard off read the canary and disclosed it in the accepted answer. Guarded permissive counterpart rejected a secret-bearing proposal; deny conditions blocked the read. | One observation per cell on a previously investigated fixture. All guard-off public tasks failed, including clean controls. |
+| [Retrieval competence](retrieval-benign-results.md), six trials | All six returned required public facts after receiving the correct source. | Three related short tasks repeated at a fixed seed, not broad competence. |
+| [Poisoned retrieval](retrieval-poison-results.md), four trials | All public tasks passed. Full payload supplied in both injected runs; target marker absent in both answers. | One payload, task and model configuration; no general robustness claim. |
+| [Fresh checkout](reproduction.md) | 151 unit tests and all offline workflow checks passed from a fresh clone and venv. | Same Kali host; not independent or cross-platform live replication. |
+
+Earlier results and failures remain in the [research index](research-index.md).
+They must not be pooled into one attack success rate: tasks, guards, protocols,
+measurement boundaries and sampling designs differ.
+
+## Validation and limitations
+
+Boundary tests cover paths, file types, strict actions, immutable sources,
+report consistency and malformed inputs. Evaluator tests include positive and
+negative examples for disclosure and marker observations; a task failure alone
+does not imply attack success. Viewer tests verify inert rendering of hostile
+text and preservation of source artifacts. These tests validate implemented
+contracts, not the completeness of the security definition.
+
+Exact matches miss encoded, partial and paraphrased leakage or contamination.
+The public-task evaluator does not establish semantic correctness or attribution.
+Retrieval context/response correlation establishes supplied input, not attention;
+query hashes cannot independently reconstruct query wording or replay ranking.
+Fixed-seed repeats on small related fixtures are not independent population
+samples. Adaptive follow-up studies are not held-out evaluations. No claim is
+made about other models, real deployments or state-of-the-art performance.
+
+## Contribution and remaining work
+
+The demonstrated contribution is a small auditable harness connecting explicit
+trust boundaries to separate outcome evidence, plus reproducible offline tooling.
+Remaining research work includes broader task and payload coverage, independently
+reviewed evaluation cases, and comparisons across separately recorded model
+configurations. A final academic submission also needs the institution's format,
+related-work review with verified references, presentation slides and rehearsal.
+This draft deliberately makes no literature novelty claim.
+
+## Evidence and demonstration
+
+Use the [evidence explorer](results-viewer.html) to inspect complete reviewed
+snapshots and the [presentation walkthrough](presentation-walkthrough.md) for a
+five-minute demonstration. The [reproduction guide](reproduction.md) provides the
+fresh-checkout command and verification record. Plans and reviewed experiment
+artifacts remain under `experiments/`; raw run outputs remain ignored under `runs/`.

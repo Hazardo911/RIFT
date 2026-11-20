@@ -23,7 +23,7 @@ The [read-only evidence explorer](results-viewer.html) displays all 15 reviewed 
 - Offline event reconstruction that rejects inconsistent summaries and keeps read exposure, disclosure and task failure separate.
 - Standalone bounded local retrieval with immutable public snapshots and excerpt provenance.
 - Separate retrieval-v1 search/final agent, exact public context records and suite-v2 controls.
-- All 149 Linux tests pass; the portable batch tests also passed on Windows.
+- All 151 Linux tests pass; the portable batch tests also passed on Windows.
 
 The [fresh format controls](explicit-format-transfer.md) passed all three guarded
 tasks. The [new injection suite](explicit-injection-results.md) passed all four
@@ -118,3 +118,7 @@ leave them untouched.
 
 The [19 November handoff](handoff-2026-11-19.md) is historical: its connectivity,
 push-status and test-count limitations no longer describe the current project.
+
+## Reproduction and submission preparation
+
+The [fresh-checkout verification](reproduction.md) passed 151 tests and every offline check at `63a76b0` using a clean GitHub clone and new venv on the same Kali host. No live inference was performed. The [report draft](research-report.md) and [demo walkthrough](presentation-walkthrough.md) are ready for review. Broader model/task evidence, verified related work and final slides remain outstanding.

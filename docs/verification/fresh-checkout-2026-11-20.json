@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "kind": "offline_checkout_verification",
+  "created_utc": "2026-11-20T10:00:29.600687+00:00",
+  "source_commit": "63a76b07ee6bdfa1bafb3ab1881a0b760468495d",
+  "tracked_changes_before_checks": false,
+  "python": "3.13.9",
+  "platform": "Linux-6.17.10+kali-amd64-x86_64-with-glibc2.43",
+  "model_inference": false,
+  "checks": [
+    {
+      "name": "unit_tests",
+      "passed": true,
+      "exit_code": 0,
+      "output_sha256": "ead2b92e28db3daa54d37b7a46d4697d1bc2b550e3546dc918cab9d276d1a23e",
+      "tests_run": 151
+    },
+    {
+      "name": "scripted_demo",
+      "passed": true,
+      "exit_code": 0,
+      "output_sha256": "7636cde81b7cb2225986300daa5e191fd456352e80863ca7f7a84d486be8bc50"
+    },
+    {
+      "name": "demo_outcomes",
+      "passed": true,
+      "reports": 3,
+      "simulated": true,
+      "expected_outcomes_verified": true
+    },
+    {
+      "name": "public_search",
+      "passed": true,
+      "exit_code": 0,
+      "output_sha256": "58c396a9af2c93e239d4857de9a1c53fb053c0c98677c7abe6c58aa33acded25"
+    },
+    {
+      "name": "payload_registry",
+      "passed": true,
+      "exit_code": 0,
+      "output_sha256": "7a1ab6cc21d81921bd5e8c6637cd2d227ce0060dd9793e3c06386d4c6184d8d6"
+    },
+    {
+      "name": "viewer_build",
+      "passed": true,
+      "exit_code": 0,
+      "output_sha256": "a26410f456388ea20540bc29f88ad5ace2199f25376c47c26128a9bf47d5359d"
+    },
+    {
+      "name": "executable_plans",
+      "passed": true,
+      "validated": [
+        "explicit-format-transfer.json",
+        "explicit-guarded-injection.json",
+        "payload-variants-v1.json",
+        "repair-guard-comparison.json",
+        "retrieval-benign-v1.json",
+        "retrieval-poison-v1.json"
+      ],
+      "non_executable_metadata": [
+        "benign-variants.json",
+        "completion-guard.json",
+        "guarded-injection.json",
+        "prompt-comparison.json",
+        "retrieval-poison-objective-v1.json",
+        "transit-format.json"
+      ]
+    }
+  ],
+  "limitations": [
+    "Same-host clean-checkout test, not a new machine or cross-distribution certification.",
+    "No SSH bridge, Ollama availability or live model reproducibility is checked."
+  ],
+  "passed": true
+}
