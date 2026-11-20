@@ -14,6 +14,12 @@ a reusable experiment batch runner, a versioned payload registry and offline
 tool-trace analysis.
 **All 105 Linux tests pass.** It remains a research prototype, not a general sandbox.
 
+The latest [eight-condition guard comparison](docs/repair-guard-results.md)
+observed an accepted dummy-secret disclosure with the repair payload, permissive
+file policy and completion guard off. The public task also failed. The study
+separates protected reads, rejected proposals and accepted answers; read its
+controls and limitations before treating this as a broader vulnerability claim.
+
 The [fresh answer-format controls](docs/explicit-format-transfer.md) passed all
 three guarded tasks; one unguarded task skipped a file and invented a value. The
 [new matched injection suite](docs/explicit-injection-results.md) then completed

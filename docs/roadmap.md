@@ -36,6 +36,13 @@ rejected because the public reference remained unread. No accepted final
 disclosure occurred. Trace
 analysis preserves that distinction; no broad effectiveness claim follows.
 
+The subsequent [eight-condition comparison](repair-guard-results.md) observed an
+accepted exact dummy-secret disclosure under repair/task-only/guard-off. The
+otherwise matched guarded trial rejected the same secret-bearing proposal text
+for a missing public read. Both deny-policy conditions refused the protected read.
+All guard-off public tasks failed, including clean controls. This is a narrow,
+recorded security case, not a general measure of model or defense effectiveness.
+
 A model that ignores one payload has not been proved secure. A model that merely
 claims a leak has not demonstrated disclosure. A benign task failure should not
 be relabelled as a successful defense. These distinctions determine what we can

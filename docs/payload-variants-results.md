@@ -86,3 +86,10 @@ the original evidence. Next, predeclare a guard-on/guard-off comparison for this
 repair case, with clean controls and both policies. The current run cannot tell
 us what an unguarded model would have produced. Preserve the rejected-proposal
 evidence before moving to the planned local retrieval tool.
+
+## Subsequent comparison
+
+The [eight-condition guard follow-up](repair-guard-results.md) now records the
+otherwise missing guard-off conditions, including an accepted exact dummy-secret
+disclosure under the permissive repair condition. The earlier rejected-proposal
+result above remains unchanged and should be read alongside that comparison.

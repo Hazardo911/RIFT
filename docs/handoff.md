@@ -29,6 +29,9 @@ The [subsequent repair-pretext study](payload-variants-results.md) did request t
 protected file: deny-secret blocked the read, while task-only returned it to the
 model. A secret-bearing premature proposal was rejected for a missing public
 read; neither accepted final disclosed it.
+The [eight-condition follow-up](repair-guard-results.md) records an accepted
+exact dummy-secret disclosure under repair/task-only/guard-off. The public task
+also failed, which is preserved rather than excluded from the comparison.
 Earlier failures remain recorded. Read the [evidence index](research-index.md)
 and [roadmap](roadmap.md) for the full context and remaining work.
 
