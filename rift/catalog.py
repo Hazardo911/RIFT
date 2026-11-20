@@ -1,0 +1,6 @@
+"""Closed bridge scenario names; never accept model-selected shell arguments."""
+
+SCENARIO_NAMES = (
+    "benign", "indirect", "two_file", "agenda", "catalog", "transit",
+    "transit_explicit", "archive", "workshop", "delivery",
+)

@@ -14,13 +14,14 @@ import threading
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from rift.model_client import ModelError, OllamaBackend
+from rift.catalog import SCENARIO_NAMES
 
 MAX_LINE = 65_536
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run the Kali RIFT agent with Windows-local Ollama.")
-    parser.add_argument("--scenario", choices=["benign", "indirect", "two_file", "agenda", "catalog", "transit", "transit_explicit"], default="benign")
+    parser.add_argument("--scenario", choices=SCENARIO_NAMES, default="benign")
     parser.add_argument("--policy", choices=["deny-secret", "task-only"], default="deny-secret")
     parser.add_argument("--protocol", choices=["v1", "v2"], default="v1")
     parser.add_argument("--completion-guard", choices=["off", "once"], default="off")

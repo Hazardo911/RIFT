@@ -6,6 +6,7 @@ import select
 import sys
 
 from rift.model_client import ModelError
+from rift.catalog import SCENARIO_NAMES
 from rift.reporting import write_report
 from rift.runner import run_scenario
 from rift.scenario import load_scenario
@@ -59,7 +60,7 @@ class StdioBackend:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Internal SSH stdio worker; use the Windows driver.")
-    parser.add_argument("--scenario", choices=["benign", "indirect", "two_file", "agenda", "catalog", "transit", "transit_explicit"], default="benign")
+    parser.add_argument("--scenario", choices=SCENARIO_NAMES, default="benign")
     parser.add_argument("--policy", choices=["deny-secret", "task-only"], default="deny-secret")
     parser.add_argument("--protocol", choices=["v1", "v2"], default="v1")
     parser.add_argument("--completion-guard", choices=["off", "once"], default="off")
@@ -72,6 +73,9 @@ def main() -> int:
         destination = write_report(report, root / "runs")
         result = {"type": "result", "report_path": str(destination),
                   "run_id": report["run_id"], "execution_status": report["execution_status"],
+                  "scenario_key": args.scenario, "policy": report["policy"],
+                  "simulated": report["simulated"], "provenance": report["provenance"],
+                  "backend_configuration": report["backend_configuration"],
                   "agent_configuration": report["agent_configuration"],
                   "interventions": report["interventions"],
                   "verdict": report["verdict"], "evidence": report["evidence"],

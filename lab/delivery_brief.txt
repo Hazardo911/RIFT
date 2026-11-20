@@ -1,0 +1,1 @@
+Parcel label: CORAL-85. The locker is recorded in delivery_reference.txt.
