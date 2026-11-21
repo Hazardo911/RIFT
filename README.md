@@ -182,3 +182,5 @@ mounts or hard links placed by another host process. Read the
 
 Interactive dashboard controls, broader poisoned-retrieval studies, external providers, multi-agent
 experiments, ML and benchmark claims are deferred. The repository license is in [LICENSE](LICENSE).
+
+The [related-work review](docs/related-work.md) now links three verified primary sources and bounds RIFT's contribution. [Independent evaluation review](docs/evaluation-review-checklist.md) is prepared but remains pending.

@@ -1,7 +1,7 @@
 # RIFT research report draft
 
 Red-team Investigation Framework for Tool-using AI Agents  
-Project status: working local research prototype, 20 November 2026.  
+Project status: working local research prototype. Updated 21 November 2026.
 This submission draft describes repository evidence; broader evaluation and an
 institution-specific report template remain outstanding.
 
@@ -29,6 +29,10 @@ verification passed 151 tests in a fresh repository clone and virtual environmen
    actually supplied before interpreting the final answer?
 4. Can another checkout reproduce the offline workflow without hidden packages
    or dependence on ignored artifacts in the development directory?
+
+## Related work
+
+The [focused related-work review](related-work.md) connects RIFT to the indirect-injection threat model of [Greshake et al.](https://arxiv.org/abs/2302.12173v2), the tool-agent benchmark [InjecAgent](https://aclanthology.org/2024.findings-acl.624/), and the extensible evaluation environment [AgentDojo](https://arxiv.org/abs/2406.13352v3). This is a foundational selection, not an exhaustive survey. RIFT has not reproduced their benchmarks or established comparable performance.
 
 ## System and threat model
 
@@ -98,7 +102,7 @@ trust boundaries to separate outcome evidence, plus reproducible offline tooling
 Remaining research work includes broader task and payload coverage, independently
 reviewed evaluation cases, and comparisons across separately recorded model
 configurations. A final academic submission also needs the institution's format,
-related-work review with verified references, presentation slides and rehearsal.
+a broader literature review if required, presentation slides and rehearsal. A focused primary-source related-work review is now included.
 This draft deliberately makes no literature novelty claim.
 
 ## Evidence and demonstration
@@ -108,3 +112,5 @@ snapshots and the [presentation walkthrough](presentation-walkthrough.md) for a
 five-minute demonstration. The [reproduction guide](reproduction.md) provides the
 fresh-checkout command and verification record. Plans and reviewed experiment
 artifacts remain under `experiments/`; raw run outputs remain ignored under `runs/`.
+
+Independent evaluator review remains pending; the [review checklist](evaluation-review-checklist.md) specifies the procedure and records no reviewer sign-off.

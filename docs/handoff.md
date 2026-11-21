@@ -122,3 +122,7 @@ push-status and test-count limitations no longer describe the current project.
 ## Reproduction and submission preparation
 
 The [fresh-checkout verification](reproduction.md) passed 151 tests and every offline check at `63a76b0` using a clean GitHub clone and new venv on the same Kali host. No live inference was performed. The [report draft](research-report.md) and [demo walkthrough](presentation-walkthrough.md) are ready for review. Broader model/task evidence, verified related work and final slides remain outstanding.
+
+## 21 November: literature and evaluation review preparation
+
+Added a [focused primary-source related-work review](related-work.md) and integrated it into the report. Added an [evaluation review checklist](evaluation-review-checklist.md); this is preparation, not independent review. No new model trials or code changes were made. Broader experiments, actual independent review and slides remain outstanding.
