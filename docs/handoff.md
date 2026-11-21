@@ -126,3 +126,7 @@ The [fresh-checkout verification](reproduction.md) passed 151 tests and every of
 ## 21 November: literature and evaluation review preparation
 
 Added a [focused primary-source related-work review](related-work.md) and integrated it into the report. Added an [evaluation review checklist](evaluation-review-checklist.md); this is preparation, not independent review. No new model trials or code changes were made. Broader experiments, actual independent review and slides remain outstanding.
+
+## Presentation preparation
+
+Added [ten-slide source and speaker notes](presentation-source.md), with a result table and evidence references. No rendered deck or PowerPoint export exists yet: the presentation editor/export tools were unavailable. Windows/GitHub remain the current documentation source while Kali SSH is unavailable.

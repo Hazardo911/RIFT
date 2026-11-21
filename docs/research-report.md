@@ -114,3 +114,5 @@ fresh-checkout command and verification record. Plans and reviewed experiment
 artifacts remain under `experiments/`; raw run outputs remain ignored under `runs/`.
 
 Independent evaluator review remains pending; the [review checklist](evaluation-review-checklist.md) specifies the procedure and records no reviewer sign-off.
+
+The [ten-slide presentation source](presentation-source.md) includes speaker notes and evidence references. Rendering/export remains pending because presentation tooling was unavailable during preparation.
