@@ -18,13 +18,15 @@ The [retrieval transfer study](docs/retrieval-transfer-results.md) found the tar
 
 The [research guide and source library](docs/research/README.md) connects ten papers and official OWASP guidance to RIFT's design, experiment evidence and limitations. It records what was reviewed, what RIFT actually tested, and what remains proposed. A [machine-readable source register](docs/research/sources.json) keeps the links and review depth together. External benchmark replication and independent reviewer sign-off remain pending.
 
+A [local SQLite evidence index](docs/results-index.md) now supports exact outcome filters and two-run JSON comparisons. The original reviewed JSON stays authoritative; the interactive dashboard remains under development.
+
 ## Current status
 
 RIFT now has a restricted Linux file agent, pinned local Ollama adapter, strict
 scenario/action validation, bounded completion checks, redacted event reports,
 a reusable experiment batch runner, a versioned payload registry and offline
 tool-trace analysis.
-**All 157 Linux tests pass.** It remains a research prototype, not a general sandbox.
+**The last verified Linux baseline passed 157 tests. The expanded 163-test suite awaits CI confirmation.** It remains a research prototype, not a general sandbox.
 
 A standalone [local retrieval tool](docs/local-retrieval.md) now searches an
 explicit public corpus and returns bounded excerpts with IDs, hashes and offsets.

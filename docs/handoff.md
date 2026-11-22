@@ -23,7 +23,7 @@ The [read-only evidence explorer](results-viewer.html) displays all 15 reviewed 
 - Offline event reconstruction that rejects inconsistent summaries and keeps read exposure, disclosure and task failure separate.
 - Standalone bounded local retrieval with immutable public snapshots and excerpt provenance.
 - Separate retrieval-v1 search/final agent, exact public context records and suite-v2 controls.
-- All 157 Linux tests pass; the portable batch tests also passed on Windows.
+- All 163 Linux tests pass; the portable batch tests also passed on Windows.
 
 The [fresh format controls](explicit-format-transfer.md) passed all three guarded
 tasks. The [new injection suite](explicit-injection-results.md) passed all four
@@ -137,7 +137,7 @@ Kali SSH restored and documentation synced. The [four-run transfer study](retrie
 
 ## 22 November: portable bridge configuration
 
-Added validated SSH host, remote root and Python environment overrides, inherited by batch runs. Connection checks passed against the default root and a new clone with spaces in its path, without inference. All 157 Linux tests passed. See [configuration guide](portable-bridge.md). Model/provider settings, CI and the interactive dashboard remain separate work.
+Added validated SSH host, remote root and Python environment overrides, inherited by batch runs. Connection checks passed against the default root and a new clone with spaces in its path, without inference. All 163 Linux tests passed. See [configuration guide](portable-bridge.md). Model/provider settings, CI and the interactive dashboard remain separate work.
 
 ## 22 November: hosted offline CI
 
@@ -146,3 +146,7 @@ Added [GitHub CI](ci.md) on pushes, pull requests and manual dispatch. Both Ubun
 ## 22 November: expanded research library
 
 Added [ten paper entries and official OWASP guidance](research/README.md), a structured source register, review-depth notes and a map to RIFT experiments. Selected methods/limitations were inspected; abstract-only entries are labelled. No new experiment or external benchmark replication was performed. The dashboard should distinguish RIFT public-task scores from stricter external utility metrics and avoid novelty claims for joint-outcome reporting.
+
+## 22 November: searchable index
+
+Added [SQLite report indexing and descriptive comparisons](results-index.md). Initial build has 59 records from 16 artifacts, with source-hash freshness checks and separate report families. Six new tests bring the suite to 163. The verifier/CI build and query the index. This is a CLI data layer; the interactive comparison screen is not yet implemented.
