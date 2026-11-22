@@ -18,7 +18,9 @@ The [retrieval transfer study](docs/retrieval-transfer-results.md) found the tar
 
 The [research guide and source library](docs/research/README.md) connects ten papers and official OWASP guidance to RIFT's design, experiment evidence and limitations. It records what was reviewed, what RIFT actually tested, and what remains proposed. A [machine-readable source register](docs/research/sources.json) keeps the links and review depth together. External benchmark replication and independent reviewer sign-off remain pending.
 
-A [local SQLite evidence index](docs/results-index.md) now supports exact outcome filters and two-run JSON comparisons. The original reviewed JSON stays authoritative; the interactive dashboard remains under development.
+A [local SQLite evidence index](docs/results-index.md) now supports exact outcome filters and two-run JSON comparisons. The original reviewed JSON stays authoritative; the [interactive comparison screen](docs/comparison-dashboard.html) now displays the saved records.
+
+Open the [comparison dashboard](docs/comparison-dashboard.html) to filter runs, compare two answers, inspect timelines and review configuration differences. See the [usage guide](docs/comparison-dashboard.md). It is a read-only offline snapshot.
 
 ## Current status
 

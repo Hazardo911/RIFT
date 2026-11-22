@@ -74,6 +74,7 @@ def main():
     command("viewer_build", ["scripts/render_results.py", "--output", str(destination / "viewer.html")])
     if command("results_index_build", ["scripts/results_index.py", "--database", str(destination / "index.db"), "build"]):
         command("results_index_search", ["scripts/results_index.py", "--database", str(destination / "index.db"), "search", "--family", "retrieval"])
+        command("comparison_dashboard", ["scripts/render_dashboard.py", "--database", str(destination / "index.db"), "--output", str(destination / "comparison.html")])
     from rift.batch import load_plan
     validated, historical = [], []
     try:

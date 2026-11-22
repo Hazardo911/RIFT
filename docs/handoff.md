@@ -152,3 +152,7 @@ Added [ten paper entries and official OWASP guidance](research/README.md), a str
 Added [SQLite report indexing and descriptive comparisons](results-index.md). Initial build has 59 records from 16 artifacts, with source-hash freshness checks and separate report families. Six new tests bring the suite to 163. The verifier/CI build and query the index. This is a CLI data layer; the interactive comparison screen is not yet implemented.
 
 Hosted CI confirmed the 163-test suite at `8bbb48f` on both Python versions. Kali SSH was unavailable during this milestone, so Windows/GitHub are current and Kali must be fast-forwarded before further live work.
+
+## 22 November: comparison screen
+
+Added the [offline interactive comparison dashboard](comparison-dashboard.md), with filters, side-by-side records, changed fields and expandable evidence timelines. Three new tests target export safety/freshness; browser interactions and desktop/mobile renders checked in Edge. No model calls or server added. Kali sync is still pending if SSH remains unavailable.

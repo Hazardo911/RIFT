@@ -5,7 +5,7 @@ manual dispatch. It uses Ubuntu 24.04 with Python 3.10 and 3.13. Each job execut
 `python scripts/verify_checkout.py --require-clean`.
 
 This covers unit tests, the three scripted demo outcomes, public search, payload
-registry validation, executable experiment-plan validation, HTML viewer build, and SQLite index build/search.
+registry validation, executable experiment-plan validation, HTML viewer build, SQLite index build/search, and comparison dashboard export. A separate step checks the dashboard JavaScript syntax.
 The checks need no Ollama, Kali VM, SSH key, GPU or model API credential. GitHub
 runner setup downloads actions and Python if needed; offline refers to the RIFT
 verification workload, not a network-isolated hosted runner.

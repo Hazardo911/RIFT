@@ -3,7 +3,7 @@
 The SQLite index is the data layer for the planned comparison dashboard. It runs
 locally on Windows or Linux using Python's standard library, with no database
 service or package installation. It does not run experiments or expose a server.
-The existing HTML viewer remains the current visual interface.
+The [interactive comparison screen](comparison-dashboard.md) now exports this index into a self-contained browser interface.
 
 From the repository root:
 
