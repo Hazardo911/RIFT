@@ -47,7 +47,7 @@ def main():
               "created_utc": datetime.now(timezone.utc).isoformat(), "source_commit": commit,
               "tracked_changes_before_checks": dirty, "python": platform.python_version(),
               "platform": platform.platform(), "model_inference": False, "checks": [],
-              "limitations": ["Same-host clean-checkout test, not a new machine or cross-distribution certification.",
+              "limitations": ["Verification covers the recorded host/interpreter only; it does not certify all environments.",
                               "No SSH bridge, Ollama availability or live model reproducibility is checked."]}
     def command(name, arguments):
         print(name + "...", flush=True)

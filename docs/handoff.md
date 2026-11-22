@@ -138,3 +138,7 @@ Kali SSH restored and documentation synced. The [four-run transfer study](retrie
 ## 22 November: portable bridge configuration
 
 Added validated SSH host, remote root and Python environment overrides, inherited by batch runs. Connection checks passed against the default root and a new clone with spaces in its path, without inference. All 157 Linux tests passed. See [configuration guide](portable-bridge.md). Model/provider settings, CI and the interactive dashboard remain separate work.
+
+## 22 November: hosted offline CI
+
+Added [GitHub CI](ci.md) on pushes, pull requests and manual dispatch. Both Ubuntu jobs passed all 157 tests and the full verifier using Python 3.10.22 and 3.13.18 in the first hosted run. Full-SHA action pins, read-only contents permission, no project secrets or live-model batches, and retained JSON verification summaries. Branch protection and deployment are not configured.

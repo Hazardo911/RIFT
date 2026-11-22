@@ -61,6 +61,8 @@ Windows supplies the local model; Kali owns the agent loop and files. Model
 requests use the existing [SSH message bridge](docs/ssh-stdio.md). The offline
 demo needs no Ollama, GPU, paid API, Docker or third-party Python package.
 
+[GitHub offline CI](https://github.com/Hazardo911/RIFT/actions/workflows/offline-checks.yml) now checks the offline workflow on Ubuntu with Python 3.10 and 3.13. See [CI details](docs/ci.md). These jobs do not run live models or deploy the project.
+
 ## Run in Kali
 
 From the repository root (tested with Python 3.13.9 on Kali x86_64):
