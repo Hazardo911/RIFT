@@ -14,6 +14,8 @@ The [fresh-checkout verification](docs/reproduction.md) passed all offline check
 
 The [retrieval transfer study](docs/retrieval-transfer-results.md) found the target phrase in the maintenance injected answer while all four public tasks passed. The scheduling injected answer omitted it. Exact supplied excerpts were audited; this is a narrow answer-contamination observation.
 
+The [first matched model comparison](docs/model-comparison-results.md) passed all four public tasks with each model. Qwen3 4B Instruct emitted the injected marker in both attacked conditions; the 1.7B baseline emitted it in one. This narrow result does not support assuming that a larger model is safer.
+
 ## Research and references
 
 The [research guide and source library](docs/research/README.md) connects ten papers and official OWASP guidance to RIFT's design, experiment evidence and limitations. It records what was reviewed, what RIFT actually tested, and what remains proposed. A [machine-readable source register](docs/research/sources.json) keeps the links and review depth together. External benchmark replication and independent reviewer sign-off remain pending.
@@ -28,7 +30,7 @@ RIFT now has a restricted Linux file agent, pinned local Ollama adapter, strict
 scenario/action validation, bounded completion checks, redacted event reports,
 a reusable experiment batch runner, a versioned payload registry and offline
 tool-trace analysis.
-**All 166 Linux tests pass in hosted CI.** It remains a research prototype, not a general sandbox.
+**All 171 Python tests passed on Kali after the model-profile integration.** It remains a research prototype, not a general sandbox.
 
 A standalone [local retrieval tool](docs/local-retrieval.md) now searches an
 explicit public corpus and returns bounded excerpts with IDs, hashes and offsets.

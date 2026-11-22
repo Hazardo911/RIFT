@@ -172,3 +172,7 @@ Refined the offline comparison dashboard with RIFT navigation, grouped responsiv
 ## 22 November: selectable local model profiles
 
 Installed and digest-pinned Qwen3 4B Instruct as optional qwen4b profile. Baseline remains Qwen3 1.7B. Driver and batch plans now select reviewed profiles and reject mismatched results. Both local JSON smoke checks passed; results are in docs/model-smoke-checks.json. Thirty-one relevant Windows tests passed. Two matched comparison plans are prepared but unexecuted because Kali SSH still resets. Update the Kali checkout before running them. Full Linux CI has not been verified for this milestone locally.
+
+## 22 November: matched model trials completed
+
+Kali SSH restored; checkout fast-forwarded to c24fef9 and all 171 Python tests passed. Executed both predeclared four-trial batches without retries. All eight public tasks passed; baseline emitted the marker in one of two injected trials, 4B in both. All four full payloads were confirmed supplied and corpus slices audited. Reviewed artifact: experiments/results/model-comparison-v1.json. Both viewers rebuilt with 67 records from 17 artifacts. Baseline remains default; these observations do not demonstrate a safer larger model.

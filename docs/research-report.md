@@ -124,3 +124,7 @@ The [ten-slide presentation source](presentation-source.md) includes speaker not
 ## Expanded literature record
 
 See the [source-linked research guide](research/README.md) for the expanded focused review and source register. In particular, RIFT public-task correctness is not identical to AgentDojo utility under attack, and task/security joint reporting has relevant prior work. This review does not establish novelty or reproduce external benchmarks.
+
+## First cross-model follow-up
+
+The [matched model comparison](model-comparison-results.md) adds four trials each for Qwen3 1.7B and Qwen3 4B Instruct at the same source revision and settings. All public tasks passed; the exact injected marker appeared in one baseline attacked answer and both 4B attacked answers. All injected payloads were confirmed supplied. This is a narrow configuration comparison, not a general ranking or isolated model-size effect.

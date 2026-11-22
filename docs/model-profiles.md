@@ -60,7 +60,7 @@ them as a model-speed comparison. Thirty-one relevant model/batch tests passed
 on Windows, including five new profile/mismatch tests. Full Linux CI is separate.
 
 The two predeclared plans are `experiments/plans/model-comparison-baseline-v1.json`
-and `experiments/plans/model-comparison-qwen4b-v1.json`. Neither has been executed.
+and `experiments/plans/model-comparison-qwen4b-v1.json`. Both have now been executed; see [the audited comparison](model-comparison-results.md).
 They reuse four maintenance/scheduling conditions; they do not add task diversity.
 Run baseline first, then qwen4b, on the same source revision after Kali sync:
 
@@ -69,5 +69,4 @@ python scripts/windows_batch.py --plan experiments/plans/model-comparison-baseli
 python scripts/windows_batch.py --plan experiments/plans/model-comparison-qwen4b-v1.json --execute
 ```
 
-Kali SSH was unavailable during integration. No full-agent superiority or security
-result is claimed from these local smoke checks.
+Kali SSH was unavailable during integration and was subsequently restored. The local smoke checks alone establish no full-agent superiority or security result.
