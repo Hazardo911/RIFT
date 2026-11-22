@@ -124,3 +124,15 @@ class BatchTests(unittest.TestCase):
         self.path.write_text('{"suite_version":1,"suite_version":1}')
         with self.assertRaises(ValueError):
             load_plan(self.path)
+
+    def test_selected_profile_scores_only_matching_model_results(self):
+        self.plan['expected_backend'] = expected_backend('qwen4b')
+        self.path.write_text(json.dumps(self.plan))
+        def execute(trial):
+            observation = self.result(trial)
+            if trial['id'] == 'a':
+                observation['result']['backend_configuration'] = expected_backend('qwen4b')
+            return observation
+        manifest = self.run_plan(execute)
+        self.assertEqual(manifest['summary']['recorded'], 1)
+        self.assertEqual(manifest['summary']['unscored'], 1)

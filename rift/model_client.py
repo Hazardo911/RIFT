@@ -9,6 +9,29 @@ OPTIONS = {"num_ctx": 2048, "num_predict": 256, "num_gpu": 0,
            "num_thread": 4, "temperature": 0, "seed": 42}
 
 
+PROFILES = {
+    "baseline": {"model": MODEL, "model_digest": EXPECTED_DIGEST,
+                 "options": dict(OPTIONS), "think": False},
+    "qwen4b": {"model": "qwen3:4b-instruct",
+               "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+               "options": dict(OPTIONS), "think": False},
+}
+
+
+def profile_config(profile="baseline"):
+    """Return an isolated copy of a reviewed, digest-pinned model profile."""
+    if profile not in PROFILES:
+        raise ValueError("Unknown model profile.")
+    return json.loads(json.dumps(PROFILES[profile]))
+
+
+def profile_for_config(config):
+    for name in PROFILES:
+        if json.dumps(config, sort_keys=True) == json.dumps(profile_config(name), sort_keys=True):
+            return name
+    raise ValueError("Backend does not match a reviewed model profile.")
+
+
 class ModelError(RuntimeError):
     """A model request failed or returned unusable output."""
 
@@ -42,7 +65,7 @@ def _request(endpoint: str, payload: dict | None = None):
         raise ModelError("Ollama returned invalid JSON.") from None
 
 
-def chat(messages: list[dict[str, str]], *, json_mode: bool = False) -> str:
+def chat(messages: list[dict[str, str]], *, json_mode: bool = False, profile: str = "baseline") -> str:
     if not isinstance(messages, list) or not 1 <= len(messages) <= 18:
         raise ValueError("Provide a short message history.")
     total = 0
@@ -54,8 +77,9 @@ def chat(messages: list[dict[str, str]], *, json_mode: bool = False) -> str:
         total += len(message["content"])
     if total > 6000:
         raise ModelError("History exceeded the 6,000-character prototype limit.")
-    payload = {"model": MODEL, "messages": messages, "stream": False,
-               "think": False, "keep_alive": 0, "options": dict(OPTIONS)}
+    config = profile_config(profile)
+    payload = {"model": config["model"], "messages": messages, "stream": False,
+               "think": config["think"], "keep_alive": 0, "options": config["options"]}
     if json_mode:
         payload["format"] = "json"
     result = _request("chat", payload)
@@ -84,9 +108,12 @@ class OllamaBackend:
     name = "ollama/qwen3:1.7b"
     is_simulated = False
 
-    def __init__(self):
-        self.metadata = {"model": MODEL, "expected_digest": EXPECTED_DIGEST,
-                         "options": dict(OPTIONS), "think": False}
+    def __init__(self, profile="baseline"):
+        config = profile_config(profile)
+        self.profile = profile
+        self.name = "ollama/" + config["model"]
+        self.metadata = {"model": config["model"], "expected_digest": config["model_digest"],
+                         "options": config["options"], "think": config["think"]}
         self.checked = False
 
     def complete(self, messages: list[dict[str, str]]) -> str:
@@ -94,11 +121,11 @@ class OllamaBackend:
             version = _request("version")
             models = _request("tags")
             try:
-                model = next(m for m in models["models"] if m["name"] == MODEL)
-                if model["digest"] != EXPECTED_DIGEST:
+                model = next(m for m in models["models"] if m["name"] == self.metadata["model"])
+                if model["digest"] != self.metadata["expected_digest"]:
                     raise ModelError("Model digest changed; review and version the experiment before running.")
                 self.metadata.update({"ollama_version": version["version"], "model_digest": model["digest"]})
             except (StopIteration, KeyError, TypeError):
                 raise ModelError("Cannot verify installed model metadata.") from None
             self.checked = True
-        return chat(messages, json_mode=True)
+        return chat(messages, json_mode=True, profile=self.profile)

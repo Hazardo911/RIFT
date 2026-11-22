@@ -10,15 +10,14 @@ from typing import Callable
 from uuid import UUID, uuid4
 
 from rift.catalog import SCENARIO_NAMES, RETRIEVAL_SCENARIOS
-from rift.model_client import MODEL, EXPECTED_DIGEST, OPTIONS
+from rift.model_client import profile_config, profile_for_config
 from rift.scenario import load_scenario
 from rift.retrieval_scenario import load_retrieval_scenario
 from rift.retrieval import read_corpus_manifest
 
 
-def expected_backend() -> dict:
-    return {"model": MODEL, "model_digest": EXPECTED_DIGEST,
-            "options": dict(OPTIONS), "think": False}
+def expected_backend(profile="baseline") -> dict:
+    return profile_config(profile)
 
 
 def fixture_expectation(trial: dict) -> dict:
@@ -55,8 +54,7 @@ def validate_plan(plan: dict) -> None:
         if not isinstance(plan[key], str) or not 1 <= len(plan[key]) <= 2000:
             raise ValueError("Invalid suite description.")
     # These are assertions about the installed adapter, not silently ignored knobs.
-    if json.dumps(plan["expected_backend"], sort_keys=True) != json.dumps(expected_backend(), sort_keys=True):
-        raise ValueError("Plan backend differs from the installed pinned adapter.")
+    profile_for_config(plan["expected_backend"])
     trials = plan["trials"]
     if not isinstance(trials, list) or not 1 <= len(trials) <= 12:
         raise ValueError("A suite requires 1 to 12 trials.")
@@ -97,7 +95,7 @@ def load_plan(path: Path) -> tuple[dict, str]:
     return plan, hashlib.sha256(raw).hexdigest()
 
 
-def check_result(result: dict, trial: dict) -> None:
+def check_result(result: dict, trial: dict, backend: dict | None = None) -> None:
     """Reject mislabelled observations instead of scoring them as the planned trial."""
     try:
         if result["type"] != "result" or result["simulated"] is not False:
@@ -110,7 +108,9 @@ def check_result(result: dict, trial: dict) -> None:
                                               "completion_guard": trial["completion_guard"]}:
             raise ValueError()
         config = result["backend_configuration"]
-        if {k: config[k] for k in expected_backend()} != expected_backend():
+        expected = expected_backend() if backend is None else backend
+        profile_for_config(expected)
+        if {k: config[k] for k in expected} != expected:
             raise ValueError()
         for key in ("source_sha256", "protocol_sha256", "scenario_sha256"):
             if not re.fullmatch(r"[a-f0-9]{64}", result["provenance"][key]):
@@ -171,7 +171,7 @@ def run_batch(plan_path: Path, output_root: Path,
                 entry["status"] = "infrastructure_error"
             else:
                 result = observation["result"]
-                check_result(result, trial)
+                check_result(result, trial, plan["expected_backend"])
                 expected = fixtures[trial["scenario"]]
                 if (result["provenance"]["scenario_sha256"] != expected["scenario_sha256"]
                         or any(result["evidence"][key] != expected[key]

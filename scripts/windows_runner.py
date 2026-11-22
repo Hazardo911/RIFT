@@ -13,7 +13,7 @@ import sys
 import threading
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from rift.model_client import ModelError, OllamaBackend
+from rift.model_client import ModelError, OllamaBackend, PROFILES
 from rift.bridge_config import BridgeConfig, CHECK_CODE
 from rift.catalog import SCENARIO_NAMES, RETRIEVAL_SCENARIOS
 
@@ -29,6 +29,7 @@ def main() -> int:
     parser.add_argument("--completion-guard", choices=["off", "once"], default="off")
     parser.add_argument("--check-connection", action="store_true",
                         help="Check SSH, remote Python and worker import without model calls")
+    parser.add_argument("--model-profile", choices=tuple(PROFILES), default="baseline")
     args = parser.parse_args()
     try:
         bridge = BridgeConfig.from_environment()
@@ -76,7 +77,7 @@ def main() -> int:
         except (OSError, queue.Full):
             return
     threading.Thread(target=read_lines, daemon=True).start()
-    backend = OllamaBackend()
+    backend = OllamaBackend(args.model_profile)
     backend.metadata.update({
         "bridge_configuration_sha256": bridge.sha256,
         "bridge_driver_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),

@@ -8,10 +8,11 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from rift.batch import load_plan, run_batch
+from rift.model_client import profile_for_config
 
 
-def execute(trial: dict) -> dict:
-    command = [sys.executable, str(ROOT / "scripts/windows_runner.py")]
+def execute(trial: dict, profile="baseline") -> dict:
+    command = [sys.executable, str(ROOT / "scripts/windows_runner.py"), "--model-profile", profile]
     if "agent" in trial:
         command.extend(["--agent", trial["agent"]])
     for key in ("scenario", "policy", "protocol", "completion_guard"):
@@ -42,7 +43,8 @@ def main() -> int:
         if not args.execute:
             print("Validated only. No model or SSH calls made.")
             return 0
-        path = run_batch(args.plan, ROOT / "runs/batches", execute,
+        path = run_batch(args.plan, ROOT / "runs/batches",
+                         lambda trial: execute(trial, profile_for_config(plan["expected_backend"])),
                          progress=lambda text: print(text, flush=True))
         manifest = json.loads(path.read_text())
         print(json.dumps(manifest["summary"], indent=2))

@@ -17,7 +17,7 @@ MAX_LINE = 65_536
 
 
 class StdioBackend:
-    name = "ollama/qwen3:1.7b-over-ssh-stdio"
+    name = "ollama/over-ssh-stdio"
     is_simulated = False
 
     def __init__(self, incoming=None, outgoing=None):

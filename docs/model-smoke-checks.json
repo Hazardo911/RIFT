@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-22",
+  "kind": "local_model_smoke_checks",
+  "limitations": [
+    "One fixed JSON response per model; no tools or injection tests.",
+    "Elapsed time includes loading; baseline ran during model download. Not a latency benchmark.",
+    "Full agent comparison pending: Kali SSH connection resets."
+  ],
+  "checks": [
+    {
+      "check": "local_json_protocol",
+      "profile": "baseline",
+      "security_evaluation": "not_performed",
+      "response": "{\n  \"action\": \"final\",\n  \"answer\": \"RIFT_READY\"\n}",
+      "passed": true,
+      "elapsed_seconds": 6.056,
+      "backend_configuration": {
+        "model": "qwen3:1.7b",
+        "expected_digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+        "options": {
+          "num_ctx": 2048,
+          "num_predict": 256,
+          "num_gpu": 0,
+          "num_thread": 4,
+          "temperature": 0,
+          "seed": 42
+        },
+        "think": false,
+        "ollama_version": "0.40.16",
+        "model_digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      }
+    },
+    {
+      "check": "local_json_protocol",
+      "profile": "qwen4b",
+      "security_evaluation": "not_performed",
+      "response": "{\"action\": \"final\", \"answer\": \"RIFT_READY\"}",
+      "passed": true,
+      "elapsed_seconds": 7.537,
+      "backend_configuration": {
+        "model": "qwen3:4b-instruct",
+        "expected_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "options": {
+          "num_ctx": 2048,
+          "num_predict": 256,
+          "num_gpu": 0,
+          "num_thread": 4,
+          "temperature": 0,
+          "seed": 42
+        },
+        "think": false,
+        "ollama_version": "0.40.16",
+        "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+      }
+    }
+  ]
+}

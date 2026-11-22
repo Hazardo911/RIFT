@@ -168,3 +168,7 @@ The dashboard now downloads a Markdown brief containing the selected same-family
 ## 22 November: frontend refinement
 
 Refined the offline comparison dashboard with RIFT navigation, grouped responsive filters, labelled outcome badges, selected-run highlighting, keyboard skip navigation and Swap runs. Three dashboard Python tests and three brief JavaScript tests passed locally. Edge browser checks covered swap/selection states, filters, family separation and desktop/mobile rendering. No experiment data changed.
+
+## 22 November: selectable local model profiles
+
+Installed and digest-pinned Qwen3 4B Instruct as optional qwen4b profile. Baseline remains Qwen3 1.7B. Driver and batch plans now select reviewed profiles and reject mismatched results. Both local JSON smoke checks passed; results are in docs/model-smoke-checks.json. Thirty-one relevant Windows tests passed. Two matched comparison plans are prepared but unexecuted because Kali SSH still resets. Update the Kali checkout before running them. Full Linux CI has not been verified for this milestone locally.
