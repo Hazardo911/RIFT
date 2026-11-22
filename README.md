@@ -20,7 +20,7 @@ The [research guide and source library](docs/research/README.md) connects ten pa
 
 A [local SQLite evidence index](docs/results-index.md) now supports exact outcome filters and two-run JSON comparisons. The original reviewed JSON stays authoritative; the [interactive comparison screen](docs/comparison-dashboard.html) now displays the saved records.
 
-Open the [comparison dashboard](docs/comparison-dashboard.html) to filter runs, compare two answers, inspect timelines and review configuration differences. See the [usage guide](docs/comparison-dashboard.md). It is a read-only offline snapshot. Use **Download comparison brief (.md)** to save the selected records, differences and source hashes for review.
+Open the [comparison dashboard](docs/comparison-dashboard.html) to filter runs, compare two answers, inspect timelines and review configuration differences. See the [usage guide](docs/comparison-dashboard.md). It is a read-only offline snapshot. Use **Download brief (.md)** to save the selected records, differences and source hashes for review.
 
 ## Current status
 

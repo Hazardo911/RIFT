@@ -164,3 +164,7 @@ Comparison dashboard CI passed on both Python versions at `3d1830f` (166 tests).
 The dashboard now downloads a Markdown brief containing the selected same-family records, provenance hashes, final answers, differences and interpretation limits. Three dependency-free Node tests cover content preservation, hostile Markdown/HTML and invalid selections. Three Python dashboard tests passed locally; an actual Edge download and desktop/mobile interaction checks passed. The full agent suite requires Linux (Windows lacks the resource module); hosted CI is the full-suite check. Kali synchronization remains pending.
 
 [Hosted CI run 45012606128](https://github.com/Hazardo911/RIFT/actions/runs/45012606128) passed at `86cbd87`: 166 Python tests and three JavaScript brief tests, plus the offline workflow, on Python 3.10 and 3.13. Edge verified an actual Markdown download, cross-family disabling, existing filters and desktop/mobile layout.
+
+## 22 November: frontend refinement
+
+Refined the offline comparison dashboard with RIFT navigation, grouped responsive filters, labelled outcome badges, selected-run highlighting, keyboard skip navigation and Swap runs. Three dashboard Python tests and three brief JavaScript tests passed locally. Edge browser checks covered swap/selection states, filters, family separation and desktop/mobile rendering. No experiment data changed.

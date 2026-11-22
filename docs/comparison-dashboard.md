@@ -28,7 +28,7 @@ entries remain available in the original [evidence viewer](results-viewer.html).
 
 ## Download a comparison
 
-Click **Download comparison brief (.md)** to save the selected pair as Markdown.
+Click **Download brief (.md)** to save the selected pair as Markdown.
 The brief includes full reviewed records, final answers, configuration, artifact
 SHA-256 hashes, recorded differences and interpretation limits. Open it in VS Code
 or any Markdown reader. Evidence stays inside JSON code blocks, including hostile
@@ -70,3 +70,7 @@ This is a read-only local screen, not a public hosted service or execution conso
 [Hosted CI run 45011440548](https://github.com/Hazardo911/RIFT/actions/runs/45011440548) passed the expanded 166-test suite, JavaScript syntax check and offline workflow on Python 3.10 and 3.13 at `3d1830f`.
 
 [Hosted CI run 45012606128](https://github.com/Hazardo911/RIFT/actions/runs/45012606128) passed at `86cbd87`: 166 Python tests and three JavaScript brief tests, plus the offline workflow, on Python 3.10 and 3.13. Edge verified an actual Markdown download, cross-family disabling, existing filters and desktop/mobile layout.
+
+## Frontend refinement
+
+The dashboard uses a compact RIFT header, grouped filters, distinct left/right panels and text-labelled outcome badges. Selected library buttons expose their pressed state to assistive technology. **Swap runs** reverses the selected pair without changing filters. Keyboard users can skip directly to the comparison; narrow screens stack the panels. The archive link opens the original script-free viewer. All interactions remain offline.

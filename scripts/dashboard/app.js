@@ -9,6 +9,15 @@ function element(tag, text, className) {
   return node;
 }
 function pretty(value) { return value === undefined || value === null ? 'Not recorded' : JSON.stringify(value, null, 2); }
+function labelValue(value) { return String(value ?? 'Not recorded').replaceAll('_', ' '); }
+function updateSelection() {
+  for (const button of document.querySelectorAll('[data-run-id]')) {
+    button.setAttribute('aria-pressed', String(selected[button.dataset.side] === button.dataset.runId));
+  }
+  for (const card of document.querySelectorAll('.run')) {
+    card.classList.toggle('is-selected', Boolean(card.querySelector('[aria-pressed="true"]')));
+  }
+}
 function detail(parent, title, value) {
   const box = element('details');
   box.append(element('summary', title), element('pre', pretty(value)));
@@ -32,9 +41,12 @@ function renderPanel(side) {
   panel.append(element('p', row.record_id, 'muted'));
   const status = element('dl');
   for (const [label, value] of [['Family', row.family], ['Public task', row.task], ['Recorded verdict', row.verdict], ['Output marker', row.marker ?? 'Not configured'], ['Policy', row.policy]]) {
-    status.append(element('dt', label), element('dd', value ?? 'Not recorded'));
+    const description = element('dd');
+    const tone = value === 'passed' ? ' good' : value === 'marker_observed' || value === 'failed' ? ' warning' : '';
+    description.append(element('span', labelValue(value), 'badge' + tone));
+    status.append(element('dt', label), description);
   }
-  panel.append(status, element('h3', 'Final answer'), element('pre', row.record.final_response_redacted ?? 'Not recorded'));
+  panel.append(status, element('h3', 'Final answer'), element('pre', row.record.final_response_redacted ?? 'Not recorded', 'answer'));
   detail(panel, 'Configuration and provenance', {run_id: row.run_id, simulated: row.record.simulated, execution_status: row.record.execution_status, agent: row.record.agent_configuration, backend: row.record.backend_configuration, provenance: row.record.provenance, artifact: row.artifact, artifact_sha256: row.sha256});
   detail(panel, 'Task and marker evaluations', {task: row.record.task_evaluation, marker: row.record.marker_evaluation, interventions: row.record.interventions});
   detail(panel, 'Evidence', row.record.evidence);
@@ -48,6 +60,7 @@ function renderPanel(side) {
   panel.append(timeline);
 }
 function renderComparison() {
+  updateSelection();
   renderPanel('left'); renderPanel('right');
   const left = byId.get(selected.left), right = byId.get(selected.right);
   $('download-brief').disabled = !left || !right || left.family !== right.family;
@@ -77,14 +90,17 @@ function renderList() {
     for (const side of ['left', 'right']) {
       const button = element('button', `Use ${side}`);
       button.type = 'button'; button.setAttribute('aria-label', `Use ${row.record_id} as ${side} run`);
+      button.dataset.runId = row.record_id; button.dataset.side = side;
       button.addEventListener('click', () => {selected[side] = row.record_id; renderComparison();});
       buttons.append(button);
     }
     item.append(buttons); list.append(item);
   }
+  updateSelection();
 }
 for (const id of ['query', 'family', 'study', 'task', 'marker']) $(id).addEventListener('input', renderList);
 $('reset').addEventListener('click', () => {for (const id of ['query', 'family', 'study', 'task', 'marker']) $(id).value = ''; renderList();});
+$('swap').addEventListener('click', () => {selected = {left: selected.right, right: selected.left}; renderComparison();});
 $('download-brief').addEventListener('click', () => {
   const left = byId.get(selected.left), right = byId.get(selected.right);
   if (!left || !right || left.family !== right.family) return;
