@@ -31,7 +31,10 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Check dashboard JavaScript syntax
-        run: node --check scripts/dashboard/app.js
+        run: |
+          node --check scripts/dashboard/app.js
+          node --check scripts/dashboard/brief.js
+          node --test tests/comparison_brief.test.cjs
       - name: Verify offline workflow
         run: python scripts/verify_checkout.py --require-clean
       - name: Diagnose a failed verification

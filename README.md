@@ -20,7 +20,7 @@ The [research guide and source library](docs/research/README.md) connects ten pa
 
 A [local SQLite evidence index](docs/results-index.md) now supports exact outcome filters and two-run JSON comparisons. The original reviewed JSON stays authoritative; the [interactive comparison screen](docs/comparison-dashboard.html) now displays the saved records.
 
-Open the [comparison dashboard](docs/comparison-dashboard.html) to filter runs, compare two answers, inspect timelines and review configuration differences. See the [usage guide](docs/comparison-dashboard.md). It is a read-only offline snapshot.
+Open the [comparison dashboard](docs/comparison-dashboard.html) to filter runs, compare two answers, inspect timelines and review configuration differences. See the [usage guide](docs/comparison-dashboard.md). It is a read-only offline snapshot. Use **Download comparison brief (.md)** to save the selected records, differences and source hashes for review.
 
 ## Current status
 
@@ -194,7 +194,7 @@ The filesystem policy does not defend against a privileged attacker, malicious
 mounts or hard links placed by another host process. Read the
 [threat model](docs/architecture.md#trust-boundaries) before extending tools.
 
-Interactive dashboard controls, broader poisoned-retrieval studies, external providers, multi-agent
+Dashboard execution controls, broader poisoned-retrieval studies, external providers, multi-agent
 experiments, ML and benchmark claims are deferred. The repository license is in [LICENSE](LICENSE).
 
 The [related-work review](docs/related-work.md) now links three verified primary sources and bounds RIFT's contribution. [Independent evaluation review](docs/evaluation-review-checklist.md) is prepared but remains pending.

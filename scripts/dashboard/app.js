@@ -50,6 +50,7 @@ function renderPanel(side) {
 function renderComparison() {
   renderPanel('left'); renderPanel('right');
   const left = byId.get(selected.left), right = byId.get(selected.right);
+  $('download-brief').disabled = !left || !right || left.family !== right.family;
   const diff = $('differences'); diff.replaceChildren();
   if (!left || !right) return;
   $('selection-note').textContent = `Selected: ${left.record_id} and ${right.record_id}. Filters change the list, not this selection.`;
@@ -84,4 +85,12 @@ function renderList() {
 }
 for (const id of ['query', 'family', 'study', 'task', 'marker']) $(id).addEventListener('input', renderList);
 $('reset').addEventListener('click', () => {for (const id of ['query', 'family', 'study', 'task', 'marker']) $(id).value = ''; renderList();});
+$('download-brief').addEventListener('click', () => {
+  const left = byId.get(selected.left), right = byId.get(selected.right);
+  if (!left || !right || left.family !== right.family) return;
+  const url = URL.createObjectURL(new Blob([buildComparisonBrief(left, right)], {type: 'text/markdown;charset=utf-8'}));
+  const link = element('a'); link.href = url; link.download = 'rift-comparison-brief.md';
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+});
 renderList(); renderComparison();

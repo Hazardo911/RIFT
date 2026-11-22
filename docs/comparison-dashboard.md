@@ -26,6 +26,17 @@ The 59 indexed entries are report records, not necessarily independent or unique
 trials. No pooled security percentage is computed. Supporting analyses without run
 entries remain available in the original [evidence viewer](results-viewer.html).
 
+## Download a comparison
+
+Click **Download comparison brief (.md)** to save the selected pair as Markdown.
+The brief includes full reviewed records, final answers, configuration, artifact
+SHA-256 hashes, recorded differences and interpretation limits. Open it in VS Code
+or any Markdown reader. Evidence stays inside JSON code blocks, including hostile
+Markdown or HTML. The button is disabled for incomplete or cross-family selections.
+The download uses the saved snapshot; it does not rerun experiments, verify current
+source files or perform an independent review. Repeated downloads may receive a
+numbered filename from your browser. No upload or server is involved.
+
 ## Rebuild after reviewing new experiments
 
 ```text

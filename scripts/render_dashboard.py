@@ -22,7 +22,8 @@ def render(source, database):
     finally:
         connection.close()
     assets = ROOT / 'scripts/dashboard'
-    script = (assets / 'app.js').read_text(encoding='utf-8')
+    script = '\n'.join((assets / name).read_text(encoding='utf-8')
+                       for name in ('brief.js', 'app.js'))
     template = (assets / 'template.html').read_text(encoding='utf-8')
     script_hash = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
     # Do not allow evidence to end the inert JSON script element.
