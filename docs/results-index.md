@@ -58,3 +58,5 @@ The shared offline verifier and CI now build and query the index. Six new tests
 cover preserved records, exact parameterized filters, stale snapshots, failed
 rebuild recovery, foreign database protection, redaction and cross-family rejection.
 The index can be regenerated and should not be committed as research evidence.
+
+[Hosted verification run](https://github.com/Hazardo911/RIFT/actions/runs/45010773663) passed the expanded 163-test suite and offline workflow on Python 3.10 and 3.13 at source commit `8bbb48f`. The six new index tests also passed on Windows.
