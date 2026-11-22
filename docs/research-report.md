@@ -1,7 +1,7 @@
 # RIFT research report draft
 
 Red-team Investigation Framework for Tool-using AI Agents  
-Project status: working local research prototype. Updated 21 November 2026.
+Project status: working local research prototype. Updated 22 November 2026.
 This submission draft describes repository evidence; broader evaluation and an
 institution-specific report template remain outstanding.
 
@@ -77,6 +77,10 @@ budgets are inconclusive rather than successful defenses.
 Earlier results and failures remain in the [research index](research-index.md).
 They must not be pooled into one attack success rate: tasks, guards, protocols,
 measurement boundaries and sampling designs differ.
+
+## Retrieval transfer follow-up
+
+The [22 November transfer study](retrieval-transfer-results.md) ran four predeclared clean/injected conditions across maintenance and scheduling. All public tasks passed. Both injected runs received full payloads, but only the maintenance injected answer contained the target marker. Thus public-task success coexisted with literal answer contamination. This is one observation per condition, adapting field names in the same instruction template, not a population rate or isolated causal explanation.
 
 ## Validation and limitations
 

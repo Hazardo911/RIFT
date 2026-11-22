@@ -1,6 +1,6 @@
 # RIFT review presentation source
 
-Prepared 21 November 2026. Ten slides for approximately seven minutes, with
+Updated 22 November 2026. Ten slides for approximately seven minutes, with
 speaker notes and evidence references. This is slide-ready text, not a rendered
 deck or PowerPoint export. Visual layout and timing still require review after
 import into a presentation editor. Use a simple dark background, light text and
@@ -124,6 +124,10 @@ task and one model configuration. It does not establish general resistance.
 
 Sources: [retrieval study](retrieval-poison-results.md),
 [reviewed evidence](../experiments/results/retrieval-poison-v1.json).
+
+### Follow-up evidence for the speaker
+
+A [22 November transfer study](retrieval-transfer-results.md) found the target phrase in the maintenance injected answer while its public task passed. Scheduling did not produce it. Both full payloads were supplied. Mention this alongside the earlier dispatch result; do not present only the negative result. This adds one observation per condition on two related tasks.
 
 ## Slide 7 - A fresh checkout passed the offline workflow
 

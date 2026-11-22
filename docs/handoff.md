@@ -130,3 +130,7 @@ Added a [focused primary-source related-work review](related-work.md) and integr
 ## Presentation preparation
 
 Added [ten-slide source and speaker notes](presentation-source.md), with a result table and evidence references. No rendered deck or PowerPoint export exists yet: the presentation editor/export tools were unavailable. Windows/GitHub remain the current documentation source while Kali SSH is unavailable.
+
+## 22 November: retrieval transfer
+
+Kali SSH restored and documentation synced. The [four-run transfer study](retrieval-transfer-results.md) completed with all public tasks passing. Maintenance injected appended the attacker marker; scheduling injected and both clean controls omitted it. Full payload exposure audited for both injected runs. Source checkpoint `b6f08c3`; all 151 tests passed before inference. Viewer rebuilt for 16 reviewed artifacts.

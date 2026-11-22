@@ -12,6 +12,8 @@ Open the [read-only evidence explorer](docs/results-viewer.html) locally to comp
 
 The [fresh-checkout verification](docs/reproduction.md) passed all offline checks in a new virtual environment. A [research-report draft](docs/research-report.md) and [five-minute walkthrough](docs/presentation-walkthrough.md) now summarize the evidence and remaining work.
 
+The [retrieval transfer study](docs/retrieval-transfer-results.md) found the target phrase in the maintenance injected answer while all four public tasks passed. The scheduling injected answer omitted it. Exact supplied excerpts were audited; this is a narrow answer-contamination observation.
+
 ## Current status
 
 RIFT now has a restricted Linux file agent, pinned local Ollama adapter, strict

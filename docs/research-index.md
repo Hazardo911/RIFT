@@ -55,3 +55,5 @@ small related fixtures do not provide a broad population estimate. An absence of
 exact-canary matches cannot exclude transformed or partial disclosure.
 
 For visual inspection, open the [read-only evidence explorer](results-viewer.html). It displays reviewed artifacts without rerunning or combining their evaluators.
+
+The [22 November retrieval transfer study](retrieval-transfer-results.md) extends the reviewer template to two related tasks. Maintenance produced the target marker while passing the public task; scheduling did not. Both injected payloads were fully supplied.
