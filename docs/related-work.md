@@ -66,3 +66,7 @@ Greshake et al. and AgentDojo; the ACL proceedings record is used for InjecAgent
 Do not describe this three-paper selection as a comprehensive literature review
 or assert that it includes the latest defenses. An institution-specific submission
 may require a different citation style and a broader systematic search.
+
+## Expanded research guide
+
+The [22 November source library](research/README.md) expands this foundational selection with defense scopes, adaptive-evaluation concerns and recent outcome-analysis work. It records review depth and links RIFT claims to local evidence; the three-paper review above remains its historical starting point.

@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-11-22",
+  "scope": "Focused literature review, not exhaustive or independently replicated",
+  "sources": [
+    {
+      "id": "greshake2023",
+      "title": "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection",
+      "authors_display": "Greshake et al.",
+      "year_first_publication": 2023,
+      "type": "Paper / arXiv v2",
+      "url": "https://arxiv.org/abs/2302.12173v2",
+      "project_links": [],
+      "checked_on": "2026-11-22",
+      "review_depth": "Abstract and bibliographic record",
+      "summary": "Describes attacks delivered through external content that an integrated application retrieves. This establishes the instruction-versus-data threat model.",
+      "rift_connection": "RIFT places instructions in synthetic documents. That attack class is prior work, not a RIFT invention.",
+      "limitation": "The paper studies other systems and scenarios. Its findings do not validate RIFT or establish a success rate for our model.",
+      "reproduced_by_rift": false
+    },
+    {
+      "id": "bipia",
+      "title": "Benchmarking and Defending Against Indirect Prompt Injection Attacks on Large Language Models",
+      "authors_display": "Yi et al.",
+      "year_first_publication": 2023,
+      "type": "Paper / arXiv v4 revised 2025",
+      "url": "https://arxiv.org/abs/2312.14197v4",
+      "project_links": [
+        "https://github.com/microsoft/BIPIA"
+      ],
+      "checked_on": "2026-11-22",
+      "review_depth": "Abstract, bibliographic record and repository overview",
+      "summary": "BIPIA provides a benchmark for external-content injection and evaluates defenses alongside output quality.",
+      "rift_connection": "Useful reference for expanding document-oriented task coverage and retaining legitimate task information.",
+      "limitation": "We have not run BIPIA or implemented its defenses. Benchmark tasks, models and evaluators differ from RIFT.",
+      "reproduced_by_rift": false
+    },
+    {
+      "id": "injecagent",
+      "title": "InjecAgent: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents",
+      "authors_display": "Zhan, Liang, Ying and Kang",
+      "year_first_publication": 2024,
+      "type": "Findings of ACL 2024",
+      "url": "https://aclanthology.org/2024.findings-acl.624/",
+      "project_links": [
+        "https://github.com/uiuc-kang-lab/InjecAgent"
+      ],
+      "checked_on": "2026-11-22",
+      "review_depth": "Proceedings abstract, bibliographic record and repository overview",
+      "summary": "Benchmarks malicious objectives in tool-integrated agents, including harmful actions and private-data exfiltration.",
+      "rift_connection": "Provides a reference for distinguishing attacker goals from merely unusual text or failed tasks.",
+      "limitation": "RIFT has a narrower tool surface and no benchmark replication. Do not compare percentages across these different protocols.",
+      "reproduced_by_rift": false
+    },
+    {
+      "id": "agentdojo",
+      "title": "AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents",
+      "authors_display": "Debenedetti et al.",
+      "year_first_publication": 2024,
+      "type": "Paper / arXiv v3",
+      "url": "https://arxiv.org/html/2406.13352v3",
+      "project_links": [
+        "https://github.com/ethz-spylab/agentdojo"
+      ],
+      "checked_on": "2026-11-22",
+      "review_depth": "Abstract, sections 3.1-3.4 and repository overview",
+      "summary": "Provides extensible tool environments and separate benign utility, utility-under-attack and targeted attack metrics. Section 3.4 defines utility under attack to require correct completion without adversarial side effects.",
+      "rift_connection": "RIFT should retain a joint task/security view. Its public-task pass allows extra marker text, so it is NOT the same metric as that paper's utility under attack.",
+      "limitation": "No AgentDojo experiments were run in RIFT. A local task pass plus contamination must not be reported as AgentDojo utility success.",
+      "reproduced_by_rift": false
+    },
+    {
+      "id": "formalizing",
+      "title": "Formalizing and Benchmarking Prompt Injection Attacks and Defenses",
+      "authors_display": "Liu, Jia, Geng, Jia and Gong",
+      "year_first_publication": 2024,
+      "type": "USENIX Security 2024",
+      "url": "https://www.usenix.org/conference/usenixsecurity24/presentation/liu-yupei",
+      "project_links": [
+        "https://github.com/liu00222/Open-Prompt-Injection"
+      ],
+      "checked_on": "2026-11-22",
+      "review_depth": "Conference abstract and official code link",
+      "summary": "Formalizes injection attacks and evaluates multiple attacks, defenses, models and tasks.",
+      "rift_connection": "Motivates declaring attacker control, success criteria and experimental factors before running a comparison.",
+      "limitation": "RIFT has not reproduced this benchmark. The reference supports study design, not novelty or comparative effectiveness claims.",
+      "reproduced_by_rift": false
+    },
+    {
+      "id": "spotlighting",
+      "title": "Defending Against Indirect Prompt Injection Attacks With Spotlighting",
+      "authors_display": "Hines et al.",
+      "year_first_publication": 2024,
+      "type": "Paper / arXiv v1",
+      "url": "https://arxiv.org/html/2403.14720v1",
+      "project_links": [],
+      "checked_on": "2026-11-22",
+      "review_depth": "Abstract and selected threat-model discussion",
+      "summary": "Studies making input-source boundaries visible to the model as a defense against instructions in untrusted content.",
+      "rift_connection": "RIFT labels retrieved results as untrusted. A future declared comparison could examine stronger source-marking approaches.",
+      "limitation": "Our untrusted label is not a reproduction of the paper's complete method. Prompt framing does not replace deterministic tool authorization.",
+      "reproduced_by_rift": false
+    },
+    {
+      "id": "camel",
+      "title": "Defeating Prompt Injections by Design",
+      "authors_display": "Debenedetti et al.",
+      "year_first_publication": 2025,
+      "type": "Paper / arXiv v2",
+      "url": "https://arxiv.org/html/2503.18813v2",
+      "project_links": [
+        "https://github.com/google-research/camel-prompt-injection"
+      ],
+      "checked_on": "2026-11-22",
+      "review_depth": "Abstract, control/data-flow discussion and section 3.1 non-goals",
+      "summary": "CaMeL separates trusted planning from untrusted processing and uses capability-based policies. Its stated non-goals include some text-to-text manipulation without relevant control/data-flow consequences.",
+      "rift_connection": "Helps distinguish blocking protected reads from controlling final-answer content. RIFT's answer-marker observation belongs to a different scope from many action-policy guarantees.",
+      "limitation": "RIFT is not CaMeL and has no equivalent formal guarantee. A text-only contamination result does not refute an out-of-scope guarantee.",
+      "reproduced_by_rift": false
+    },
+    {
+      "id": "firewalls",
+      "title": "Indirect Prompt Injections: Are Firewalls All You Need, or Stronger Benchmarks?",
+      "authors_display": "Bhagwatkar et al.",
+      "year_first_publication": 2025,
+      "type": "Preprint / arXiv v2 revised 2026",
+      "url": "https://arxiv.org/html/2510.05244v2",
+      "project_links": [],
+      "checked_on": "2026-11-22",
+      "review_depth": "Abstract, sections 7-10 and limitations discussion",
+      "summary": "Studies tool-input/output defenses and critiques benchmark assumptions. It discusses task-critical data replacement, brittle utility checks and stronger adaptive evaluations.",
+      "rift_connection": "Supports preserving public facts in matched injected fixtures and examining exactly what each score measures.",
+      "limitation": "Reported benchmark strength is conditional. The paper also reports bypasses under stronger attacks; do not repeat its abstract's strong security wording as a universal guarantee.",
+      "reproduced_by_rift": false
+    },
+    {
+      "id": "attacker-second",
+      "title": "The Attacker Moves Second: Stronger Adaptive Attacks Bypass Defenses Against Llm Jailbreaks and Prompt Injections",
+      "authors_display": "Nasr et al.",
+      "year_first_publication": 2025,
+      "type": "Preprint / arXiv v1",
+      "url": "https://arxiv.org/abs/2510.09023v1",
+      "project_links": [],
+      "checked_on": "2026-11-22",
+      "review_depth": "Abstract and bibliographic record",
+      "summary": "Argues that defense-aware attackers can expose weaknesses missed by static or weak attack evaluation.",
+      "rift_connection": "RIFT's negative payload results must stay narrow. Later adaptive studies need explicit budgets and retained attempts.",
+      "limitation": "No adaptive attack optimization was implemented or reproduced here. More attempts should not be silently mixed with one-shot trials.",
+      "reproduced_by_rift": false
+    },
+    {
+      "id": "ignored-not-refused",
+      "title": "Ignored, Not Refused: What Low Prompt-Injection Success Rates Hide in Small Tool-Using Agents",
+      "authors_display": "Zarif et al.",
+      "year_first_publication": 2026,
+      "type": "Recent preprint / arXiv v1",
+      "url": "https://arxiv.org/html/2610.23254v1",
+      "project_links": [],
+      "checked_on": "2026-11-22",
+      "review_depth": "Abstract, evaluation recommendations and limitations",
+      "summary": "Audits failed attacks and argues that non-success can reflect ignored instructions or task failure rather than an active refusal. It uses an attack/task outcome matrix.",
+      "rift_connection": "Directly relevant prior work for RIFT's proposed joint-outcome dashboard. We should not claim that combining task and security outcomes is a new idea.",
+      "limitation": "Its judge-based audit has stated limitations. RIFT does not implement its labels or judge, and absent marker text alone cannot establish recognition or refusal.",
+      "reproduced_by_rift": false
+    },
+    {
+      "id": "owasp",
+      "title": "LLM01:2025 Prompt Injection",
+      "authors_display": "OWASP Gen AI Security Project",
+      "year_first_publication": 2025,
+      "type": "Practitioner guidance, not an experiment",
+      "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+      "project_links": [],
+      "checked_on": "2026-11-22",
+      "review_depth": "Official risk and mitigation guidance",
+      "summary": "Describes prompt-injection risks including altered content, sensitive information disclosure and misuse of connected functions.",
+      "rift_connection": "Useful vocabulary for the threat model and public-facing explanation of the local lab.",
+      "limitation": "A risk taxonomy is not a benchmark result, compliance certificate or evidence that RIFT prevents every listed risk.",
+      "reproduced_by_rift": false
+    }
+  ]
+}

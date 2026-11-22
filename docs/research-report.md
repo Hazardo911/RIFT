@@ -120,3 +120,7 @@ artifacts remain under `experiments/`; raw run outputs remain ignored under `run
 Independent evaluator review remains pending; the [review checklist](evaluation-review-checklist.md) specifies the procedure and records no reviewer sign-off.
 
 The [ten-slide presentation source](presentation-source.md) includes speaker notes and evidence references. Rendering/export remains pending because presentation tooling was unavailable during preparation.
+
+## Expanded literature record
+
+See the [source-linked research guide](research/README.md) for the expanded focused review and source register. In particular, RIFT public-task correctness is not identical to AgentDojo utility under attack, and task/security joint reporting has relevant prior work. This review does not establish novelty or reproduce external benchmarks.

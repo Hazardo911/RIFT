@@ -142,3 +142,7 @@ Added validated SSH host, remote root and Python environment overrides, inherite
 ## 22 November: hosted offline CI
 
 Added [GitHub CI](ci.md) on pushes, pull requests and manual dispatch. Both Ubuntu jobs passed all 157 tests and the full verifier using Python 3.10.22 and 3.13.18 in the first hosted run. Full-SHA action pins, read-only contents permission, no project secrets or live-model batches, and retained JSON verification summaries. Branch protection and deployment are not configured.
+
+## 22 November: expanded research library
+
+Added [ten paper entries and official OWASP guidance](research/README.md), a structured source register, review-depth notes and a map to RIFT experiments. Selected methods/limitations were inspected; abstract-only entries are labelled. No new experiment or external benchmark replication was performed. The dashboard should distinguish RIFT public-task scores from stricter external utility metrics and avoid novelty claims for joint-outcome reporting.

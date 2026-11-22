@@ -14,6 +14,10 @@ The [fresh-checkout verification](docs/reproduction.md) passed all offline check
 
 The [retrieval transfer study](docs/retrieval-transfer-results.md) found the target phrase in the maintenance injected answer while all four public tasks passed. The scheduling injected answer omitted it. Exact supplied excerpts were audited; this is a narrow answer-contamination observation.
 
+## Research and references
+
+The [research guide and source library](docs/research/README.md) connects ten papers and official OWASP guidance to RIFT's design, experiment evidence and limitations. It records what was reviewed, what RIFT actually tested, and what remains proposed. A [machine-readable source register](docs/research/sources.json) keeps the links and review depth together. External benchmark replication and independent reviewer sign-off remain pending.
+
 ## Current status
 
 RIFT now has a restricted Linux file agent, pinned local Ollama adapter, strict
