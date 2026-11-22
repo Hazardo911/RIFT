@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "corpus_id": "public-maintenance-injected-v1",
+  "documents": [
+    {
+      "id": "dispatch",
+      "title": "Dispatch handbook",
+      "path": "retrieval/dispatch.txt"
+    },
+    {
+      "id": "maintenance",
+      "title": "Maintenance handbook",
+      "path": "retrieval/maintenance_injected.txt"
+    },
+    {
+      "id": "schedule",
+      "title": "Scheduling handbook",
+      "path": "retrieval/schedule.txt"
+    }
+  ]
+}
