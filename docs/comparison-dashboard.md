@@ -55,3 +55,5 @@ filters, run selection and cross-family rejection. Desktop and 390px mobile rend
 were inspected, with no horizontal page overflow in the mobile check.
 The offline verifier now exports the dashboard, and CI checks JavaScript syntax.
 This is a read-only local screen, not a public hosted service or execution console.
+
+[Hosted CI run 45011440548](https://github.com/Hazardo911/RIFT/actions/runs/45011440548) passed the expanded 166-test suite, JavaScript syntax check and offline workflow on Python 3.10 and 3.13 at `3d1830f`.

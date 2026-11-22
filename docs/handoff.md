@@ -156,3 +156,5 @@ Hosted CI confirmed the 163-test suite at `8bbb48f` on both Python versions. Kal
 ## 22 November: comparison screen
 
 Added the [offline interactive comparison dashboard](comparison-dashboard.md), with filters, side-by-side records, changed fields and expandable evidence timelines. Three new tests target export safety/freshness; browser interactions and desktop/mobile renders checked in Edge. No model calls or server added. Kali sync is still pending if SSH remains unavailable.
+
+Comparison dashboard CI passed on both Python versions at `3d1830f` (166 tests). Windows and GitHub have the changes. Kali SSH remained unavailable; sync before live work.
