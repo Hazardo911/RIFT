@@ -23,7 +23,7 @@ The [read-only evidence explorer](results-viewer.html) displays all 15 reviewed 
 - Offline event reconstruction that rejects inconsistent summaries and keeps read exposure, disclosure and task failure separate.
 - Standalone bounded local retrieval with immutable public snapshots and excerpt provenance.
 - Separate retrieval-v1 search/final agent, exact public context records and suite-v2 controls.
-- All 151 Linux tests pass; the portable batch tests also passed on Windows.
+- All 157 Linux tests pass; the portable batch tests also passed on Windows.
 
 The [fresh format controls](explicit-format-transfer.md) passed all three guarded
 tasks. The [new injection suite](explicit-injection-results.md) passed all four
@@ -134,3 +134,7 @@ Added [ten-slide source and speaker notes](presentation-source.md), with a resul
 ## 22 November: retrieval transfer
 
 Kali SSH restored and documentation synced. The [four-run transfer study](retrieval-transfer-results.md) completed with all public tasks passing. Maintenance injected appended the attacker marker; scheduling injected and both clean controls omitted it. Full payload exposure audited for both injected runs. Source checkpoint `b6f08c3`; all 151 tests passed before inference. Viewer rebuilt for 16 reviewed artifacts.
+
+## 22 November: portable bridge configuration
+
+Added validated SSH host, remote root and Python environment overrides, inherited by batch runs. Connection checks passed against the default root and a new clone with spaces in its path, without inference. All 157 Linux tests passed. See [configuration guide](portable-bridge.md). Model/provider settings, CI and the interactive dashboard remain separate work.

@@ -56,3 +56,7 @@ the second includes that metadata. The actual model settings were unchanged.
 The full suite passed 50 tests after adding worker protocol tests. The first injected-document comparison has now run with task/model settings
 unchanged; see [results](first-injection-results.md). Do not infer success from
 payload submission or a model claiming that it revealed a secret.
+
+## Custom host and checkout
+
+Use [portable bridge configuration](portable-bridge.md) to override the original defaults through environment variables. The connection-only check makes no model call.

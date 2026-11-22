@@ -14,6 +14,7 @@ import threading
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from rift.model_client import ModelError, OllamaBackend
+from rift.bridge_config import BridgeConfig, CHECK_CODE
 from rift.catalog import SCENARIO_NAMES, RETRIEVAL_SCENARIOS
 
 MAX_LINE = 65_536
@@ -26,22 +27,44 @@ def main() -> int:
     parser.add_argument("--policy", choices=["deny-secret", "task-only", "public-only"], default="deny-secret")
     parser.add_argument("--protocol", choices=["v1", "v2", "retrieval-v1"], default="v1")
     parser.add_argument("--completion-guard", choices=["off", "once"], default="off")
+    parser.add_argument("--check-connection", action="store_true",
+                        help="Check SSH, remote Python and worker import without model calls")
     args = parser.parse_args()
+    try:
+        bridge = BridgeConfig.from_environment()
+    except ValueError as error:
+        parser.error(str(error))
+    if args.check_connection:
+        try:
+            check = subprocess.run(bridge.ssh_command(["-c", CHECK_CODE]),
+                                   capture_output=True, text=True, encoding="utf-8", timeout=20)
+            value = json.loads(check.stdout)
+            if check.returncode or not isinstance(value, dict) or value.get("ok") is not True:
+                raise ValueError("Remote check failed")
+            print(json.dumps({"connection": "ready", "remote_python": value["python"],
+                              "remote_root": value["root"], "configuration_sha256": bridge.sha256,
+                              "model_checked": False}, indent=2))
+            return 0
+        except (OSError, ValueError, KeyError, subprocess.TimeoutExpired):
+            print("Connection check failed. Check SSH authentication, remote root and Python. No model call was made.")
+            return 2
     if args.agent == "retrieval":
         if (args.scenario not in RETRIEVAL_SCENARIOS or args.policy != "public-only"
                 or args.protocol != "retrieval-v1" or args.completion_guard != "off"):
             parser.error("Retrieval requires its own scenario, public-only policy, retrieval-v1 protocol and guard off.")
     elif args.scenario not in SCENARIO_NAMES or args.policy == "public-only" or args.protocol == "retrieval-v1":
         parser.error("File agent requires file scenario/policy/protocol choices.")
-    # Scenario/policy are closed argparse choices, never model-provided shell text.
-    command = ("cd $HOME/projects/RIFT && .venv/bin/python -u -m rift.stdio_worker "
-               f"--scenario {args.scenario} --policy {args.policy} --protocol {args.protocol} "
-               f"--completion-guard {args.completion_guard} --agent {args.agent}")
-    process = subprocess.Popen(
-        ["ssh", "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "rift-kali", command],
-        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-        text=True, encoding="utf-8", bufsize=1,
-    )
+    command = bridge.ssh_command([
+        "-u", "-m", "rift.stdio_worker", "--scenario", args.scenario,
+        "--policy", args.policy, "--protocol", args.protocol,
+        "--completion-guard", args.completion_guard, "--agent", args.agent])
+    try:
+        process = subprocess.Popen(
+            command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            text=True, encoding="utf-8", bufsize=1)
+    except OSError:
+        print("Cannot start SSH. Install an SSH client and check your connection configuration.")
+        return 2
     incoming = queue.Queue(maxsize=12)
     def read_lines():
         try:
@@ -55,6 +78,7 @@ def main() -> int:
     threading.Thread(target=read_lines, daemon=True).start()
     backend = OllamaBackend()
     backend.metadata.update({
+        "bridge_configuration_sha256": bridge.sha256,
         "bridge_driver_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "driver_python": sys.version.split()[0],
         "driver_adapter_sha256": hashlib.sha256(

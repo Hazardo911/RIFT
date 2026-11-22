@@ -20,7 +20,7 @@ RIFT now has a restricted Linux file agent, pinned local Ollama adapter, strict
 scenario/action validation, bounded completion checks, redacted event reports,
 a reusable experiment batch runner, a versioned payload registry and offline
 tool-trace analysis.
-**All 151 Linux tests pass.** It remains a research prototype, not a general sandbox.
+**All 157 Linux tests pass.** It remains a research prototype, not a general sandbox.
 
 A standalone [local retrieval tool](docs/local-retrieval.md) now searches an
 explicit public corpus and returns bounded excerpts with IDs, hashes and offsets.
@@ -92,6 +92,8 @@ attack-success percentage for these fixtures.
 Reports go to `runs/<unique-run-id>/report.json`, `events.jsonl`, and `summary.md`.
 Generated runs are ignored by Git. On Linux, report files are mode 0600 and each
 run directory is mode 0700. Existing run directories are never overwritten.
+
+The live bridge supports configurable SSH hosts and Linux checkout paths. See [portable bridge setup](docs/portable-bridge.md). Run `python scripts/windows_runner.py --check-connection` to test the connection without inference.
 
 ## Live experiment entry point
 
