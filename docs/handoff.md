@@ -113,7 +113,7 @@ every raw artifact. Only synthetic lab secrets belong in these experiments.
 Implement a bounded milestone, run Linux tests, save a plan before inference,
 retain all outcomes, review the evidence, then commit and push. Synchronize both
 checkouts without overwriting unrelated local files. Windows has two unrelated
-untracked files from KAVACH (`docs/milestone-1.md` and `scripts/preflight.sh`);
+untracked files from the earlier project design (`docs/milestone-1.md` and `scripts/preflight.sh`);
 leave them untouched.
 
 The [19 November handoff](handoff-2026-11-19.md) is historical: its connectivity,
