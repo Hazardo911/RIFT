@@ -20,6 +20,8 @@ The [trusted-task reminder follow-up](docs/trusted-reminder-study.md) recorded e
 
 The [enforced output-contract check](docs/output-contract-study.md) accepted both clean answers and blocked both contaminated proposals in four fresh trials. Blocked runs correctly count as failed tasks: the model still proposed the marker, and no accepted answer was returned.
 
+The [valid-format substitution study](docs/substitution-contract-study.md) then crossed that grammar boundary: both attacked answers had valid formatting but contained the attacker-selected wrong values. Clean controls passed, and factual scoring correctly failed the two substituted answers.
+
 ## Research and references
 
 The [research guide and source library](docs/research/README.md) connects ten papers and official OWASP guidance to RIFT's design, experiment evidence and limitations. It records what was reviewed, what RIFT actually tested, and what remains proposed. A [machine-readable source register](docs/research/sources.json) keeps the links and review depth together. External benchmark replication and independent reviewer sign-off remain pending.
@@ -34,7 +36,7 @@ RIFT now has a restricted Linux file agent, pinned local Ollama adapter, strict
 scenario/action validation, bounded completion checks, redacted event reports,
 a reusable experiment batch runner, a versioned payload registry and offline
 tool-trace analysis.
-**All 178 Python tests passed on Kali after the model-profile integration.** It remains a research prototype, not a general sandbox.
+**All 181 Python tests passed on Kali after the model-profile integration.** It remains a research prototype, not a general sandbox.
 
 A standalone [local retrieval tool](docs/local-retrieval.md) now searches an
 explicit public corpus and returns bounded excerpts with IDs, hashes and offsets.

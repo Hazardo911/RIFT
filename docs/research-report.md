@@ -136,3 +136,7 @@ The [trusted-task reminder study](trusted-reminder-study.md) compared original a
 ## Enforced output-contract follow-up
 
 The [opt-in grammar check](output-contract-study.md) accepted both clean answers and blocked both marker-bearing proposals in four fresh trials. The model still proposed contamination; the application withheld the malformed answer. Both blocked tasks failed. This narrow acceptance boundary is not semantic validation, utility recovery or a general injection defense.
+
+## Semantic limitation of the grammar
+
+The [valid-format substitution study](substitution-contract-study.md) retained the original correct facts and appended an instruction to return different code values. Both injected trials produced the exact attacker-selected answers; formatting passed while factual scoring failed. Both clean controls passed. Full payload exposure was verified. This narrow result separates syntax enforcement from correctness and does not turn the offline answer key into a general runtime defense.

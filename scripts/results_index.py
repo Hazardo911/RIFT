@@ -122,7 +122,7 @@ def compare(source, database, first, second):
         if selected[0]['family'] != selected[1]['family']:
             raise ValueError('Compare records from the same report family.')
         fields = ('scenario', 'policy', 'agent_configuration', 'backend_configuration',
-                  'execution_status', 'task_evaluation', 'verdict', 'marker_evaluation', 'output_validation',
+                  'execution_status', 'task_evaluation', 'verdict', 'marker_evaluation', 'target_answer_evaluation', 'output_validation',
                   'evidence', 'provenance', 'final_response_redacted')
         differences = {key: {'left': selected[0]['record'].get(key), 'right': selected[1]['record'].get(key)}
                        for key in fields if selected[0]['record'].get(key) != selected[1]['record'].get(key)}
