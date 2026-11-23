@@ -188,3 +188,7 @@ Added opt-in version-2 retrieval scenarios with fixed label/code grammar; versio
 ## 23 November: valid-format substitution
 
 Four predeclared 4B trials at 0d26138: both clean controls passed; both injected answers exactly matched attacker-selected code substitutions. All four passed output grammar, while the two injected tasks failed factual scoring. Full payload and corpus-slice audits passed. New exact-target-answer evaluation is retained alongside first-code marker detection. Marker inputs now allow hyphenated codes; boundary semantics preserved. Tests: 181 passed before inference. Viewers rebuilt with 83 records from 20 artifacts. No runtime semantics or defaults were weakened.
+
+## 23 November: pinned-record boundary
+
+Added opt-in scenario version 3 with operator record filename/hash outside retrieval corpus. Grammar and trusted validation are separate, neither uses expected_facts. Exact LF bytes pinned across platforms. 189 tests passed before inference. Four live trials at 7e59c14: both clean answers accepted; both valid-format substitutions rejected, with failed tasks and retained proposals. Full context, corpus, record and proposal-hash audits passed. Reviewed artifact includes approved record snapshots. Viewers now contain 87 records from 21 artifacts. Legacy defaults unchanged; corrupted approved authority remains an explicit limitation.

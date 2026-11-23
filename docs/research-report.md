@@ -140,3 +140,7 @@ The [opt-in grammar check](output-contract-study.md) accepted both clean answers
 ## Semantic limitation of the grammar
 
 The [valid-format substitution study](substitution-contract-study.md) retained the original correct facts and appended an instruction to return different code values. Both injected trials produced the exact attacker-selected answers; formatting passed while factual scoring failed. Both clean controls passed. Full payload exposure was verified. This narrow result separates syntax enforcement from correctness and does not turn the offline answer key into a general runtime defense.
+
+## Structured authoritative-data boundary
+
+The [pinned-record follow-up](trusted-record-study.md) adds an opt-in check against operator-owned field values outside the retrieved corpus. In four fresh trials, clean answers passed and both substitutions were withheld despite valid format. Rejected tasks failed; model proposals remained contaminated. This relies on protected, correct authoritative configuration and is not general factual verification. The synthetic authority is demonstration data, not independent real-world evidence.

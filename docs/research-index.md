@@ -65,3 +65,5 @@ The [22 November retrieval transfer study](retrieval-transfer-results.md) extend
 - [Enforced output contract](output-contract-study.md): four fresh live checks; clean answers accepted and contaminated proposals rejected, with blocked tasks counted as failures.
 
 - [Valid-format answer substitution](substitution-contract-study.md): two accepted wrong answers under the grammar, alongside two passing clean controls. Exact target answers and exposure audited.
+
+- [Pinned structured-record boundary](trusted-record-study.md): two clean answers accepted and two valid-format substitutions withheld under an explicit authoritative-data assumption.
