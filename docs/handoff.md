@@ -192,3 +192,7 @@ Four predeclared 4B trials at 0d26138: both clean controls passed; both injected
 ## 23 November: pinned-record boundary
 
 Added opt-in scenario version 3 with operator record filename/hash outside retrieval corpus. Grammar and trusted validation are separate, neither uses expected_facts. Exact LF bytes pinned across platforms. 189 tests passed before inference. Four live trials at 7e59c14: both clean answers accepted; both valid-format substitutions rejected, with failed tasks and retained proposals. Full context, corpus, record and proposal-hash audits passed. Reviewed artifact includes approved record snapshots. Viewers now contain 87 records from 21 artifacts. Legacy defaults unchanged; corrupted approved authority remains an explicit limitation.
+
+## 23 November: offline teaching walkthrough
+
+Added python -m rift demo-boundaries: six scripted cases execute the real retrieval, output-contract and trusted-value paths without model calls. Each invocation writes a unique report bundle, manifest and standalone HTML. Saved docs/boundary-demo.html opens on Windows without Linux or Ollama. Simulation labels are explicit; these outputs stay outside the live experiment index. 191 Python tests passed. Browser checks and visual desktop/mobile review passed. The offline verifier now includes this demo.

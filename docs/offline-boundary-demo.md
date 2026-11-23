@@ -46,3 +46,7 @@ The demo stays outside `experiments/results/` and the live comparison index. For
 actual model observations, use the [research index](research-index.md) or
 [comparison dashboard](comparison-dashboard.html). Trusted records still require
 a correct, protected authority; a hash does not establish truth.
+
+## Verification
+
+The saved walkthrough was generated on Kali from source `d5defb8`. All 191 Python tests passed, including network-call prohibition, outcome separation and non-overwriting repeat runs for this demo. Edge checks verified six cases, visible simulation labels, expandable reports and a 390px layout without horizontal page overflow. Desktop and mobile screenshots were visually inspected. The offline checkout verifier now runs the demo as part of its checks.
