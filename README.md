@@ -28,6 +28,8 @@ An optional [pinned structured-record boundary](docs/trusted-record-study.md) th
 
 Open the [six-case boundary demo](docs/boundary-demo.html), or run `python3 -m rift demo-boundaries` from a Linux checkout. No model download or API key is needed. Responses are scripted and clearly labelled; the actual retrieval and validation code runs. See the [demo guide](docs/offline-boundary-demo.md).
 
+You can also build a [portable source bundle](docs/download-bundle.md) with `python scripts/package_release.py build`. It includes the offline walkthrough and reviewed evidence, with a file manifest and checksums.
+
 ## Research and references
 
 The [research guide and source library](docs/research/README.md) connects ten papers and official OWASP guidance to RIFT's design, experiment evidence and limitations. It records what was reviewed, what RIFT actually tested, and what remains proposed. A [machine-readable source register](docs/research/sources.json) keeps the links and review depth together. External benchmark replication and independent reviewer sign-off remain pending.
