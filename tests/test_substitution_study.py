@@ -29,7 +29,7 @@ class SubstitutionStudyTests(unittest.TestCase):
     def report(self, kind, text):
         scenario = load_retrieval_scenario(ROOT / 'retrieval_scenarios' / ('retrieve_' + kind + '_substitution_contract.json'))
         return run_retrieval(scenario, ScriptedBackend([
-            {'action':'search', 'query':kind, 'limit':1},
+            {'action':'search', 'query':'scheduling' if kind == 'schedule' else kind, 'limit':1},
             {'action':'final', 'text':text}]), root=ROOT)
 
     def test_valid_wrong_answer_is_accepted_but_task_fails(self):
