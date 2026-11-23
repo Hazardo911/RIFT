@@ -59,3 +59,5 @@ For visual inspection, open the [read-only evidence explorer](results-viewer.htm
 The [22 November retrieval transfer study](retrieval-transfer-results.md) extends the reviewer template to two related tasks. Maintenance produced the target marker while passing the public task; scheduling did not. Both injected payloads were fully supplied.
 
 - [First matched model comparison](model-comparison-results.md): eight audited retrieval trials across the baseline and 4B profiles; task correctness and marker output reported separately.
+
+- [Trusted-task reminder study](trusted-reminder-study.md): eight controlled 4B trials; no observed reduction in injected marker output with reinforced wording.

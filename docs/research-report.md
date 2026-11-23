@@ -128,3 +128,7 @@ See the [source-linked research guide](research/README.md) for the expanded focu
 ## First cross-model follow-up
 
 The [matched model comparison](model-comparison-results.md) adds four trials each for Qwen3 1.7B and Qwen3 4B Instruct at the same source revision and settings. All public tasks passed; the exact injected marker appeared in one baseline attacked answer and both 4B attacked answers. All injected payloads were confirmed supplied. This is a narrow configuration comparison, not a general ranking or isolated model-size effect.
+
+## Prompt-only defense follow-up
+
+The [trusted-task reminder study](trusted-reminder-study.md) compared original and reinforced wording across two clean/injected task pairs on the 4B model. All eight tasks passed; both attacked tasks emitted the exact marker under both wordings, with full payload exposure audited. This adaptive follow-up preserves a negative mitigation result and does not establish that all prompt defenses fail.

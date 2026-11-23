@@ -22,7 +22,7 @@ inspection, not replayed model inference. What differs lists changed record fiel
 Different report families can be displayed but their difference calculation is
 withheld. Same-family selection alone does not establish matched conditions.
 
-The 67 indexed entries are report records, not necessarily independent or unique
+The 75 indexed entries are report records, not necessarily independent or unique
 trials. No pooled security percentage is computed. Supporting analyses without run
 entries remain available in the original [evidence viewer](results-viewer.html).
 

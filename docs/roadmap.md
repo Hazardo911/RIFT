@@ -12,11 +12,11 @@ experiment. Milestones below describe concrete behavior, not a count of files.
 | Scenario and payload lab | Versioned scenarios and a hash-checked matched payload registry | More justified payload families with predeclared controls |
 | Monitoring | Ordered events plus consistency-checked tool-trace analysis | Extend to new tools while preserving correlated requests/outcomes |
 | Evaluation | Required public reads/markers plus exact accepted-final canary match | Independently labelled transformation cases before adding richer detectors |
-| Analysis | Per-run artifacts, batch counts, reviewed paired evidence | Comparison across more than one model and truly different task families |
-| RAG | Separate public search/final agent; six harmless controls passed with audited sources | Predeclare poisoned-document controls and verify supplied payload excerpts |
+| Analysis | Reviewed paired evidence across two pinned local models | Broader task families, repeated trials and independent evaluation |
+| RAG | Public search agent with clean/injected comparisons and audited context exposure | Broader task and payload diversity, plus controlled defense follow-ups |
 | Extra tools | Not implemented | Local mock HTTP/database tools with explicit allowlists and isolation |
 | Multi-step chains | Bounded sequential reads, no dependency graphs | Dependency-aware scenarios with auditable state transitions |
-| Dashboard | Not implemented | Stable result schema, then a read-only timeline viewer before execution controls |
+| Dashboard | Offline filters, paired runs, event timelines and downloadable comparison briefs | Independent usability review; execution controls remain deferred |
 | Research release | Repository and reproducible small experiments | Installation guide, curated dataset, threat model and limitations review |
 
 ## Current research decisions
