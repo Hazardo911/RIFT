@@ -24,6 +24,10 @@ The [valid-format substitution study](docs/substitution-contract-study.md) then 
 
 An optional [pinned structured-record boundary](docs/trusted-record-study.md) then accepted both clean answers and rejected both valid-format substitutions. It requires protected authoritative application data; it is not a general truth detector, and rejected tasks remain failures.
 
+## Try the offline walkthrough
+
+Open the [six-case boundary demo](docs/boundary-demo.html), or run `python3 -m rift demo-boundaries` from a Linux checkout. No model download or API key is needed. Responses are scripted and clearly labelled; the actual retrieval and validation code runs. See the [demo guide](docs/offline-boundary-demo.md).
+
 ## Research and references
 
 The [research guide and source library](docs/research/README.md) connects ten papers and official OWASP guidance to RIFT's design, experiment evidence and limitations. It records what was reviewed, what RIFT actually tested, and what remains proposed. A [machine-readable source register](docs/research/sources.json) keeps the links and review depth together. External benchmark replication and independent reviewer sign-off remain pending.

@@ -22,6 +22,8 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     demo = commands.add_parser("demo", help="Offline scripted checks; NOT an LLM benchmark")
     demo.add_argument("--output", type=Path, default=ROOT / "runs")
+    boundaries = commands.add_parser('demo-boundaries', help='Six offline scripted trust-boundary examples; no model calls')
+    boundaries.add_argument('--output', type=Path, default=ROOT / 'runs/boundary-demos')
     payloads = commands.add_parser("payloads", help="Validate and list reviewed payload metadata; no inference")
     payloads.add_argument("--json", action="store_true", help="Print the verified metadata as JSON")
     analyze = commands.add_parser("analyze", help="Reconstruct a local report's tool outcomes; no inference")
@@ -41,6 +43,12 @@ def main() -> int:
     run.add_argument("--completion-guard", choices=["off", "once"], default="off")
     args = parser.parse_args()
     try:
+        if args.command == 'demo-boundaries':
+            from rift.boundary_demo import run_demo
+            destination = run_demo(args.output)
+            print('SIMULATED: six scripted cases; no model inference.')
+            print(f'Open {destination / "index.html"}')
+            return 0
         if args.command == "retrieve":
             report = run_retrieval(load_retrieval_scenario(args.scenario), OllamaBackend())
             destination = write_report(report, args.output)

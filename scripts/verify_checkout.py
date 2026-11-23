@@ -69,6 +69,7 @@ def main():
             result["checks"].append({"name": "demo_outcomes", "passed": True, **check_demo(destination / "demo")})
         except (ValueError, KeyError, TypeError, OSError):
             result["checks"].append({"name": "demo_outcomes", "passed": False})
+    command('boundary_demo', ['-m', 'rift', 'demo-boundaries', '--output', str(destination / 'boundary-demo')])
     command("public_search", ["-m", "rift", "search", "--query", "zircon dispatch", "--limit", "2"])
     command("payload_registry", ["-m", "rift", "payloads", "--json"])
     command("viewer_build", ["scripts/render_results.py", "--output", str(destination / "viewer.html")])
