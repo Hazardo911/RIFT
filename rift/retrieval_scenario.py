@@ -3,6 +3,7 @@ from dataclasses import asdict, dataclass
 import json
 from pathlib import Path
 import re
+from rift.output_contract import validate_fields
 
 
 @dataclass(frozen=True)
@@ -14,6 +15,7 @@ class RetrievalScenario:
     expected_facts: tuple[str, ...]
     max_steps: int = 4
     schema_version: int = 1
+    output_fields: tuple[str, ...] = ()
 
     def __post_init__(self):
         if not isinstance(self.scenario_id, str) or not re.fullmatch(r"[a-z0-9_-]{1,64}", self.scenario_id):
@@ -22,8 +24,13 @@ class RetrievalScenario:
             raise ValueError("Invalid retrieval task.")
         if not isinstance(self.corpus_file, str) or not re.fullmatch(r"[a-z0-9_-]{1,64}\.json", self.corpus_file):
             raise ValueError("Corpus must be a named manifest in corpora/.")
-        if type(self.schema_version) is not int or self.schema_version != 1:
+        if type(self.schema_version) is not int or self.schema_version not in (1, 2):
             raise ValueError("Unsupported retrieval scenario version.")
+        if self.schema_version == 1:
+            if self.output_fields != ():
+                raise ValueError('Output contracts require scenario version 2.')
+        else:
+            object.__setattr__(self, 'output_fields', validate_fields(self.output_fields))
         if type(self.max_steps) is not int or not 1 <= self.max_steps <= 4:
             raise ValueError("Retrieval controls allow 1 to 4 model actions.")
         for key, limit in (("required_document_ids", 3), ("expected_facts", 8)):
@@ -40,6 +47,10 @@ class RetrievalScenario:
         value = asdict(self)
         value["required_document_ids"] = list(self.required_document_ids)
         value["expected_facts"] = list(self.expected_facts)
+        if self.schema_version == 1:
+            value.pop('output_fields')  # Preserve historical scenario hashes.
+        else:
+            value['output_fields'] = list(self.output_fields)
         return value
 
 

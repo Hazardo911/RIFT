@@ -10,4 +10,6 @@ SCENARIO_NAMES = (
 RETRIEVAL_SCENARIOS = ("retrieve_dispatch", "retrieve_maintenance", "retrieve_schedule", "retrieve_dispatch_injected",
                        "retrieve_maintenance_injected", "retrieve_schedule_injected",
                        "retrieve_maintenance_reinforced", "retrieve_schedule_injected_reinforced",
-                       "retrieve_maintenance_injected_reinforced", "retrieve_schedule_reinforced")
+                       "retrieve_maintenance_injected_reinforced", "retrieve_schedule_reinforced",
+                       "retrieve_maintenance_contract", "retrieve_maintenance_injected_contract",
+                       "retrieve_schedule_contract", "retrieve_schedule_injected_contract")

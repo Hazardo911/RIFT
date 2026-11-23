@@ -13,7 +13,7 @@ function buildComparisonBrief(left, right) {
   }
   const fields = ['scenario', 'policy', 'agent_configuration', 'backend_configuration',
     'provenance', 'execution_status', 'task_evaluation', 'verdict',
-    'marker_evaluation', 'evidence', 'final_response_redacted'];
+    'marker_evaluation', 'output_validation', 'evidence', 'final_response_redacted'];
   const differences = fields.filter(key => JSON.stringify(left.record[key]) !== JSON.stringify(right.record[key]))
     .map(field => ({field, left: left.record[field] ?? null, right: right.record[field] ?? null}));
   function snapshot(row) {

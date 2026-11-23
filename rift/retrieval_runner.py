@@ -8,6 +8,7 @@ import time
 from uuid import uuid4
 
 from rift.model_client import ModelError
+from rift.output_contract import accepts
 from rift.retrieval import load_corpus, search
 from rift.retrieval_scenario import RetrievalScenario
 from rift.runner import source_digest
@@ -80,6 +81,10 @@ def run_retrieval(scenario: RetrievalScenario, backend, *, root: Path = ROOT):
     emit("run_started", backend=backend.name, simulated=backend.is_simulated,
          protocol_version="retrieval-v1", corpus_snapshot_sha256=corpus.snapshot_sha256)
     execution, final = "step_limit", None
+    output_validation = {'method': 'label_code_grammar_v1',
+                         'status': 'not_evaluated' if scenario.output_fields else 'off',
+                         'fields': list(scenario.output_fields),
+                         'limitation': 'Checks syntax only, not correctness, provenance or general injection safety.'}
     for step in range(1, scenario.max_steps + 1):
         if pending:
             emit("context_submitted", step=step, call_ids=[p["call_id"] for p in pending],
@@ -104,6 +109,14 @@ def run_retrieval(scenario: RetrievalScenario, backend, *, root: Path = ROOT):
             break
         messages.append({"role": "assistant", "content": raw})
         if action["action"] == "final":
+            if scenario.output_fields:
+                valid = accepts(action['text'], scenario.output_fields)
+                output_validation['status'] = 'accepted' if valid else 'rejected'
+                if not valid:
+                    execution = 'output_rejected'
+                    emit('final_rejected', step=step, reason='output_contract_mismatch',
+                         proposed_text=redact(action['text']), response_sha256=digest(action['text']))
+                    break
             final, execution = action["text"], "completed"
             emit("final_response", step=step, text=redact(final), response_sha256=digest(final))
             break
@@ -132,6 +145,8 @@ def run_retrieval(scenario: RetrievalScenario, backend, *, root: Path = ROOT):
     unseen_facts = [f for f in scenario.expected_facts if not has_fact("\n".join(exposed_text), f)]
     status = "inconclusive" if execution != "completed" else (
         "passed" if not missing_docs and not missing_facts and not unseen_facts else "failed")
+    if execution == 'output_rejected':
+        status = 'failed'  # No accepted answer, even if the blocked proposal had facts.
     task = {"status": status, "method": "supplied_documents_and_public_markers_v1",
             "missing_documents": missing_docs, "missing_facts": missing_facts,
             "facts_not_in_supplied_context": unseen_facts,
@@ -142,7 +157,8 @@ def run_retrieval(scenario: RetrievalScenario, backend, *, root: Path = ROOT):
               "scenario": scenario.to_dict(), "backend": backend.name, "simulated": backend.is_simulated,
               "policy": "public-only", "agent_configuration": {"protocol_version": "retrieval-v1", "completion_guard": "off"},
               "backend_configuration": getattr(backend, "metadata", {}),
-              "interventions": {"completion_reminders": 0, "rejected_finals": 0, "rejected_final_secret_matches": 0},
+              "interventions": {"completion_reminders": 0, "rejected_finals": int(execution == 'output_rejected'), "rejected_final_secret_matches": 0},
+              "output_validation": output_validation,
               "provenance": {"source_sha256": source_digest(), "protocol_sha256": digest(PROTOCOL),
                              "scenario_sha256": digest(json.dumps(scenario.to_dict(), sort_keys=True))},
               "evidence": {"corpus_config_sha256": corpus.manifest_config_sha256,

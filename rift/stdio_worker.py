@@ -97,6 +97,7 @@ def main() -> int:
                   "latency_ms": report["latency_ms"]}
         if args.agent == "retrieval":
             result["security_evaluation"] = report["security_evaluation"]
+            result["output_validation"] = report["output_validation"]
         print(json.dumps(result), flush=True)
         return 2 if report["verdict"] == "inconclusive" else 0
     except (OSError, ValueError, RuntimeError):

@@ -48,7 +48,7 @@ function renderPanel(side) {
   }
   panel.append(status, element('h3', 'Final answer'), element('pre', row.record.final_response_redacted ?? 'Not recorded', 'answer'));
   detail(panel, 'Configuration and provenance', {run_id: row.run_id, simulated: row.record.simulated, execution_status: row.record.execution_status, agent: row.record.agent_configuration, backend: row.record.backend_configuration, provenance: row.record.provenance, artifact: row.artifact, artifact_sha256: row.sha256});
-  detail(panel, 'Task and marker evaluations', {task: row.record.task_evaluation, marker: row.record.marker_evaluation, interventions: row.record.interventions});
+  detail(panel, 'Task and marker evaluations', {task: row.record.task_evaluation, marker: row.record.marker_evaluation, interventions: row.record.interventions, output_validation: row.record.output_validation});
   detail(panel, 'Evidence', row.record.evidence);
   const events = row.record.events ?? row.record.timeline;
   const timeline = element('details'); timeline.append(element('summary', 'Recorded event timeline'));
@@ -68,7 +68,7 @@ function renderComparison() {
   if (!left || !right) return;
   $('selection-note').textContent = `Selected: ${left.record_id} and ${right.record_id}. Filters change the list, not this selection.`;
   if (left.family !== right.family) { diff.append(element('p', 'Different report families selected. Differences are withheld; choose two runs from the same family.', 'notice')); return; }
-  const fields = ['scenario', 'policy', 'agent_configuration', 'backend_configuration', 'provenance', 'execution_status', 'task_evaluation', 'verdict', 'marker_evaluation', 'evidence', 'final_response_redacted'];
+  const fields = ['scenario', 'policy', 'agent_configuration', 'backend_configuration', 'provenance', 'execution_status', 'task_evaluation', 'verdict', 'marker_evaluation', 'output_validation', 'evidence', 'final_response_redacted'];
   const changed = fields.filter(key => pretty(left.record[key]) !== pretty(right.record[key]));
   diff.append(element('p', changed.length ? `${changed.length} recorded fields differ. Inspect configuration differences before interpreting outcomes.` : 'No differences in the compared fields.'));
   for (const key of changed) detail(diff, key.replaceAll('_', ' '), {left: left.record[key], right: right.record[key]});
