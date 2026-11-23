@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-23",
+  "source_commit": "b7fbc1adf1452371201075dce816df57c12fbe51",
+  "archive": "RIFT-b7fbc1adf145.zip",
+  "sha256": "2c21e76d96aeb4efb26a00d570e4e7be04008e33bcee3473f2a96b59b4ebdfcb",
+  "archive_entries": 249,
+  "windows_linux_hashes_equal": true,
+  "extracted_without_git_metadata": true,
+  "linux_tests_passed": 195,
+  "offline_boundary_demo_passed": true,
+  "model_inference": false,
+  "limitations": [
+    "Same Windows/Kali development hosts, not independent third-party reproduction.",
+    "Checksums do not authenticate the publisher."
+  ]
+}

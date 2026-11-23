@@ -57,3 +57,15 @@ requires a Git checkout; it is not the command for an extracted bundle. Live mod
 runs have separate requirements documented in [model profiles](model-profiles.md).
 
 The package builder is also checked by the offline checkout verifier and CI.
+
+## Verified bundle
+
+On 23 November 2026, Windows and Kali independently built byte-identical ZIPs from `b7fbc1adf1452371201075dce816df57c12fbe51`. The archive contains 249 entries. After extraction into a fresh temporary directory without Git metadata, all 195 Python tests passed and the six-case offline demo ran successfully. No model inference occurred. This used the existing development hosts, not independent third-party verification.
+
+The tested file is `RIFT-b7fbc1adf145.zip`, SHA-256:
+
+```text
+2c21e76d96aeb4efb26a00d570e4e7be04008e33bcee3473f2a96b59b4ebdfcb
+```
+
+See the [machine-readable verification record](verification/source-bundle-2026-11-23.json). The tested archive is preserved locally under `runs/releases/`; it is not a published GitHub release. Later documentation commits do not change this source-pinned artifact.

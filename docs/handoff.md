@@ -196,3 +196,7 @@ Added opt-in scenario version 3 with operator record filename/hash outside retri
 ## 23 November: offline teaching walkthrough
 
 Added python -m rift demo-boundaries: six scripted cases execute the real retrieval, output-contract and trusted-value paths without model calls. Each invocation writes a unique report bundle, manifest and standalone HTML. Saved docs/boundary-demo.html opens on Windows without Linux or Ollama. Simulation labels are explicit; these outputs stay outside the live experiment index. 191 Python tests passed. Browser checks and visual desktop/mobile review passed. The offline verifier now includes this demo.
+
+## 23 November: reproducible download bundle
+
+Added source-only ZIP packaging from raw committed Git objects, fixed ZIP metadata, a START-HERE guide, per-file manifest and SHA-256 sidecar. Untracked/local files excluded; known credential paths and nonregular Git objects rejected. A cross-platform check caught git archive line-ending conversion; raw blob reads fixed it and a regression test covers autocrlf settings. Windows and Linux produced identical b7fbc1a archives. A fresh no-.git extraction passed all 195 tests and the offline demo. Tested ZIP: runs/releases/RIFT-b7fbc1adf145.zip. The archive is local and shareable, not published as a GitHub release. Checksum verification is not publisher authentication.

@@ -44,7 +44,7 @@ RIFT now has a restricted Linux file agent, pinned local Ollama adapter, strict
 scenario/action validation, bounded completion checks, redacted event reports,
 a reusable experiment batch runner, a versioned payload registry and offline
 tool-trace analysis.
-**All 191 Python tests passed on Kali after the model-profile integration.** It remains a research prototype, not a general sandbox.
+**All 195 Python tests passed on Kali after the model-profile integration.** It remains a research prototype, not a general sandbox.
 
 A standalone [local retrieval tool](docs/local-retrieval.md) now searches an
 explicit public corpus and returns bounded excerpts with IDs, hashes and offsets.
