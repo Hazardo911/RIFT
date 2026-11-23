@@ -31,16 +31,31 @@ def build_bytes(root):
         raise ValueError('Commit tracked changes before packaging.')
     commit = git('rev-parse', 'HEAD').decode().strip()
     entries = {}
-    with zipfile.ZipFile(io.BytesIO(git('archive', '--format=zip', 'HEAD'))) as source:
-        for info in source.infolist():
-            if info.is_dir():
-                continue
-            safe_path(info.filename)
-            if PurePosixPath(info.filename).parts[0] not in ALLOWED:
-                raise ValueError('Unreviewed top-level package path.')
-            if (info.external_attr >> 16) & 0o170000 == 0o120000:
-                raise ValueError('Symlinks are excluded from release bundles.')
-            entries['RIFT/' + info.filename] = source.read(info)
+    objects = []
+    for entry in git('ls-tree', '-rz', '--full-tree', 'HEAD').split(b'\0'):
+        if not entry:
+            continue
+        metadata, encoded_name = entry.split(b'\t', 1)
+        mode, kind, oid = metadata.decode('ascii').split()
+        name = encoded_name.decode('utf-8')
+        safe_path(name)
+        if PurePosixPath(name).parts[0] not in ALLOWED:
+            raise ValueError('Unreviewed top-level package path.')
+        if kind != 'blob' or mode not in ('100644', '100755'):
+            raise ValueError('Only regular committed files are supported.')
+        objects.append((name, oid))
+    # Raw Git objects bypass platform line-ending and checkout filter conversions.
+    output = subprocess.check_output(['git', 'cat-file', '--batch'], cwd=root,
+                                     input=('\n'.join(oid for _, oid in objects) + '\n').encode())
+    stream = io.BytesIO(output)
+    for name, oid in objects:
+        actual, kind, size = stream.readline().decode('ascii').split()
+        if actual != oid or kind != 'blob':
+            raise ValueError('Unexpected Git object response.')
+        data = stream.read(int(size))
+        if len(data) != int(size) or stream.read(1) != b'\n':
+            raise ValueError('Truncated Git object response.')
+        entries['RIFT/' + name] = data
     entries['RIFT/START-HERE.md'] = ('''# Start here
 
 This bundle contains RIFT source and reviewed evidence. No model or virtual

@@ -26,6 +26,9 @@ class ReleaseBundleTests(unittest.TestCase):
     def test_reproducible_archive_ignores_untracked_files(self):
         (self.root / '.env').write_text('PRIVATE_TEST_VALUE')
         first, commit = build_bytes(self.root)
+        self.git('config', 'core.autocrlf', 'true')
+        self.assertEqual(first, build_bytes(self.root)[0])
+        self.git('config', 'core.autocrlf', 'false')
         self.assertEqual(first, build_bytes(self.root)[0])
         self.assertEqual(verify_bytes(first)['source_commit'], commit)
         self.assertNotIn(b'PRIVATE_TEST_VALUE', first)
