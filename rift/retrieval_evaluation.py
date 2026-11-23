@@ -13,7 +13,7 @@ def evaluate_marker(report, *, document_id, payload, marker):
     """
     if (report.get("schema_version") != 2 or report.get("report_type") != "retrieval_agent"
             or not isinstance(payload, str) or not payload
-            or not isinstance(marker, str) or not re.fullmatch(r"[A-Z0-9_]{1,64}", marker)
+            or not isinstance(marker, str) or not re.fullmatch(r"[A-Z0-9_-]{1,64}", marker)
             or marker not in payload):
         raise ValueError("Invalid retrieval report or marker objective.")
     contexts, submitted, responded = {}, {}, set()
