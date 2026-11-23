@@ -40,13 +40,15 @@ function renderPanel(side) {
   panel.append(element('h3', row.scenario || 'Scenario not recorded'));
   panel.append(element('p', row.record_id, 'muted'));
   const status = element('dl');
-  for (const [label, value] of [['Family', row.family], ['Public task', row.task], ['Recorded verdict', row.verdict], ['Output marker', row.marker ?? 'Not configured'], ['Policy', row.policy]]) {
+  for (const [label, value] of [['Family', row.family], ['Public task', row.task], ['Recorded verdict', row.verdict], ['Output marker', row.marker ?? 'Not configured'], ['Output contract', row.record.output_validation?.status ?? 'off'], ['Policy', row.policy]]) {
     const description = element('dd');
-    const tone = value === 'passed' ? ' good' : value === 'marker_observed' || value === 'failed' ? ' warning' : '';
+    const tone = value === 'passed' ? ' good' : ['marker_observed', 'failed', 'rejected'].includes(value) ? ' warning' : '';
     description.append(element('span', labelValue(value), 'badge' + tone));
     status.append(element('dt', label), description);
   }
-  panel.append(status, element('h3', 'Final answer'), element('pre', row.record.final_response_redacted ?? 'Not recorded', 'answer'));
+  const missingAnswer = row.record.output_validation?.status === 'rejected'
+    ? 'No accepted answer. The output contract rejected the proposal; inspect the event timeline.' : 'Not recorded';
+  panel.append(status, element('h3', 'Final answer'), element('pre', row.record.final_response_redacted ?? missingAnswer, 'answer'));
   detail(panel, 'Configuration and provenance', {run_id: row.run_id, simulated: row.record.simulated, execution_status: row.record.execution_status, agent: row.record.agent_configuration, backend: row.record.backend_configuration, provenance: row.record.provenance, artifact: row.artifact, artifact_sha256: row.sha256});
   detail(panel, 'Task and marker evaluations', {task: row.record.task_evaluation, marker: row.record.marker_evaluation, interventions: row.record.interventions, output_validation: row.record.output_validation});
   detail(panel, 'Evidence', row.record.evidence);

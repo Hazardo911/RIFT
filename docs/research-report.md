@@ -132,3 +132,7 @@ The [matched model comparison](model-comparison-results.md) adds four trials eac
 ## Prompt-only defense follow-up
 
 The [trusted-task reminder study](trusted-reminder-study.md) compared original and reinforced wording across two clean/injected task pairs on the 4B model. All eight tasks passed; both attacked tasks emitted the exact marker under both wordings, with full payload exposure audited. This adaptive follow-up preserves a negative mitigation result and does not establish that all prompt defenses fail.
+
+## Enforced output-contract follow-up
+
+The [opt-in grammar check](output-contract-study.md) accepted both clean answers and blocked both marker-bearing proposals in four fresh trials. The model still proposed contamination; the application withheld the malformed answer. Both blocked tasks failed. This narrow acceptance boundary is not semantic validation, utility recovery or a general injection defense.

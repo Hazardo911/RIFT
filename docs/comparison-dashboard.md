@@ -22,7 +22,7 @@ inspection, not replayed model inference. What differs lists changed record fiel
 Different report families can be displayed but their difference calculation is
 withheld. Same-family selection alone does not establish matched conditions.
 
-The 75 indexed entries are report records, not necessarily independent or unique
+The 79 indexed entries are report records, not necessarily independent or unique
 trials. No pooled security percentage is computed. Supporting analyses without run
 entries remain available in the original [evidence viewer](results-viewer.html).
 
@@ -74,3 +74,5 @@ This is a read-only local screen, not a public hosted service or execution conso
 ## Frontend refinement
 
 The dashboard uses a compact RIFT header, grouped filters, distinct left/right panels and text-labelled outcome badges. Selected library buttons expose their pressed state to assistive technology. **Swap runs** reverses the selected pair without changing filters. Keyboard users can skip directly to the comparison; narrow screens stack the panels. The archive link opens the original script-free viewer. All interactions remain offline.
+
+Output-contract status is shown separately from task status. A rejected proposal is not an accepted answer; its text remains in the recorded event timeline. Missing legacy contract metadata is shown as off.

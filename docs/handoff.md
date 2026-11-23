@@ -180,3 +180,7 @@ Kali SSH restored; checkout fast-forwarded to c24fef9 and all 171 Python tests p
 ## 23 November: prompt-only defense study
 
 Predeclared and ran eight trusted-reminder trials at 35bc085, with alternating pair order and no retries. All public tasks passed; both injected tasks emitted the marker with and without reinforcement. Full payload/context and corpus slices audited. Reviewed artifact: experiments/results/trusted-reminder-v1.json. Viewers now include 75 records from 18 artifacts. Kali Python is now 3.14.10; all 172 tests passed before inference. SSH recovered after a transient drop; Kali GitHub credentials were unavailable, so synchronization used an SSH-transferred Git bundle. Windows GitHub push remains operational. Negative defense result retained; defaults unchanged.
+
+## 23 November: enforced output contract
+
+Added opt-in version-2 retrieval scenarios with fixed label/code grammar; version-1 hashes and behavior preserved. Rejected proposals stay in final_rejected events and count as failed tasks, with no accepted final. Six new tests bring the Python suite to 178. Four fresh 4B trials at b997b1b: two clean answers accepted, two injected proposals blocked with marker retained in diagnostic evidence. Full payload/excerpt audit passed. This is syntax enforcement, not task recovery or general safety. Reviewed artifact: experiments/results/output-contract-v1.json. Viewers include 79 records from 19 artifacts.
