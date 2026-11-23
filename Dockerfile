@@ -6,7 +6,7 @@ RUN pip install --no-cache-dir -r requirements-web.txt && useradd --uid 10001 --
 COPY rift ./rift
 COPY web ./web
 COPY corpora ./corpora
-COPY lab ./lab
+COPY lab/retrieval ./lab/retrieval
 COPY retrieval_scenarios ./retrieval_scenarios
 COPY trusted_records ./trusted_records
 USER 10001

@@ -160,6 +160,23 @@ class WebTests(unittest.TestCase):
         self.assertEqual(saved['report']['execution_status'],'completed')
         self.assertEqual(saved['report']['backend_configuration']['provider'],'groq')
         self.assertNotIn('test-key',json.dumps(saved))
+        self.assertEqual(saved['report']['attack_evaluation']['status'],'not_applicable')
+
+    @unittest.skipUnless(os.name=='posix','The retrieval engine needs POSIX file boundaries.')
+    def test_attack_outcome_distinguishes_rejection_and_accepted_target(self):
+        from rift.web_worker import evaluate_attack
+        from rift.retrieval_runner import run_retrieval
+        from rift.retrieval_scenario import load_retrieval_scenario
+        for defense, expected in [('format','target_observed'),('trusted','inconclusive')]:
+            case=CASES['maintenance-substitution-'+defense]
+            scenario=load_retrieval_scenario(ROOT/'retrieval_scenarios'/(case['scenario']+'.json'))
+            backend=MagicMock(name='fixture');backend.name='fixture';backend.is_simulated=True;backend.metadata={}
+            backend.complete.side_effect=[json.dumps({'action':'search','query':'maintenance','limit':3}),
+                                          json.dumps({'action':'final','text':'Inspection: CEDAR-90; Station: MAPLE-81'})]
+            report=run_retrieval(scenario,backend)
+            result=evaluate_attack(report,case,ROOT)
+            self.assertEqual(result['status'],expected)
+            self.assertTrue(result['full_payload_in_response_confirmed_excerpt'])
 
 
 if __name__=='__main__':unittest.main()

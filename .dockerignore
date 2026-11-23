@@ -8,7 +8,6 @@
 !corpora/
 !corpora/*.json
 !lab/
-!lab/*.txt
 !lab/retrieval/
 !lab/retrieval/*.txt
 !retrieval_scenarios/

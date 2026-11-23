@@ -10,6 +10,13 @@ Status: implemented; automated tests use mocked provider HTTP responses. No live
 Groq inference or public deployment has been verified yet. A configured key means
 the server can attempt a request, not that the provider account/model is valid.
 
+Validation on Kali: the initial 205-test suite and complete offline verification
+passed, and Gunicorn's application configuration check passed. The additional
+attack-outcome tests distinguish accepted false values from blocked proposals.
+Static assets and authenticated endpoints were served successfully in a local
+HTTP check. Automated visual browser QA was blocked by the environment's approval
+review; rendering remains unverified. Container build remains unverified.
+
 ## Free API starting point
 
 Reviewed 23 November 2026:

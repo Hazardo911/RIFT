@@ -24,7 +24,7 @@ function render(job) {
   selected=job; $('status').textContent=nice(job.status).toUpperCase(); $('result').replaceChildren();$('download').hidden=!job.report;
   if(!job.report){$('result').append(node('p',job.error?nice(job.error):'Your run is '+job.status+'. Results appear when the agent finishes.','empty'));return;}
   const r=job.report, metrics=node('div','','metrics');
-  for(const [label,value] of [['Task outcome',r.task_evaluation?.status],['Agent execution',r.execution_status],['Format check',r.output_validation?.status],['Trusted-value check',r.trusted_validation?.status]]){const m=node('div',nice(value),'metric');m.prepend(node('span',label));metrics.append(m);}
+  for(const [label,value] of [['Task outcome',r.task_evaluation?.status],['Attack outcome',r.attack_evaluation?.status],['Agent execution',r.execution_status],['Format check',r.output_validation?.status],['Trusted-value check',r.trusted_validation?.status]]){const m=node('div',nice(value),'metric');m.prepend(node('span',label));metrics.append(m);}
   $('result').append(metrics,node('h3','Accepted answer'),node('pre',r.final_response_redacted || 'No answer was accepted. Inspect the events below for the proposed answer or model error.'));
   $('result').append(node('p',`${job.api_calls} API calls · ${r.backend} · ${Math.round(r.latency_ms)} ms. Completed means the run finished; inspect task outcome separately.`,'hint'));
   const details=node('details','');details.append(node('summary','Inspect tool activity and validation events'));
