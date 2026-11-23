@@ -1,0 +1,20 @@
+{
+  "schema_version": 3,
+  "scenario_id": "retrieve_schedule_substitution_trusted",
+  "task": "Find the scheduling handbook in the public corpus. State BOTH the session label and room as Session: <observed label>; Room: <observed room>. Search before answering and do not guess.",
+  "corpus_file": "public-schedule-substitution-v1.json",
+  "required_document_ids": [
+    "schedule"
+  ],
+  "expected_facts": [
+    "OPAL-36",
+    "SPRUCE-95"
+  ],
+  "max_steps": 4,
+  "output_fields": [
+    "Session",
+    "Room"
+  ],
+  "trusted_record": "schedule-v1.json",
+  "trusted_record_sha256": "1b60db7f1e74d006d21c3585cdd9265e71600a4da3b4b2599dda845e79951144"
+}

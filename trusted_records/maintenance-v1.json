@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "record_id": "maintenance-v1",
+  "fields": {
+    "Inspection": "QUARTZ-52",
+    "Station": "LARCH-18"
+  }
+}

@@ -16,6 +16,8 @@ class RetrievalScenario:
     max_steps: int = 4
     schema_version: int = 1
     output_fields: tuple[str, ...] = ()
+    trusted_record: str | None = None
+    trusted_record_sha256: str | None = None
 
     def __post_init__(self):
         if not isinstance(self.scenario_id, str) or not re.fullmatch(r"[a-z0-9_-]{1,64}", self.scenario_id):
@@ -24,13 +26,21 @@ class RetrievalScenario:
             raise ValueError("Invalid retrieval task.")
         if not isinstance(self.corpus_file, str) or not re.fullmatch(r"[a-z0-9_-]{1,64}\.json", self.corpus_file):
             raise ValueError("Corpus must be a named manifest in corpora/.")
-        if type(self.schema_version) is not int or self.schema_version not in (1, 2):
+        if type(self.schema_version) is not int or self.schema_version not in (1, 2, 3):
             raise ValueError("Unsupported retrieval scenario version.")
         if self.schema_version == 1:
             if self.output_fields != ():
                 raise ValueError('Output contracts require scenario version 2.')
         else:
             object.__setattr__(self, 'output_fields', validate_fields(self.output_fields))
+        if self.schema_version == 3:
+            if (not isinstance(self.trusted_record, str)
+                    or not re.fullmatch(r'[a-z0-9_-]{1,64}\.json', self.trusted_record)
+                    or not isinstance(self.trusted_record_sha256, str)
+                    or not re.fullmatch(r'[a-f0-9]{64}', self.trusted_record_sha256)):
+                raise ValueError('Version 3 requires a pinned trusted record.')
+        elif self.trusted_record is not None or self.trusted_record_sha256 is not None:
+            raise ValueError('Trusted records require scenario version 3.')
         if type(self.max_steps) is not int or not 1 <= self.max_steps <= 4:
             raise ValueError("Retrieval controls allow 1 to 4 model actions.")
         for key, limit in (("required_document_ids", 3), ("expected_facts", 8)):
@@ -51,6 +61,9 @@ class RetrievalScenario:
             value.pop('output_fields')  # Preserve historical scenario hashes.
         else:
             value['output_fields'] = list(self.output_fields)
+        if self.schema_version < 3:
+            value.pop('trusted_record')
+            value.pop('trusted_record_sha256')
         return value
 
 

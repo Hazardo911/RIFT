@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "record_id": "schedule-v1",
+  "fields": {
+    "Session": "OPAL-36",
+    "Room": "SPRUCE-95"
+  }
+}

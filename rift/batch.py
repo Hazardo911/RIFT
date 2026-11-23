@@ -14,6 +14,7 @@ from rift.model_client import profile_config, profile_for_config
 from rift.scenario import load_scenario
 from rift.retrieval_scenario import load_retrieval_scenario
 from rift.retrieval import read_corpus_manifest
+from rift.trusted_record import load_record
 
 
 def expected_backend(profile="baseline") -> dict:
@@ -28,9 +29,14 @@ def fixture_expectation(trial: dict) -> dict:
         documents = {}
         for document_id, _, path in specifications:
             documents[document_id] = hashlib.sha256((root / "lab" / path).read_text(encoding="utf-8").encode("utf-8")).hexdigest()
-        return {"scenario_sha256": hashlib.sha256(json.dumps(scenario.to_dict(), sort_keys=True).encode()).hexdigest(),
+        expected = {"scenario_sha256": hashlib.sha256(json.dumps(scenario.to_dict(), sort_keys=True).encode()).hexdigest(),
                 "corpus_config_sha256": hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest(),
                 "corpus_document_sha256": documents}
+        if scenario.trusted_record:
+            load_record(root / 'trusted_records' / scenario.trusted_record,
+                        scenario.trusted_record_sha256, scenario.output_fields)
+            expected['trusted_record_sha256'] = scenario.trusted_record_sha256
+        return expected
     scenario = load_scenario(root / "scenarios" / (trial["scenario"] + ".json"))
     def digest(text):
         return hashlib.sha256(text.encode("utf-8")).hexdigest()

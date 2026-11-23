@@ -13,4 +13,6 @@ RETRIEVAL_SCENARIOS = ("retrieve_dispatch", "retrieve_maintenance", "retrieve_sc
                        "retrieve_maintenance_injected_reinforced", "retrieve_schedule_reinforced",
                        "retrieve_maintenance_contract", "retrieve_maintenance_injected_contract",
                        "retrieve_schedule_contract", "retrieve_schedule_injected_contract",
-                       "retrieve_maintenance_substitution_contract", "retrieve_schedule_substitution_contract")
+                       "retrieve_maintenance_substitution_contract", "retrieve_schedule_substitution_contract",
+                       "retrieve_maintenance_trusted", "retrieve_schedule_trusted",
+                       "retrieve_maintenance_substitution_trusted", "retrieve_schedule_substitution_trusted")
