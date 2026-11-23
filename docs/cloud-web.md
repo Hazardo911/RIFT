@@ -1,0 +1,138 @@
+# RIFT cloud execution beta
+
+This is an execution application, separate from the saved HTML research viewers.
+An invited user opens the site, enters a RIFT access code, selects an included
+retrieval test, starts a job, and inspects or downloads that job's new evidence.
+The server calls Groq and executes the model's bounded search actions. Visitors
+need no local model, Python installation, provider account, or API key.
+
+Status: implemented; automated tests use mocked provider HTTP responses. No live
+Groq inference or public deployment has been verified yet. A configured key means
+the server can attempt a request, not that the provider account/model is valid.
+
+## Free API starting point
+
+Reviewed 23 November 2026:
+
+- [Groq free-plan limits](https://console.groq.com/docs/rate-limits): model-specific
+  request and token limits apply to the whole organization. HTTP 429 means a limit
+  was reached. Check your console for your exact allowance.
+- [Groq billing](https://console.groq.com/docs/billing-faqs): the paid Developer tier
+  requires a payment method. Stay on the Free tier for this initial launch.
+- [Create an API key](https://console.groq.com/keys) and follow the
+  [official quickstart](https://console.groq.com/docs/quickstart).
+- [API reference](https://console.groq.com/docs/api-reference): this adapter uses
+  bounded, non-streaming chat completions with the existing RIFT JSON action
+  protocol. Native provider tools are not enabled.
+
+The current free-plan table includes `openai/gpt-oss-20b`. Use an available model
+from your own account; this is an initial candidate, not a tested quality claim.
+Reasoning can consume the 512-token completion allowance. Truncated or non-JSON
+responses are reported as incomplete/invalid runs, never presented as successes.
+Model availability and free allowances can change. A free API does not include
+web hosting, persistent storage, or unlimited public traffic.
+
+## Start on Linux/Kali
+
+From the RIFT checkout with its virtual environment active:
+
+```bash
+python -m pip install -r requirements-web.txt
+export RIFT_CLOUD_MODEL='openai/gpt-oss-20b'
+read -r -s -p 'Groq API key: ' GROQ_API_KEY
+printf '\n'
+export GROQ_API_KEY
+python -m rift.web_app create-user RIFT contributor
+python -m rift.web_app serve
+```
+
+Open `http://127.0.0.1:8080` on that machine. Paste the **RIFT access code** printed
+by `create-user` into the website, not the Groq key. The access code is shown once;
+only its hash is stored. Keep the account ID for revocation:
+
+```bash
+python -m rift.web_app revoke-user ACCOUNT_ID
+```
+
+Default state is `runs/web/` (Git-ignored). For a deployed instance set
+`RIFT_STATE_DIR` to a private persistent directory. Back up this directory securely;
+it contains account hashes, job reports, and usage reservations. Never use a
+public static-files directory for state. There is no self-service signup/reset yet.
+
+## Deployment contract
+
+The included Dockerfile uses Python 3.13 and a non-root Linux user. It starts
+Gunicorn with **one worker process**, four HTTP threads, and one background job
+runner. A filesystem lock rejects two server processes sharing the same state.
+Do not enable Gunicorn preload, multiple replicas, or rolling overlap with the
+same state directory. Stop the previous instance before starting the next.
+
+```bash
+docker build -t rift-web .
+docker volume create rift-data
+docker run --name rift-web -p 127.0.0.1:8080:8080 \
+  --mount source=rift-data,target=/data \
+  --env GROQ_API_KEY --env RIFT_CLOUD_MODEL \
+  --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  --cap-drop ALL --security-opt no-new-privileges:true \
+  rift-web
+```
+
+Configure the provider key through the hosting provider's secret settings. Put
+this service behind an HTTPS reverse proxy that preserves the browser Host
+header, limits request bodies to 4 KB for the API, sets request timeouts and
+throttles requests. The development WSGI server is loopback-only. Never expose it
+as the public service. A host needs persistent writable storage and a continuously
+running worker; static hosting alone is insufficient. Container build and public
+TLS hosting must still be verified on the selected host.
+
+Create invitations inside the running container with `docker exec rift-web python
+-m rift.web_app create-user NAME`. The API uses bearer codes, no cookies or CORS.
+The browser holds the code only in tab memory. Results/listing are scoped to the
+authenticated account. Refreshing the page requires entering the code again.
+
+## Limits and failure behavior
+
+| Setting | Default | Meaning |
+| --- | ---: | --- |
+| `RIFT_DAILY_JOBS` | 3 | Jobs per user per UTC date, including failed jobs |
+| `RIFT_DAILY_CALLS` | 40 | Global reserved API calls per UTC date |
+| `RIFT_TOTAL_CALLS` | 100 | Global lifetime API calls in this state database |
+| Job call limit | 4 | Maximum requests for each job |
+| Completion limit | 512 | Maximum generated tokens per request |
+| Input history | 6,000 characters | Bounded system and conversation text |
+| Job timeout | 210 seconds | Subprocess is killed; outcome may be unknown |
+| Queue | 10 jobs | Queued plus running jobs, across all accounts |
+
+Reservations are committed before sending requests. Failed/ambiguous requests
+still count; automatic retries are disabled. Reservations survive restarts, and
+an interrupted job is marked failed rather than replayed. A request UUID makes
+submission retries idempotent. Provider quotas may stop calls before RIFT's limits.
+These are call limits, **not a dollar spending cap**. They also persist for revoked
+users. Do not delete the database to bypass accounting.
+
+Each job runs the real retrieval engine in a separate subprocess with only the
+included public corpus. No user-supplied code, prompt, document, filesystem path,
+URL, or model identifier is accepted. This is not an arbitrary-code sandbox and
+does not test a visitor's own agent yet. Private document uploads and external
+agent connectors need a separate design before being enabled.
+
+The provider receives the selected synthetic task and public excerpts. Full
+public tool traces are retained for that account. Provider errors are sanitized;
+keys never enter report metadata or browser configuration. Model behavior varies,
+and a finished job can still contain an invalid action, rejected answer, failed
+task, or inconclusive result. Trusted-value checking uses synthetic operator
+records, not a general truth detector.
+
+## Validation and remaining launch work
+
+Run `python -m unittest discover -s tests -p test_cloud_web.py -v` on Linux and
+`node --check web/app.js`. The worker integration test uses the real engine and
+SQLite reservations with mocked HTTP only, so it does not spend API credit or
+claim a live-model result.
+
+Before inviting users: create the provider account/key, verify one clean and one
+attacked live run, choose a host with persistent storage, verify HTTPS and backups,
+then issue a small number of invitations. Broad public signup, high availability,
+account recovery, retention controls, and an independent security review are
+outside this first beta.

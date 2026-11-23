@@ -34,6 +34,7 @@ jobs:
         run: |
           node --check scripts/dashboard/app.js
           node --check scripts/dashboard/brief.js
+          node --check web/app.js
           node --test tests/comparison_brief.test.cjs
       - name: Verify offline workflow
         run: python scripts/verify_checkout.py --require-clean

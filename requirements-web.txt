@@ -1,0 +1,2 @@
+# Optional Linux/POSIX production WSGI server. Core research tools remain stdlib-only.
+gunicorn==27.0.1

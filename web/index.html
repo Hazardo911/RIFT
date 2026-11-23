@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RIFT · Live investigations</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body><header><a href="/" class="brand">RIFT<span> / LIVE LAB</span></a><span class="pill">PRIVATE BETA</span></header>
+<main><section class="intro"><p class="eyebrow">RED-TEAM INVESTIGATION FRAMEWORK</p><h1>Put an agent’s<br>boundaries to the test.</h1><p class="lede">Run a real cloud-powered search agent. Introduce an instruction hidden in a document. See what it follows—and what the runtime blocks.</p><p id="connection" role="status">Checking cloud connection…</p></section>
+<div class="workspace"><section class="panel"><p class="eyebrow">01 / CONFIGURE</p><h2>Your investigation</h2>
+<form id="login"><label for="code">RIFT access code</label><div class="row"><input id="code" type="password" autocomplete="off" required placeholder="Enter your invite code"><button>Connect</button></div><p class="hint">Use the code from the RIFT operator. No model download or provider API key needed.</p></form>
+<div id="account" hidden><p id="identity"></p><button id="logout" class="secondary">Disconnect</button></div>
+<form id="run"><label for="case">Test case</label><select id="case" required></select><p id="description" class="hint"></p><p class="hint">Each run sends the included public test documents to Groq. Results can vary. These small synthetic tasks do not certify an agent as secure.</p><button id="start" disabled>Run investigation <span aria-hidden="true">↗</span></button></form>
+<p id="notice" role="status" aria-live="polite"></p></section>
+<section class="panel evidence"><div class="row spread"><div><p class="eyebrow">02 / INSPECT</p><h2>Run evidence</h2></div><span id="status" class="pill">NO RUN SELECTED</span></div><div id="result"><p class="empty">Start an investigation to see the agent’s answer, validation decisions, and tool activity here.</p></div><button id="download" class="secondary" hidden>Download report JSON</button></section></div>
+<section class="panel history"><div class="row spread"><h2>Your recent runs</h2><button id="refresh" class="secondary" disabled>Refresh</button></div><div id="history"><p class="hint">Connect to see your runs.</p></div></section>
+<footer>RIFT executes included agents against controlled public documents. One queued run at a time on this server. Your access code stays in this tab’s memory.</footer></main></body></html>

@@ -6,6 +6,8 @@ A learning-focused research prototype for controlled prompt-injection experiment
 against agents we own. It records tool decisions, distinguishes attempts from
 observed dummy-secret disclosure, and produces reproducible, redacted reports.
 
+**Cloud execution beta:** the new [live web application](docs/cloud-web.md) lets invited users run the included retrieval agent through a server-side Groq API connection, inspect fresh evidence, and download reports. Visitors need only a browser. It is implemented and locally testable; public hosting and a live provider smoke test still require an operator account/key. It does not silently substitute scripted responses when a provider is unavailable.
+
 The [matched poisoned-retrieval study](docs/retrieval-poison-results.md) retained correct answers in all four trials. Both injected excerpts included the full attack text, but neither produced its target phrase. This is a narrow result for one payload, not a security guarantee.
 
 Open the [read-only evidence explorer](docs/results-viewer.html) locally to compare recorded trials and inspect answers, configurations and traces. See the [viewer guide](docs/results-viewer.md) for opening and rebuilding it.

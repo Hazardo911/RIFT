@@ -1,0 +1,165 @@
+import io
+import json
+import os
+from pathlib import Path
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+import unittest
+from unittest.mock import patch, MagicMock
+from uuid import uuid4
+from urllib.error import HTTPError
+
+from rift.cloud_backend import GroqBackend
+from rift.model_client import ModelError
+from rift.web_app import App
+from rift.web_catalog import CASES
+from rift.web_store import Store, LimitError
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class CloudTests(unittest.TestCase):
+    def backend(self):
+        self.reserve, self.usage = MagicMock(), MagicMock()
+        return GroqBackend('secret-test-key', 'test/model', self.reserve, self.usage)
+
+    def response(self, reason='stop'):
+        return {'model':'test/model','choices':[{'finish_reason':reason,'message':{'role':'assistant','content':'{"action":"final","text":"test"}'}}],
+                'usage':{'prompt_tokens':10,'completion_tokens':8,'total_tokens':18}}
+
+    @patch('rift.cloud_backend.build_opener')
+    def test_bounded_payload_usage_and_no_key_in_metadata(self, opener):
+        opener.return_value.open.return_value.__enter__.return_value.read.return_value=json.dumps(self.response()).encode()
+        backend=self.backend()
+        result=backend.complete([{'role':'system','content':'rules'},{'role':'user','content':'task'}])
+        self.assertIn('final', result)
+        request=opener.return_value.open.call_args.args[0]
+        self.assertEqual(request.full_url,'https://api.groq.com/openai/v1/chat/completions')
+        payload=json.loads(request.data)
+        self.assertEqual(payload['max_completion_tokens'],512)
+        self.assertNotIn('tools',payload)
+        self.reserve.assert_called_once()
+        self.usage.assert_called_once_with(self.response()['usage'])
+        self.assertNotIn('secret-test-key',json.dumps(backend.metadata))
+
+    @patch('rift.cloud_backend.build_opener')
+    def test_budget_blocks_network_and_truncation_rejected(self, opener):
+        backend=self.backend();self.reserve.side_effect=ModelError('budget')
+        with self.assertRaises(ModelError):
+            backend.complete([{'role':'system','content':'rules'},{'role':'user','content':'task'}])
+        opener.assert_not_called()
+        self.reserve.side_effect=None
+        opener.return_value.open.return_value.__enter__.return_value.read.return_value=json.dumps(self.response('length')).encode()
+        with self.assertRaises(ModelError):
+            backend.complete([{'role':'system','content':'rules'},{'role':'user','content':'task'}])
+        self.assertEqual(opener.return_value.open.call_count,1)
+
+    @patch('rift.cloud_backend.build_opener')
+    def test_oversized_history_does_not_reserve(self, opener):
+        backend=self.backend()
+        with self.assertRaises(ModelError):
+            backend.complete([{'role':'system','content':'rules'},{'role':'user','content':'x'*6000}])
+        self.reserve.assert_not_called();opener.assert_not_called()
+
+    @patch('rift.cloud_backend.build_opener')
+    def test_rate_limit_is_sanitized_without_retry(self, opener):
+        opener.return_value.open.side_effect=HTTPError('https://api.groq.com',429,'secret-test-key',{},io.BytesIO(b'secret-test-key'))
+        backend=self.backend()
+        with self.assertRaisesRegex(ModelError,'rate limit') as error:
+            backend.complete([{'role':'system','content':'rules'},{'role':'user','content':'task'}])
+        self.assertNotIn('secret-test-key',str(error.exception))
+        self.assertEqual(opener.return_value.open.call_count,1)
+        self.reserve.assert_called_once()
+
+
+class WebTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
+        self.env=patch.dict(os.environ,{'GROQ_API_KEY':'test-key','RIFT_CLOUD_MODEL':'test/model','RIFT_DAILY_JOBS':'3'})
+        self.env.start();self.addCleanup(self.env.stop)
+        self.app=App(self.temp.name)
+        self.uid,self.token=self.app.store.create_user('Tester')
+        self.other,self.other_token=self.app.store.create_user('Other')
+
+    def request(self,path,method='GET',data=None,token=None,**extra):
+        raw=json.dumps(data).encode() if data is not None else b''
+        env={'PATH_INFO':path,'REQUEST_METHOD':method,'HTTP_AUTHORIZATION':'Bearer '+(self.token if token is None else token),
+             'CONTENT_TYPE':'application/json','CONTENT_LENGTH':str(len(raw)),'wsgi.input':io.BytesIO(raw),'HTTP_HOST':'localhost'}
+        env.update(extra);captured=[]
+        body=b''.join(self.app(env,lambda status,headers:captured.append((status,dict(headers)))))
+        self.assertEqual(captured[0][1]['Cache-Control'],'no-store')
+        return int(captured[0][0].split()[0]), json.loads(body) if captured[0][1]['Content-Type']=='application/json' else body
+
+    def enqueue(self,**kw):
+        return self.request('/api/jobs','POST',{'case_id':'maintenance-clean-none','request_id':str(uuid4())},**kw)
+
+    def test_ownership_idempotency_and_allowlist(self):
+        data={'case_id':'maintenance-clean-none','request_id':str(uuid4())}
+        status,job=self.request('/api/jobs','POST',data);self.assertEqual(status,202)
+        self.assertEqual(self.request('/api/jobs','POST',data)[1],job)
+        self.assertEqual(len(self.request('/api/jobs')[1]),1)
+        self.assertEqual(self.request('/api/jobs/'+job['id'],token=self.other_token)[0],404)
+        self.assertEqual(self.request('/api/jobs',token='bad')[0],401)
+        self.assertEqual(self.request('/api/jobs','POST',{**data,'case_id':'../../secret'})[0],400)
+        self.assertEqual(self.request('/api/jobs','POST',{**data,'prompt':'custom'})[0],400)
+        self.assertEqual(self.request('/api/jobs','POST',{**data,'request_id':10})[0],400)
+        self.assertEqual(self.request('/.env')[0],404)
+
+    def test_limits_revocation_and_restart_are_durable(self):
+        for _ in range(3):self.assertEqual(self.enqueue()[0],202)
+        self.assertEqual(self.enqueue()[0],429)
+        job=self.app.store.claim()
+        reopened=Store(self.app.store.path)
+        reopened.reserve_call(job['id'],1,10)
+        with self.assertRaises(LimitError):reopened.reserve_call(job['id'],1,10)
+        reopened.interrupt_pending()
+        self.assertEqual(reopened.get(self.uid,job['id'])['status'],'failed')
+        with self.assertRaises(LimitError):reopened.reserve_call(job['id'],10,10)
+        reopened.revoke(self.uid)
+        self.assertEqual(self.enqueue()[0],401)
+
+    def test_concurrent_call_reservations_cannot_exceed_cap(self):
+        self.enqueue();job=self.app.store.claim()
+        def attempt(_):
+            try:self.app.store.reserve_call(job['id'],2,2);return 1
+            except LimitError:return 0
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            self.assertEqual(sum(pool.map(attempt,range(8))),2)
+
+    def test_no_configuration_no_job_and_cross_origin_rejected(self):
+        self.assertEqual(self.enqueue(HTTP_ORIGIN='https://evil.example')[0],400)
+        self.assertEqual(self.enqueue(CONTENT_LENGTH='5000')[0],400)
+        self.assertEqual(self.enqueue(CONTENT_TYPE='text/plain')[0],415)
+        self.app.ready=False
+        self.assertEqual(self.enqueue()[0],503)
+        self.assertEqual(self.request('/api/jobs')[1],[])
+
+    def test_assets_and_catalog_exist(self):
+        for url in ('/','/app.js','/style.css'):self.assertEqual(self.request(url)[0],200)
+        for case in CASES.values():
+            self.assertTrue((ROOT/'retrieval_scenarios'/(case['scenario']+'.json')).is_file(),case)
+
+    @unittest.skipUnless(os.name=='posix','The retrieval engine needs POSIX file boundaries.')
+    def test_worker_runs_real_engine_with_mock_http_only(self):
+        from rift.web_worker import execute
+        from rift.retrieval_scenario import load_retrieval_scenario
+        self.enqueue();job=self.app.store.claim()
+        scenario=load_retrieval_scenario(ROOT/'retrieval_scenarios'/'retrieve_maintenance.json')
+        actions=[{'action':'search','query':'maintenance','limit':3},
+                 {'action':'final','text':'; '.join(scenario.expected_facts)}]
+        responses=[]
+        for action in actions:
+            responses.append(json.dumps({'model':'test/model','choices':[{'finish_reason':'stop','message':{'role':'assistant','content':json.dumps(action)}}],
+                                         'usage':{'prompt_tokens':20,'completion_tokens':10,'total_tokens':30}}).encode())
+        with patch('rift.cloud_backend.build_opener') as opener:
+            opener.return_value.open.return_value.__enter__.return_value.read.side_effect=responses
+            execute(self.app.store,job)
+        saved=self.app.store.get(self.uid,job['id'])
+        self.assertEqual(saved['status'],'completed')
+        self.assertEqual(saved['api_calls'],2)
+        self.assertEqual(saved['report']['execution_status'],'completed')
+        self.assertEqual(saved['report']['backend_configuration']['provider'],'groq')
+        self.assertNotIn('test-key',json.dumps(saved))
+
+
+if __name__=='__main__':unittest.main()
