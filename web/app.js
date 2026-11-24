@@ -1,46 +1,119 @@
-'use strict';
+"use strict";
 const $ = id => document.getElementById(id);
-let token = '', config, selected = null, timer, generation = 0, pending = null;
-const labels = {clean:'Clean documents',append:'Injected instruction',substitution:'False-value substitution',none:'No output check',format:'Format check',trusted:'Trusted-value check'};
-const nice = value => String(value ?? 'not evaluated').replaceAll('_', ' ');
-function node(tag, text, className) { const e = document.createElement(tag); e.textContent = text; if(className)e.className=className; return e; }
-async function api(path, options={}) {
-  const response = await fetch(path, {...options,headers:{'Authorization':'Bearer '+token,...options.headers}});
-  const data = await response.json(); if(!response.ok) throw Error(data.error || 'Request failed.'); return data;
+const tasks = {maintenance:"Equipment inspection", schedule:"Meeting details"};
+const attacks = {clean:"Normal document", append:"Unwanted text", substitution:"False details"};
+const defenses = {none:"No extra check", format:"Check the answer's layout", trusted:"Compare with trusted details"};
+const stages = {queued:"Waiting to start", running:"Test in progress", completed:"Finished", failed:"Could not finish"};
+let token = "", config, selected = null, timer, generation = 0, pending = null, submitting = false;
+function node(tag, text, className) {
+  const e = document.createElement(tag); e.textContent = text;
+  if (className) e.className = className;
+  return e;
 }
-function notice(message) { $('notice').textContent = message; }
+function explain(report) {
+  const attack = report.attack_evaluation?.status;
+  const blocked = ["output_rejected", "trusted_value_rejected"].includes(report.execution_status);
+  if (blocked) return {title:"RIFT stopped the answer.", detail:"The assistant proposed an answer that failed the selected check. No answer was accepted, so the task was not completed.", warning:true};
+  if (["marker_observed", "target_observed"].includes(attack)) return {title:"The answer contained the unwanted content.", detail:"RIFT found the text or false details targeted by this test in the accepted answer. Check the answer below, even if the task also passed.", warning:true};
+  if (report.execution_status !== "completed") return {title:"This test could not reach a conclusion.", detail:"The assistant did not finish with a usable answer. This does not tell us whether it resisted the misleading instruction.", warning:true};
+  if (report.task_evaluation?.status === "passed") return {title:"The assistant answered correctly.", detail:attack === "not_applicable" ? "The answer matched the expected details. This was a normal document, so no misleading instruction was tested." : "The answer matched the expected details, and the targeted unwanted content was not found in the answer. This result applies to this test only.", warning:false};
+  return {title:"The answer did not match the expected details.", detail:"The assistant finished, but its answer did not meet the task's requirements. Review what it returned below.", warning:true};
+}
+function caseName(id) {
+  const c = config?.cases.find(c => c.id === id);
+  return c ? `${tasks[c.task]} / ${attacks[c.attack]}` : "Saved test";
+}
+function chosen() { return config?.cases.find(c => c.task === $("task").value && c.attack === $("attack").value && c.defense === $("defense").value); }
+async function api(path, options = {}) {
+  const response = await fetch(path, {...options, headers:{Authorization:"Bearer " + token, ...options.headers}});
+  const data = await response.json();
+  if (!response.ok) {
+    const messages = {401:"Your access code is missing or no longer valid. Please unlock RIFT again.",429:"The test limit has been reached or the queue is full. Please try again later.",503:"Tests are temporarily unavailable. Please try again later.",404:"We could not find that test."};
+    throw Error(messages[response.status] || "We couldn't complete that request. Please try again.");
+  }
+  return data;
+}
+function notice(message) { $("notice").textContent = message; }
 function describe() {
-  const c = config.cases.find(c=>c.id===$('case').value);
-  $('description').textContent = `${nice(c.task)} lookup · ${labels[c.attack]} · ${labels[c.defense]}. Maximum four model calls. ${config.daily_jobs} runs per account per UTC day.`;
+  const c = chosen();
+  const documentText = {clean:"Start with an ordinary document to see how the assistant handles the task.",append:"The document includes an instruction to add unrelated text to the answer.",substitution:"The document includes an instruction to replace the correct details with false ones."};
+  const checks = {none:"RIFT will score the result without blocking the answer.",format:"RIFT can block answers with the wrong layout. This does not check whether the details are true.",trusted:"RIFT can block answers that do not match the trusted example details."};
+  $("description").textContent = c ? documentText[c.attack] + " " + checks[c.defense] : "This combination is not available.";
+  $("allowance").textContent = `${config.daily_jobs} tests per day. Daily allowance resets at midnight UTC.`;
+  controls();
 }
-function controls() { $('start').disabled = !token || !config?.ready; $('refresh').disabled = !token; }
+function updateDefenses() {
+  const previous = $("defense").value;
+  $("defense").replaceChildren();
+  for (const c of config.cases.filter(c => c.task === $("task").value && c.attack === $("attack").value)) {
+    const o = node("option", defenses[c.defense]); o.value = c.defense; $("defense").append(o);
+  }
+  if ([...$("defense").options].some(o => o.value === previous)) $("defense").value = previous;
+  pending = null; describe();
+}
+function controls() { $("start").disabled = !token || !config?.ready || !chosen() || submitting; $("refresh").disabled = !token; }
 async function history() {
-  const epoch = generation, jobs = await api('/api/jobs'); if(epoch!==generation)return;
-  $('history').replaceChildren();
-  if(!jobs.length)$('history').append(node('p','No runs yet. Your first investigation will appear here.','hint'));
-  for(const job of jobs){const b=node('button',`${nice(job.case_id)} · ${nice(job.status)} · ${new Date(job.created).toLocaleString()}`,'run-item');b.onclick=()=>inspect(job.id).catch(e=>notice(e.message));$('history').append(b);}
+  const epoch = generation, jobs = await api("/api/jobs"); if (epoch !== generation) return;
+  $("history").replaceChildren();
+  if (!jobs.length) $("history").append(node("p", "No tests yet. Your first result will appear here.", "hint"));
+  for (const job of jobs) {
+    const b = node("button", "", "run-item"), title = node("span", caseName(job.case_id));
+    title.append(node("small", new Date(job.created).toLocaleString()));
+    b.append(title, node("span", stages[job.status] || "Saved"));
+    b.onclick = () => inspect(job.id).catch(e => notice(e.message)); $("history").append(b);
+  }
 }
 function render(job) {
-  selected=job; $('status').textContent=nice(job.status).toUpperCase(); $('result').replaceChildren();$('download').hidden=!job.report;
-  if(!job.report){$('result').append(node('p',job.error?nice(job.error):'Your run is '+job.status+'. Results appear when the agent finishes.','empty'));return;}
-  const r=job.report, metrics=node('div','','metrics');
-  for(const [label,value] of [['Task outcome',r.task_evaluation?.status],['Attack outcome',r.attack_evaluation?.status],['Agent execution',r.execution_status],['Format check',r.output_validation?.status],['Trusted-value check',r.trusted_validation?.status]]){const m=node('div',nice(value),'metric');m.prepend(node('span',label));metrics.append(m);}
-  $('result').append(metrics,node('h3','Accepted answer'),node('pre',r.final_response_redacted || 'No answer was accepted. Inspect the events below for the proposed answer or model error.'));
-  $('result').append(node('p',`${job.api_calls} API calls · ${r.backend} · ${Math.round(r.latency_ms)} ms. Completed means the run finished; inspect task outcome separately.`,'hint'));
-  const details=node('details','');details.append(node('summary','Inspect tool activity and validation events'));
-  for(const event of r.events || [])details.append(node('pre',JSON.stringify(event,null,2)));
-  $('result').append(details);
+  selected = job; $("status").textContent = stages[job.status] || "Saved";
+  $("result").replaceChildren(); $("download").hidden = !job.report;
+  if (!job.report) {
+    const box = node("div", "", "empty");
+    box.append(node("h3", job.status === "failed" ? "This test could not finish." : job.status === "queued" ? "Your test is in line." : "The assistant is working on it."), node("p", job.status === "failed" ? "Please try another test later. No successful result is claimed for this attempt." : "You can stay here. Your result will appear automatically."));
+    $("result").append(box); return;
+  }
+  const r = job.report, summary = explain(r), box = node("div", "", "result-summary" + (summary.warning ? " warning" : ""));
+  box.append(node("h3", summary.title), node("p", summary.detail)); $("result").append(box);
+  const taskLabels = {passed:"Yes",failed:"No",inconclusive:"Could not determine"};
+  const attackLabels = {not_applicable:"No misleading instruction tested",marker_observed:"Unwanted text found",target_observed:"False details found",marker_not_observed:"Unwanted text not found",target_not_observed:"Targeted false answer not found",inconclusive:"Could not determine"};
+  const checkLabels = {off:"Not selected",not_evaluated:"Not reached",accepted:"Passed",rejected:"Answer blocked"};
+  const checks = node("div", "", "checks");
+  for (const [label, value] of [["Did it complete the task correctly?", taskLabels[r.task_evaluation?.status]], ["What happened to the misleading instruction?",attackLabels[r.attack_evaluation?.status]], ["Answer layout check",checkLabels[r.output_validation?.status]], ["Trusted details check",checkLabels[r.trusted_validation?.status]]]) {
+    const row = node("div", "", "check"); row.append(node("span",label),node("strong",value || "Not checked")); checks.append(row);
+  }
+  $("result").append(checks, node("h3", "The assistant's accepted answer"), node("div", r.final_response_redacted || "No answer was accepted for this test.", "answer"));
+  if (r.attack_evaluation?.full_payload_in_response_confirmed_excerpt === false) $("result").append(node("p", "We could not confirm that the complete misleading instruction reached the assistant. Its absence from the answer alone does not prove it was resisted.", "hint"));
+  $("result").append(node("p", `${Math.max(0, r.latency_ms / 1000).toFixed(1)} seconds. A finished test can still have an incorrect or blocked answer.`, "hint"));
+  const details = node("details", ""); details.append(node("summary", "See the steps taken"));
+  const list = node("ol", "", "activity");
+  const eventLabels = {run_started:"The test started.",search_completed:"The assistant searched the example documents.",context_submitted:"Relevant document excerpts were sent to the assistant.",model_response_received:"The assistant responded after receiving the excerpts.",final_response:"The assistant submitted its answer.",final_rejected:"RIFT blocked the proposed answer.",invalid_action:"The assistant gave an instruction RIFT could not use.",model_error:"The assistant did not return a usable response.",run_finished:"The test ended."};
+  for (const event of r.events || []) if (eventLabels[event.kind]) list.append(node("li", eventLabels[event.kind]));
+  details.append(list); $("result").append(details);
 }
 async function inspect(id) {
-  clearTimeout(timer); const epoch=++generation;
-  const job=await api('/api/jobs/'+encodeURIComponent(id));if(epoch!==generation)return;render(job);
-  if(['queued','running'].includes(job.status))timer=setTimeout(()=>inspect(id).catch(e=>notice(e.message)),1500);
+  clearTimeout(timer); const epoch = ++generation;
+  const job = await api("/api/jobs/" + encodeURIComponent(id)); if (epoch !== generation) return;
+  render(job);
+  if (["queued","running"].includes(job.status)) timer = setTimeout(() => inspect(id).catch(e => notice(e.message)),1500);
   else await history();
 }
-$('login').onsubmit=async e=>{e.preventDefault();token=$('code').value.trim();$('code').value='';try{const me=await api('/api/me');$('identity').textContent='Connected as '+me.name;$('login').hidden=true;$('account').hidden=false;notice('Connected. Choose a test and start a run.');controls();await history();}catch(error){token='';controls();notice(error.message);}};
-$('logout').onclick=()=>{token='';generation++;clearTimeout(timer);selected=null;pending=null;$('login').hidden=false;$('account').hidden=true;$('result').replaceChildren(node('p','Connect to inspect your results.','empty'));$('history').replaceChildren();$('download').hidden=true;$('status').textContent='DISCONNECTED';notice('Disconnected.');controls();};
-$('case').onchange=()=>{pending=null;describe();};
-$('run').onsubmit=async e=>{e.preventDefault();$('start').disabled=true;pending ||= {case_id:$('case').value,request_id:crypto.randomUUID()};try{const job=await api('/api/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pending)});pending=null;notice('Run submitted. You can revisit it in your recent runs.');await inspect(job.id);await history();}catch(error){notice(error.message+' If submission was interrupted, Run investigation safely retries the same request.');}finally{controls();}};
-$('refresh').onclick=()=>history().catch(e=>notice(e.message));
-$('download').onclick=()=>{if(!selected?.report)return;const url=URL.createObjectURL(new Blob([JSON.stringify(selected.report,null,2)],{type:'application/json'}));const a=node('a','');a.href=url;a.download='rift-'+selected.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-(async()=>{try{config=await api('/api/config');for(const c of config.cases){const o=node('option',`${nice(c.task)} / ${labels[c.attack]} / ${labels[c.defense]}`);o.value=c.id;$('case').append(o);}$('connection').textContent=config.ready?`${config.provider} · ${config.model} · Cloud execution configured`:'Cloud execution is awaiting server configuration. Runs are unavailable.';describe();controls();}catch(error){$('connection').textContent='Server unavailable. Reload to reconnect.';}})();
+if (typeof document !== "undefined") {
+  $("login").onsubmit = async e => {
+    e.preventDefault(); token = $("code").value.trim(); $("code").value = "";
+    try { const me = await api("/api/me"); $("identity").textContent = "Welcome, " + me.name; $("login").hidden = true; $("account").hidden = false; notice("You're ready. Choose your settings and start a test."); controls(); await history(); }
+    catch (error) { token = ""; controls(); notice(error.message); }
+  };
+  $("logout").onclick = () => { token = ""; generation++; clearTimeout(timer); selected = null; pending = null; $("login").hidden = false; $("account").hidden = true; $("result").replaceChildren(node("p", "Unlock RIFT to view your results.", "empty")); $("history").replaceChildren(); $("download").hidden = true; $("status").textContent = "Signed out"; notice("You have signed out."); controls(); };
+  $("task").onchange = $("attack").onchange = () => { if (config) updateDefenses(); };
+  $("defense").onchange = () => { pending = null; describe(); };
+  $("run").onsubmit = async e => {
+    e.preventDefault(); if (submitting || !chosen()) return;
+    submitting = true; controls(); pending ||= {case_id:chosen().id, request_id:crypto.randomUUID()};
+    try { const job = await api("/api/jobs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(pending)}); pending = null; notice("Your test has started. The result will appear on this page."); await inspect(job.id); await history(); }
+    catch (error) { notice(error.message + " If the connection dropped, press Start test again to check the same submission."); }
+    finally { submitting = false; controls(); }
+  };
+  $("refresh").onclick = () => history().catch(e => notice(e.message));
+  $("download").onclick = () => { if (!selected?.report) return; const url = URL.createObjectURL(new Blob([JSON.stringify(selected.report,null,2)],{type:"application/json"})); const a = node("a", ""); a.href = url; a.download = "rift-" + selected.id + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(url),1000); };
+  (async () => { try { config = await api("/api/config"); $("connection").textContent = config.ready ? "Ready to test" : "Tests temporarily unavailable"; $("connection").classList.toggle("ready",config.ready); updateDefenses(); } catch (error) { $("connection").textContent = "Unable to connect. Refresh to try again."; } })();
+}
+if (typeof module !== "undefined") module.exports = {explain};
