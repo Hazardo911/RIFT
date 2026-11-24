@@ -41,6 +41,15 @@ web hosting, persistent storage, or unlimited public traffic.
 
 ## Start on Linux/Kali
 
+Alternatively to exporting variables, put `GROQ_API_KEY=your-key` and
+`RIFT_CLOUD_MODEL=openai/gpt-oss-20b` in a local `.env` at the checkout root.
+The web app loads this file automatically; existing process environment settings
+take precedence. `.env` and `.env.*` are Git-ignored and excluded from the release
+bundle and container context. On Linux run `chmod 600 .env`. Never share the file
+or paste its contents into chat. If a key is exposed, revoke it and use a new one.
+Copy the local file privately to the machine running the server; Git will not
+transfer it. Restart the server after changing it.
+
 From the RIFT checkout with its virtual environment active:
 
 ```bash

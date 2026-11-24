@@ -12,12 +12,14 @@ from uuid import UUID
 
 from rift.web_catalog import CASES, public_cases
 from rift.web_store import Store, LimitError
+from rift.web_env import load_local_env
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
 class App:
     def __init__(self, state=None, start_worker=False):
+        load_local_env(ROOT / '.env')
         self.store = Store(Path(state or os.environ.get('RIFT_STATE_DIR', ROOT / 'runs' / 'web')) / 'rift.sqlite3')
         self.daily_jobs = self.positive('RIFT_DAILY_JOBS', 3)
         self.positive('RIFT_DAILY_CALLS', 40)
