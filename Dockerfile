@@ -11,4 +11,4 @@ COPY retrieval_scenarios ./retrieval_scenarios
 COPY trusted_records ./trusted_records
 USER 10001
 EXPOSE 8080
-CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "1", "--threads", "4", "--timeout", "60", "rift.web_app:create_app()"]
+CMD ["python", "-m", "rift.web_server"]

@@ -3,6 +3,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import secrets
@@ -19,6 +20,7 @@ def today():
 
 
 class Store:
+    distributed = False
     def __init__(self, path):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -76,7 +78,7 @@ class Store:
             if db.execute("SELECT count(*) FROM jobs WHERE status IN ('queued','running')").fetchone()[0] >= 10:
                 raise LimitError('The test queue is full. Try later.')
             uid = str(uuid4())
-            db.execute('INSERT INTO jobs VALUES(?,?,?,?,?,?,?,NULL,NULL)',
+            db.execute('INSERT INTO jobs(id,owner,request_id,case_id,day,created,status,error,report) VALUES(?,?,?,?,?,?,?,NULL,NULL)',
                        (uid,owner,request_id,case_id,today(),datetime.now(timezone.utc).isoformat(),'queued'))
             return uid
 
@@ -128,3 +130,32 @@ class Store:
     def usage(self, call_id, usage):
         with self.connection() as db:
             db.execute('UPDATE calls SET usage=? WHERE id=?', (json.dumps(usage),call_id))
+
+    def bootstrap_user(self, token):
+        if not re.fullmatch(r'[A-Za-z0-9_-]{40,100}', token):
+            raise ValueError('Bootstrap access code must contain 40 to 100 URL-safe characters.')
+        with self.connection() as db:
+            db.execute('BEGIN IMMEDIATE')
+            # Fixed identity: a removed bootstrap variable never deletes the account.
+            # A revoked account is never automatically enabled again.
+            if not db.execute("SELECT id FROM users WHERE id='operator' ").fetchone():
+                db.execute('INSERT INTO users VALUES(?,?,?,1)',
+                           ('operator','Operator',hashlib.sha256(token.encode()).hexdigest()))
+
+
+def open_store(path, instance=None):
+    url = os.environ.get('RIFT_DATABASE_URL', '').strip()
+    if url:
+        if os.environ.get('RIFT_REQUIRE_DATABASE') == '1':
+            from psycopg.conninfo import conninfo_to_dict
+            try:
+                secure = conninfo_to_dict(url).get('sslmode') in ('require','verify-ca','verify-full')
+            except Exception:
+                raise RuntimeError('Invalid persistent database configuration.') from None
+            if not secure:
+                raise RuntimeError('Hosted database connections must require TLS.')
+        from rift.web_postgres import PostgresStore
+        return PostgresStore(path, url, instance=instance)
+    if os.environ.get('RIFT_REQUIRE_DATABASE') == '1':
+        raise RuntimeError('Persistent database configuration is required for this deployment.')
+    return Store(path)

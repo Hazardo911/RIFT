@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from uuid import UUID
 
 from rift.web_catalog import CASES, public_cases
-from rift.web_store import Store, LimitError
+from rift.web_store import open_store, LimitError
 from rift.web_env import load_local_env
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,7 +20,10 @@ ROOT = Path(__file__).resolve().parent.parent
 class App:
     def __init__(self, state=None, start_worker=False):
         load_local_env(ROOT / '.env')
-        self.store = Store(Path(state or os.environ.get('RIFT_STATE_DIR', ROOT / 'runs' / 'web')) / 'rift.sqlite3')
+        self.store = open_store(Path(state or os.environ.get('RIFT_STATE_DIR', ROOT / 'runs' / 'web')) / 'rift.sqlite3')
+        bootstrap = os.environ.get('RIFT_BOOTSTRAP_ACCESS_CODE', '')
+        if bootstrap:
+            self.store.bootstrap_user(bootstrap)
         self.daily_jobs = self.positive('RIFT_DAILY_JOBS', 3)
         self.positive('RIFT_DAILY_CALLS', 40)
         self.positive('RIFT_TOTAL_CALLS', 100)
@@ -54,10 +57,13 @@ class App:
                 threading.Event().wait(2)
                 continue
             if not job:
-                threading.Event().wait(1)
+                threading.Event().wait(5 if self.store.distributed else 1)
                 continue
             try:
-                result = subprocess.run([sys.executable, '-m', 'rift.web_worker', '--db', str(self.store.path), '--job', job['id']],
+                command = [sys.executable, '-m', 'rift.web_worker', '--db', str(self.store.path), '--job', job['id']]
+                if self.store.distributed:
+                    command += ['--instance', self.store.instance]
+                result = subprocess.run(command,
                                         cwd=ROOT, timeout=210, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 current = self.store.get(job['owner'], job['id'])
                 if result.returncode or current['status'] == 'running':
@@ -89,6 +95,13 @@ class App:
         method, path = env.get('REQUEST_METHOD', 'GET'), env.get('PATH_INFO', '/')
         def reply(status, body):
             return status, body, 'application/json'
+        if path == '/healthz' and method == 'GET':
+            try:
+                with self.store.connection() as db:
+                    db.execute('SELECT 1').fetchone()
+            except Exception:
+                return reply(503, {'status':'unavailable'})
+            return reply(200, {'status':'ok'})
         assets = {'/':('index.html','text/html; charset=utf-8'), '/app.js':('app.js','text/javascript; charset=utf-8'),
                   '/style.css':('style.css','text/css; charset=utf-8')}
         if path in assets:

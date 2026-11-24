@@ -6,7 +6,7 @@ from pathlib import Path
 from rift.cloud_backend import GroqBackend
 from rift.model_client import ModelError
 from rift.web_catalog import CASES
-from rift.web_store import Store, LimitError
+from rift.web_store import open_store, LimitError
 
 
 def execute(store, job, backend_factory=GroqBackend):
@@ -51,8 +51,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--db', required=True)
     parser.add_argument('--job', required=True)
+    parser.add_argument('--instance')
     args = parser.parse_args()
-    store = Store(args.db)
+    store = open_store(args.db, instance=args.instance)
     with store.connection() as db:
         row = db.execute("SELECT * FROM jobs WHERE id=? AND status='running'", (args.job,)).fetchone()
     if row:

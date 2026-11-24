@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: rift
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    autoDeployTrigger: off
+    envVars:
+      - key: RIFT_REQUIRE_DATABASE
+        value: "1"
+      - key: RIFT_DATABASE_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: RIFT_CLOUD_MODEL
+        value: qwen/qwen3.8-27b
+      - key: RIFT_BOOTSTRAP_ACCESS_CODE
+        generateValue: true
+      - key: RIFT_DAILY_JOBS
+        value: "3"
+      - key: RIFT_DAILY_CALLS
+        value: "40"
+      - key: RIFT_TOTAL_CALLS
+        value: "100"

@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ALLOWED = {'.gitattributes', '.gitignore', '.github', 'LICENSE', 'README.md',
            'requirements.txt', 'corpora', 'docs', 'experiments', 'lab', 'payloads',
            'retrieval_scenarios', 'rift', 'scenarios', 'scripts', 'tests', 'trusted_records',
-           'web', 'Dockerfile', '.dockerignore', 'requirements-web.txt'}
+           'web', 'Dockerfile', '.dockerignore', 'requirements-web.txt', 'render.yaml'}
 MANIFEST = 'RIFT/BUNDLE-MANIFEST.json'
 MAX_BYTES = 64 * 1024 * 1024
 

@@ -1,2 +1,3 @@
 # Optional Linux/POSIX production WSGI server. Core research tools remain stdlib-only.
 gunicorn==27.0.1
+psycopg[binary]==3.3.9

@@ -141,6 +141,17 @@ class WebTests(unittest.TestCase):
         for case in CASES.values():
             self.assertTrue((ROOT/'retrieval_scenarios'/(case['scenario']+'.json')).is_file(),case)
 
+    def test_health_probe_is_public_sanitized_and_does_not_call_model(self):
+        self.assertEqual(self.request('/healthz',token=''),(200,{'status':'ok'}))
+        with patch.object(self.app.store,'connection',side_effect=RuntimeError('private connection details')):
+            self.assertEqual(self.request('/healthz',token=''),(503,{'status':'unavailable'}))
+
+    def test_host_port_validation(self):
+        from rift.web_server import server_arguments
+        self.assertIn('0.0.0.0:10000',server_arguments('10000'))
+        for value in ('0','65536','8000;echo secret','-1','1.5',''):
+            with self.assertRaises(ValueError):server_arguments(value)
+
     @unittest.skipUnless(os.name=='posix','The retrieval engine needs POSIX file boundaries.')
     def test_worker_runs_real_engine_with_mock_http_only(self):
         from rift.web_worker import execute

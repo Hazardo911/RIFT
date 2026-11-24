@@ -3,7 +3,8 @@ import os
 from pathlib import Path
 
 ALLOWED = {'GROQ_API_KEY', 'RIFT_CLOUD_MODEL', 'RIFT_STATE_DIR',
-           'RIFT_DAILY_JOBS', 'RIFT_DAILY_CALLS', 'RIFT_TOTAL_CALLS'}
+           'RIFT_DAILY_JOBS', 'RIFT_DAILY_CALLS', 'RIFT_TOTAL_CALLS',
+           'RIFT_DATABASE_URL', 'RIFT_REQUIRE_DATABASE', 'RIFT_BOOTSTRAP_ACCESS_CODE'}
 
 
 def load_local_env(path: Path):
