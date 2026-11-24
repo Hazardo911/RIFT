@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import secrets
 import sqlite3
+import time
 from uuid import uuid4
 
 
@@ -30,6 +31,7 @@ class Store:
             CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, owner TEXT NOT NULL, request_id TEXT NOT NULL, case_id TEXT NOT NULL,
               day TEXT NOT NULL, created TEXT NOT NULL, status TEXT NOT NULL, error TEXT, report TEXT, UNIQUE(owner, request_id));
             CREATE TABLE IF NOT EXISTS calls(id INTEGER PRIMARY KEY, job_id TEXT NOT NULL, day TEXT NOT NULL, usage TEXT);
+            CREATE TABLE IF NOT EXISTS guests(owner TEXT PRIMARY KEY, day TEXT NOT NULL, expires BIGINT NOT NULL);
             ''')
         self.path.chmod(0o600)
 
@@ -55,9 +57,23 @@ class Store:
         if not isinstance(token,str) or not 30 <= len(token) <= 100:
             return None
         with self.connection() as db:
-            row = db.execute('SELECT id,name FROM users WHERE token_hash=? AND enabled=1',
+            row = db.execute('SELECT u.id,u.name,g.expires FROM users u LEFT JOIN guests g ON g.owner=u.id WHERE u.token_hash=? AND u.enabled=1',
                              (hashlib.sha256(token.encode()).hexdigest(),)).fetchone()
-            return dict(row) if row else None
+            if not row or (row['expires'] is not None and row['expires'] <= int(time.time())):
+                return None
+            return {'id':row['id'],'name':row['name'],'guest':row['expires'] is not None}
+
+    def create_guest(self, daily_limit=20, total_limit=200):
+        uid, token = str(uuid4()), secrets.token_urlsafe(32)
+        with self.connection() as db:
+            db.execute('BEGIN IMMEDIATE')
+            count = db.execute('SELECT count(*) FROM guests').fetchone()[0]
+            daily = db.execute('SELECT count(*) FROM guests WHERE day=?',(today(),)).fetchone()[0]
+            if count >= total_limit or daily >= daily_limit:
+                raise LimitError('Free sessions are full for now. Please try again later.')
+            db.execute('INSERT INTO users VALUES(?,?,?,1)',(uid,'Guest',hashlib.sha256(token.encode()).hexdigest()))
+            db.execute('INSERT INTO guests VALUES(?,?,?)',(uid,today(),int(time.time())+86400))
+        return token
 
     def revoke(self, uid):
         with self.connection() as db:

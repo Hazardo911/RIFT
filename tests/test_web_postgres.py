@@ -118,3 +118,20 @@ class PostgresTests(unittest.TestCase):
         self.assertEqual(saved['report']['task_evaluation']['status'],'passed')
         self.assertNotIn('fixture-only',json.dumps(saved))
         self.assertNotIn('worker',saved)
+
+    def test_guest_limits_and_expiry_survive_connections(self):
+        from rift.web_postgres import PostgresStore
+        def attempt(_):
+            try:return self.store.create_guest(2,2)
+            except LimitError:return None
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            tokens=[token for token in pool.map(attempt,range(6)) if token]
+        self.assertEqual(len(tokens),2)
+        reopened=PostgresStore(self.store.path,self.url)
+        with self.assertRaises(LimitError):reopened.create_guest(2,2)
+        guest=reopened.authenticate(tokens[0])
+        self.assertTrue(guest['guest'])
+        self.assertFalse(reopened.authenticate(self.token)['guest'])
+        with reopened.connection() as db:
+            db.execute('UPDATE guests SET expires=0 WHERE owner=?',(guest['id'],))
+        self.assertIsNone(self.store.authenticate(tokens[0]))

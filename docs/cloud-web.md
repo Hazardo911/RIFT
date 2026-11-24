@@ -1,7 +1,7 @@
 # RIFT cloud execution beta
 
 This is an execution application, separate from the saved HTML research viewers.
-An invited user opens the site, enters a RIFT access code, selects an included
+A visitor opens the site, chooses **Try RIFT for free**, selects an included
 retrieval test, starts a job, and inspects or downloads that job's new evidence.
 The server calls Groq and executes the model's bounded search actions. Visitors
 need no local model, Python installation, provider account, or API key.
@@ -119,8 +119,9 @@ TLS hosting must still be verified on the selected host.
 
 Create invitations inside the running container with `docker exec rift-web python
 -m rift.web_app create-user NAME`. The API uses bearer codes, no cookies or CORS.
-The browser holds the code only in tab memory. Results/listing are scoped to the
-authenticated account. Refreshing the page requires entering the code again.
+Guest credentials are held in tab session storage so a reload can restore the
+private session. Owner codes stay in tab memory. Results/listing remain scoped
+to the authenticated identity.
 
 ## Limits and failure behavior
 
@@ -167,3 +168,33 @@ attacked live run, choose a host with persistent storage, verify HTTPS and backu
 then issue a small number of invitations. Broad public signup, high availability,
 account recovery, retention controls, and an independent security review are
 outside this first beta.
+
+
+## Public trial
+
+Visitors select **Try RIFT for free**; no manually shared invite is needed.
+The server creates an isolated guest identity and returns a random credential to
+that browser. Only its hash is stored in the database. The browser keeps the
+credential in session storage for that tab; storage-disabled browsers use memory.
+Closing the tab or ending the session loses access from that tab. Download any
+reports before doing so. Server-side access expires after 24 hours.
+
+Default limits are two jobs per guest per UTC day, 20 new guest sessions per UTC
+day across the service, and 200 guest sessions over the database lifetime.
+Existing global request limits (40/day, 100 lifetime) also apply. Failed jobs
+still count. These conservative allowances are deliberate launch limits, not an
+unlimited free service. Guest issuance does not make a model request.
+
+Operators can configure `RIFT_GUEST_DAILY_JOBS`, `RIFT_GUEST_DAILY_SESSIONS`, and
+`RIFT_GUEST_TOTAL_SESSIONS`. Set `RIFT_PUBLIC_TRIAL=0` to stop issuing new guest
+sessions; already-issued sessions remain valid until expiry or revocation.
+Existing owner/invited accounts still work through **Have an existing access
+code?** and keep their separate per-account allowance.
+
+This is anonymous session access, not proof of a unique person. Someone can
+start multiple sessions, and a determined visitor can consume the shared free
+allowance. Global creation caps and transactionally reserved request budgets
+bound resource use; they do not prevent denial of service or replace stronger
+abuse controls for a larger launch. No raw IP address or device fingerprint is
+collected by this feature. Expired guest records remain for quota accounting;
+there is no automated retention/deletion policy yet.

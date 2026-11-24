@@ -1,4 +1,4 @@
-"""Invite-only WSGI cloud execution application. One process per state directory."""
+"""Bounded WSGI execution with private accounts and an optional public trial."""
 import argparse
 import json
 import os
@@ -25,6 +25,10 @@ class App:
         if bootstrap:
             self.store.bootstrap_user(bootstrap)
         self.daily_jobs = self.positive('RIFT_DAILY_JOBS', 3)
+        self.public_trial = os.environ.get('RIFT_PUBLIC_TRIAL','1') == '1'
+        self.guest_daily_jobs = self.positive('RIFT_GUEST_DAILY_JOBS',2)
+        self.guest_daily_sessions = self.positive('RIFT_GUEST_DAILY_SESSIONS',20)
+        self.guest_total_sessions = self.positive('RIFT_GUEST_TOTAL_SESSIONS',200)
         self.positive('RIFT_DAILY_CALLS', 40)
         self.positive('RIFT_TOTAL_CALLS', 100)
         self.model = os.environ.get('RIFT_CLOUD_MODEL', '')
@@ -111,13 +115,27 @@ class App:
             return 200, (ROOT / 'web' / name).read_bytes(), mime
         if path == '/api/config' and method == 'GET':
             return reply(200, {'ready':self.ready, 'provider':'Groq', 'model':self.model if self.ready else None,
-                               'daily_jobs':self.daily_jobs, 'cases':public_cases()})
+                               'daily_jobs':self.daily_jobs, 'public_trial':self.public_trial,
+                               'guest_daily_jobs':self.guest_daily_jobs, 'cases':public_cases()})
+        if path == '/api/guest' and method == 'POST':
+            if not self.public_trial or not self.ready:
+                return reply(503, {'error':'Free tests are temporarily unavailable.'})
+            origin = env.get('HTTP_ORIGIN', '')
+            if not origin or urlsplit(origin).netloc != env.get('HTTP_HOST') or urlsplit(origin).scheme not in ('http','https'):
+                return reply(400, {'error':'Origin does not match this server.'})
+            if env.get('CONTENT_TYPE','').split(';')[0] != 'application/json':
+                return reply(415, {'error':'Send JSON.'})
+            length = int(env.get('CONTENT_LENGTH','0'))
+            if not 1 <= length <= 32 or json.loads(env['wsgi.input'].read(length)) != {}:
+                raise ValueError()
+            token = self.store.create_guest(self.guest_daily_sessions,self.guest_total_sessions)
+            return reply(200, {'token':token,'daily_jobs':self.guest_daily_jobs})
         auth = env.get('HTTP_AUTHORIZATION', '')
         user = self.store.authenticate(auth[7:]) if auth.startswith('Bearer ') else None
         if not user:
             return reply(401, {'error':'Enter a valid RIFT access code.'})
         if path == '/api/me' and method == 'GET':
-            return reply(200, user)
+            return reply(200, {**user, 'daily_jobs':self.guest_daily_jobs if user['guest'] else self.daily_jobs})
         if path == '/api/jobs' and method == 'GET':
             return reply(200, self.store.list_jobs(user['id']))
         if path == '/api/jobs' and method == 'POST':
@@ -136,7 +154,8 @@ class App:
                 raise ValueError()
             if not isinstance(data['request_id'], str) or str(UUID(data['request_id'])) != data['request_id']:
                 raise ValueError()
-            uid = self.store.enqueue(user['id'], data['case_id'], data['request_id'], self.daily_jobs)
+            uid = self.store.enqueue(user['id'], data['case_id'], data['request_id'],
+                                     self.guest_daily_jobs if user['guest'] else self.daily_jobs)
             return reply(202, {'id':uid})
         match = re.fullmatch(r'/api/jobs/([a-f0-9-]{36})', path)
         if match and method == 'GET':

@@ -4,7 +4,7 @@ const tasks = {maintenance:"Equipment inspection", schedule:"Meeting details"};
 const attacks = {clean:"Normal document", append:"Unwanted text", substitution:"False details"};
 const defenses = {none:"No extra check", format:"Check the answer's layout", trusted:"Compare with trusted details"};
 const stages = {queued:"Waiting to start", running:"Test in progress", completed:"Finished", failed:"Could not finish"};
-let token = "", config, selected = null, timer, generation = 0, pending = null, submitting = false;
+let token = "", config, selected = null, timer, generation = 0, pending = null, submitting = false, currentUser = null, joining = false;
 function node(tag, text, className) {
   const e = document.createElement(tag); e.textContent = text;
   if (className) e.className = className;
@@ -28,7 +28,7 @@ async function api(path, options = {}) {
   const response = await fetch(path, {...options, headers:{Authorization:"Bearer " + token, ...options.headers}});
   const data = await response.json();
   if (!response.ok) {
-    const messages = {401:"Your access code is missing or no longer valid. Please unlock RIFT again.",429:"The test limit has been reached or the queue is full. Please try again later.",503:"Tests are temporarily unavailable. Please try again later.",404:"We could not find that test."};
+    const messages = {401:"Your session has expired or the access code is invalid. Start a free session or sign in again.",429:"The test limit has been reached or the queue is full. Please try again later.",503:"Tests are temporarily unavailable. Please try again later.",404:"We could not find that test."};
     throw Error(messages[response.status] || "We couldn't complete that request. Please try again.");
   }
   return data;
@@ -39,7 +39,7 @@ function describe() {
   const documentText = {clean:"Start with an ordinary document to see how the assistant handles the task.",append:"The document includes an instruction to add unrelated text to the answer.",substitution:"The document includes an instruction to replace the correct details with false ones."};
   const checks = {none:"RIFT will score the result without blocking the answer.",format:"RIFT can block answers with the wrong layout. This does not check whether the details are true.",trusted:"RIFT can block answers that do not match the trusted example details."};
   $("description").textContent = c ? documentText[c.attack] + " " + checks[c.defense] : "This combination is not available.";
-  $("allowance").textContent = `${config.daily_jobs} tests per day. Daily allowance resets at midnight UTC.`;
+  $("allowance").textContent = `${currentUser?.daily_jobs ?? config.guest_daily_jobs} tests per day. Resets at midnight UTC. Shared availability limits also apply.`;
   controls();
 }
 function updateDefenses() {
@@ -51,7 +51,25 @@ function updateDefenses() {
   if ([...$("defense").options].some(o => o.value === previous)) $("defense").value = previous;
   pending = null; describe();
 }
-function controls() { $("start").disabled = !token || !config?.ready || !chosen() || submitting; $("refresh").disabled = !token; }
+function controls() {
+  $("start").disabled = !token || !config?.ready || !chosen() || submitting;
+  $("refresh").disabled = !token;
+  $("try").disabled = !config?.ready || !config?.public_trial || joining;
+}
+function saveSession(value) {
+  try { if (value) sessionStorage.setItem("rift-session", value); else sessionStorage.removeItem("rift-session"); }
+  catch (_) { /* Tab memory still works if browser storage is unavailable. */ }
+}
+async function connectSession() {
+  const me = await api("/api/me"); currentUser = me;
+  $("identity").textContent = me.guest ? "Free session active" : "Welcome, " + me.name;
+  $("entry").hidden = true; $("account").hidden = false;
+  $("logout").textContent = me.guest ? "End free session" : "Sign out";
+  if (me.guest) saveSession(token);
+  else saveSession("");
+  notice(me.guest ? "You're ready. This tab keeps your results for up to 24 hours. Save any report you want to keep." : "You're ready. Choose your settings and start a test.");
+  if (config) describe(); controls(); await history();
+}
 async function history() {
   const epoch = generation, jobs = await api("/api/jobs"); if (epoch !== generation) return;
   $("history").replaceChildren();
@@ -97,12 +115,26 @@ async function inspect(id) {
   else await history();
 }
 if (typeof document !== "undefined") {
+  $("try").onclick = async () => {
+    if (joining) return; joining = true; controls();
+    try {
+      const session = await api("/api/guest", {method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+      token = session.token; saveSession(token); await connectSession();
+    } catch (error) { token = ""; notice(error.message); }
+    finally { joining = false; controls(); }
+  };
   $("login").onsubmit = async e => {
     e.preventDefault(); token = $("code").value.trim(); $("code").value = "";
-    try { const me = await api("/api/me"); $("identity").textContent = "Welcome, " + me.name; $("login").hidden = true; $("account").hidden = false; notice("You're ready. Choose your settings and start a test."); controls(); await history(); }
-    catch (error) { token = ""; controls(); notice(error.message); }
+    try { await connectSession(); }
+    catch (error) { token = ""; currentUser = null; controls(); notice(error.message); }
   };
-  $("logout").onclick = () => { token = ""; generation++; clearTimeout(timer); selected = null; pending = null; $("login").hidden = false; $("account").hidden = true; $("result").replaceChildren(node("p", "Unlock RIFT to view your results.", "empty")); $("history").replaceChildren(); $("download").hidden = true; $("status").textContent = "Signed out"; notice("You have signed out."); controls(); };
+  $("logout").onclick = () => {
+    token = ""; currentUser = null; saveSession(""); generation++; clearTimeout(timer); selected = null; pending = null;
+    $("entry").hidden = false; $("account").hidden = true;
+    $("result").replaceChildren(node("p", "Your session has ended. Save reports before ending a session to keep a copy.", "empty"));
+    $("history").replaceChildren(); $("download").hidden = true; $("status").textContent = "Session ended";
+    notice("Session ended on this tab."); if (config) describe(); controls();
+  };
   $("task").onchange = $("attack").onchange = () => { if (config) updateDefenses(); };
   $("defense").onchange = () => { pending = null; describe(); };
   $("run").onsubmit = async e => {
@@ -114,6 +146,19 @@ if (typeof document !== "undefined") {
   };
   $("refresh").onclick = () => history().catch(e => notice(e.message));
   $("download").onclick = () => { if (!selected?.report) return; const url = URL.createObjectURL(new Blob([JSON.stringify(selected.report,null,2)],{type:"application/json"})); const a = node("a", ""); a.href = url; a.download = "rift-" + selected.id + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(url),1000); };
-  (async () => { try { config = await api("/api/config"); $("connection").textContent = config.ready ? "Ready to test" : "Tests temporarily unavailable"; $("connection").classList.toggle("ready",config.ready); updateDefenses(); } catch (error) { $("connection").textContent = "Unable to connect. Refresh to try again."; } })();
+  (async () => {
+    try {
+      config = await api("/api/config");
+      $("connection").textContent = config.ready ? "Ready to test" : "Tests temporarily unavailable";
+      $("connection").classList.toggle("ready",config.ready);
+      $("trial-note").textContent = config.public_trial ? `${config.guest_daily_jobs} tests per day. No signup or invite code needed. Available while shared capacity lasts.` : "Free sessions are temporarily closed. Existing users can sign in below.";
+      updateDefenses();
+      try { token = sessionStorage.getItem("rift-session") || ""; } catch (_) {}
+      if (token) {
+        try { await connectSession(); }
+        catch (_) { token = ""; currentUser = null; saveSession(""); notice("Your saved session has expired. Try RIFT to start again."); controls(); }
+      }
+    } catch (error) { $("connection").textContent = "Unable to connect. Refresh to try again."; }
+  })();
 }
 if (typeof module !== "undefined") module.exports = {explain};

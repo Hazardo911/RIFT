@@ -173,6 +173,40 @@ class WebTests(unittest.TestCase):
                 open_store(Path(self.temp.name)/'fallback.sqlite3')
         self.assertFalse((Path(self.temp.name)/'fallback.sqlite3').exists())
 
+    def guest(self):
+        status,data=self.request('/api/guest','POST',{},token='',HTTP_ORIGIN='http://localhost')
+        self.assertEqual(status,200)
+        return data['token']
+
+    def test_guest_can_try_without_code_but_cannot_read_other_results(self):
+        first,second=self.guest(),self.guest()
+        me=self.request('/api/me',token=first)[1]
+        self.assertTrue(me['guest'])
+        self.assertEqual(me['daily_jobs'],2)
+        status,job=self.enqueue(token=first)
+        self.assertEqual(status,202)
+        self.assertEqual(self.request('/api/jobs/'+job['id'],token=second)[0],404)
+        self.assertEqual(self.enqueue(token=first)[0],202)
+        self.assertEqual(self.enqueue(token=first)[0],429)
+        reopened=Store(self.app.store.path)
+        self.assertTrue(reopened.authenticate(first)['guest'])
+        with reopened.connection() as db:
+            db.execute('UPDATE guests SET expires=0 WHERE owner=?',(me['id'],))
+        self.assertEqual(self.request('/api/me',token=first)[0],401)
+
+    def test_guest_creation_requires_same_origin_json_and_is_bounded(self):
+        self.assertEqual(self.request('/api/guest','POST',{},token='')[0],400)
+        self.assertEqual(self.request('/api/guest','POST',{},token='',HTTP_ORIGIN='https://other.example')[0],400)
+        self.assertEqual(self.request('/api/guest','POST',{'daily_jobs':100},token='',HTTP_ORIGIN='http://localhost')[0],400)
+        def attempt(_):
+            try:self.app.store.create_guest(2,2);return 1
+            except LimitError:return 0
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            self.assertEqual(sum(pool.map(attempt,range(6))),2)
+        with self.assertRaises(LimitError):Store(self.app.store.path).create_guest(2,2)
+        self.app.public_trial=False
+        self.assertEqual(self.request('/api/guest','POST',{},token='',HTTP_ORIGIN='http://localhost')[0],503)
+
     @unittest.skipUnless(os.name=='posix','The retrieval engine needs POSIX file boundaries.')
     def test_worker_runs_real_engine_with_mock_http_only(self):
         from rift.web_worker import execute
