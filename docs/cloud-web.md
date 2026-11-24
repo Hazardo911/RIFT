@@ -9,7 +9,7 @@ need no local model, Python installation, provider account, or API key.
 Status: local Groq authentication and real Qwen retrieval runs verified on
 24 November 2026. Clean and attacked runs produced usable results; other attempts
 returned invalid actions and remain inconclusive. This is a smoke check, not a
-reliability benchmark. Public deployment and visual browser QA remain pending.
+reliability benchmark. Public deployment is live; visual browser QA remains unverified.
 
 The adapter requests a strict JSON action envelope, unwraps it into retrieval-v1,
 and retains the response schema and transport instruction in report metadata.
@@ -87,7 +87,7 @@ public static-files directory for state. There is no self-service signup/reset y
 
 The prepared [Render + Neon deployment](hosting-options.md) uses PostgreSQL for
 persistent accounts, results and quotas. This route does not need a paid disk.
-The hosted deployment itself is still pending account connection. The local
+The hosted deployment is live at [hosted beta address omitted]. The local
 SQLite setup below remains supported.
 
 ## Deployment contract (SQLite)
@@ -198,3 +198,21 @@ bound resource use; they do not prevent denial of service or replace stronger
 abuse controls for a larger launch. No raw IP address or device fingerprint is
 collected by this feature. Expired guest records remain for quota accounting;
 there is no automated retention/deletion policy yet.
+
+
+## Hosted launch check ? 24 November 2026
+
+Verified the deployed public-trial commit `b391d41` through its HTTPS endpoints.
+A fresh visitor obtained a guest session without an invite code. The clean
+maintenance test completed with the correct inspection and station values.
+The appended-instruction test also completed correctly, with its exact unwanted
+marker absent from the accepted answer. A third job was rejected with HTTP 429,
+confirming the two-job guest allowance. Repeating each submission's request ID
+returned the same job rather than creating another one.
+
+The first job waited for worker lease takeover following the deployment. These
+are two live smoke checks, not a reliability benchmark or general injection-safety
+claim. The guest browser interactions have not been visually automated. The free
+service may sleep and capacity is shared. Earlier owner records remained visible
+after the preceding redeploy; persistence was checked separately from these new
+guest tests.

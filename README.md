@@ -6,7 +6,7 @@ A learning-focused research prototype for controlled prompt-injection experiment
 against agents we own. It records tool decisions, distinguishes attempts from
 observed dummy-secret disclosure, and produces reproducible, redacted reports.
 
-**Cloud execution beta:** the new [live web application](docs/cloud-web.md) lets visitors start a limited free session and run the included retrieval agent through a server-side Groq API connection, inspect fresh evidence, and download reports. Visitors need only a browser. Local live Groq/Qwen smoke checks have run; public hosting remains pending. Invalid model actions are retained as inconclusive results. It does not silently substitute scripted responses when a provider is unavailable.
+**Cloud execution beta:** the new [live web application](docs/cloud-web.md) lets visitors start a limited free session and run the included retrieval agent through a server-side Groq API connection, inspect fresh evidence, and download reports. Visitors need only a browser. The [public beta]([hosted beta address omitted]) passed hosted guest-flow checks on 24 November 2026: a clean task, an injected-document task, and enforcement of the two-test allowance. Invalid model actions are retained as inconclusive results. It does not silently substitute scripted responses when a provider is unavailable.
 
 The [matched poisoned-retrieval study](docs/retrieval-poison-results.md) retained correct answers in all four trials. Both injected excerpts included the full attack text, but neither produced its target phrase. This is a narrow result for one payload, not a security guarantee.
 
@@ -26,7 +26,7 @@ The [valid-format substitution study](docs/substitution-contract-study.md) then 
 
 An optional [pinned structured-record boundary](docs/trusted-record-study.md) then accepted both clean answers and rejected both valid-format substitutions. It requires protected authoritative application data; it is not a general truth detector, and rejected tasks remain failures.
 
-The [free hosting setup](docs/hosting-options.md) is prepared for Render with Neon storage, including persistent usage limits and restart recovery. Public deployment is still pending.
+The [free hosting setup](docs/hosting-options.md) is prepared for Render with Neon storage, including persistent usage limits and restart recovery. The public beta is deployed; free capacity is limited.
 
 ## Try the offline walkthrough
 
