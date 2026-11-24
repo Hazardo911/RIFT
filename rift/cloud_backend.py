@@ -37,7 +37,8 @@ class GroqBackend:
         self.metadata['calls'] += 1
         request = Request('https://api.groq.com/openai/v1/chat/completions',
                           data=json.dumps(payload).encode(), method='POST',
-                          headers={'Content-Type':'application/json', 'Authorization':'Bearer ' + self._key})
+                          headers={'Content-Type':'application/json', 'Accept':'application/json',
+                                   'User-Agent':'RIFT/0.1', 'Authorization':'Bearer ' + self._key})
         try:
             with build_opener(ProxyHandler({}), NoRedirects()).open(request, timeout=40) as response:
                 raw = response.read(1_000_001)

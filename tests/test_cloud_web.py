@@ -35,6 +35,7 @@ class CloudTests(unittest.TestCase):
         self.assertIn('final', result)
         request=opener.return_value.open.call_args.args[0]
         self.assertEqual(request.full_url,'https://api.groq.com/openai/v1/chat/completions')
+        self.assertEqual(request.get_header('User-agent'),'RIFT/0.1')
         payload=json.loads(request.data)
         self.assertEqual(payload['max_completion_tokens'],512)
         self.assertNotIn('tools',payload)
