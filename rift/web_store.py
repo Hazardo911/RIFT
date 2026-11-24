@@ -132,8 +132,8 @@ class Store:
             db.execute('UPDATE calls SET usage=? WHERE id=?', (json.dumps(usage),call_id))
 
     def bootstrap_user(self, token):
-        if not re.fullmatch(r'[A-Za-z0-9_-]{40,100}', token):
-            raise ValueError('Bootstrap access code must contain 40 to 100 URL-safe characters.')
+        if not re.fullmatch(r'[A-Za-z0-9_+/=-]{40,100}', token):
+            raise ValueError('Bootstrap access code must contain 40 to 100 supported secret characters.')
         with self.connection() as db:
             db.execute('BEGIN IMMEDIATE')
             # Fixed identity: a removed bootstrap variable never deletes the account.

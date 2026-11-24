@@ -85,7 +85,7 @@ class PostgresTests(unittest.TestCase):
         self.assertEqual(other.get(self.uid,second)['report'],{'result':'owned'})
 
     def test_bootstrap_does_not_reset_password_or_revocation(self):
-        code = 'test_code_' + 'a'*40
+        code = 'test_code_' + 'a'*40 + '+/='  # Host-generated base64 secrets are accepted.
         self.store.bootstrap_user(code)
         self.store.bootstrap_user('different_' + 'b'*40)
         self.assertEqual(self.store.authenticate(code)['id'],'operator')

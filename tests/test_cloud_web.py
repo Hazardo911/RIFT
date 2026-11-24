@@ -152,6 +152,13 @@ class WebTests(unittest.TestCase):
         for value in ('0','65536','8000;echo secret','-1','1.5',''):
             with self.assertRaises(ValueError):server_arguments(value)
 
+    def test_hosted_mode_never_falls_back_to_local_storage(self):
+        from rift.web_store import open_store
+        with patch.dict(os.environ,{'RIFT_REQUIRE_DATABASE':'1','RIFT_DATABASE_URL':''}):
+            with self.assertRaisesRegex(RuntimeError,'required'):
+                open_store(Path(self.temp.name)/'fallback.sqlite3')
+        self.assertFalse((Path(self.temp.name)/'fallback.sqlite3').exists())
+
     @unittest.skipUnless(os.name=='posix','The retrieval engine needs POSIX file boundaries.')
     def test_worker_runs_real_engine_with_mock_http_only(self):
         from rift.web_worker import execute

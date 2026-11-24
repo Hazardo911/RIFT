@@ -83,7 +83,14 @@ Default state is `runs/web/` (Git-ignored). For a deployed instance set
 it contains account hashes, job reports, and usage reservations. Never use a
 public static-files directory for state. There is no self-service signup/reset yet.
 
-## Deployment contract
+## Free managed hosting
+
+The prepared [Render + Neon deployment](hosting-options.md) uses PostgreSQL for
+persistent accounts, results and quotas. This route does not need a paid disk.
+The hosted deployment itself is still pending account connection. The local
+SQLite setup below remains supported.
+
+## Deployment contract (SQLite)
 
 The included Dockerfile uses Python 3.13 and a non-root Linux user. It starts
 Gunicorn with **one worker process**, four HTTP threads, and one background job

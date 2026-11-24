@@ -71,7 +71,7 @@ class PostgresStore(Store):
         import psycopg
         from psycopg.rows import dict_row
         try:
-            with psycopg.connect(self._url, connect_timeout=10, row_factory=dict_row) as raw:
+            with psycopg.connect(self._url, connect_timeout=10, client_encoding='utf8', row_factory=dict_row) as raw:
                 raw.execute("SET LOCAL statement_timeout = '15s'")
                 yield Connection(raw)
         except psycopg.Error:
