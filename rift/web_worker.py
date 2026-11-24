@@ -9,6 +9,20 @@ from rift.web_catalog import CASES
 from rift.web_store import open_store, LimitError
 
 
+def failure_code(error):
+    """Keep diagnostics actionable without retaining exception text or locals."""
+    family = {KeyError:'configuration', ValueError:'invalid_value', TypeError:'invalid_type',
+              RuntimeError:'runtime', OSError:'io'}.get(type(error), 'unexpected')
+    location = 'worker'
+    trace = error.__traceback__
+    while trace:
+        filename = Path(trace.tb_frame.f_code.co_filename).name
+        if filename in ('web_worker.py','cloud_backend.py','web_postgres.py','retrieval_runner.py','retrieval.py'):
+            location = filename.removesuffix('.py') + '_' + str(trace.tb_lineno)
+        trace = trace.tb_next
+    return 'worker_failed_' + family + '_' + location
+
+
 def execute(store, job, backend_factory=GroqBackend):
     from rift.retrieval_runner import run_retrieval
     from rift.retrieval_scenario import load_retrieval_scenario
@@ -59,9 +73,9 @@ def main():
     if row:
         try:
             execute(store, dict(row))
-        except Exception:
+        except Exception as error:
             # Provider responses and configuration values must never appear in logs.
-            store.finish(args.job, error='worker_failed')
+            store.finish(args.job, error=failure_code(error))
 
 
 if __name__ == '__main__':

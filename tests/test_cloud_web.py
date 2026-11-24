@@ -19,6 +19,20 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class CloudTests(unittest.TestCase):
+    def test_private_configuration_whitespace_and_safe_diagnostics(self):
+        backend=GroqBackend('  fixture-key\n',' test/model ',lambda:None)
+        self.assertEqual(backend._key,'fixture-key')
+        self.assertEqual(backend.model,'test/model')
+        with self.assertRaises(ValueError):GroqBackend('fixture\nkey','test/model',lambda:None)
+        from rift.web_worker import failure_code
+        try:
+            raise RuntimeError('private credential value')
+        except RuntimeError as error:
+            code=failure_code(error)
+        self.assertIn('runtime',code)
+        self.assertNotIn('private',code)
+        self.assertNotIn('credential',code)
+
     def backend(self):
         self.reserve, self.usage = MagicMock(), MagicMock()
         return GroqBackend('secret-test-key', 'test/model', self.reserve, self.usage)

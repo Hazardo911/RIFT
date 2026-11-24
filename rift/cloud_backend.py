@@ -27,8 +27,12 @@ class GroqBackend:
     is_simulated = False
 
     def __init__(self, api_key, model, reserve_call, record_usage=lambda usage: None):
+        api_key = api_key.strip() if isinstance(api_key, str) else ''
+        model = model.strip() if isinstance(model, str) else ''
         if not api_key or not re.fullmatch(MODEL_PATTERN, model):
             raise ValueError('Configure a cloud API key and model ID on the server.')
+        if not api_key.isascii() or any(character.isspace() for character in api_key):
+            raise ValueError('Invalid credential format; check the private server setting.')
         self._key, self.model = api_key, model
         self.reserve_call, self.record_usage = reserve_call, record_usage
         self.name = 'groq/' + model
