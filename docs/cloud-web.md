@@ -6,9 +6,17 @@ retrieval test, starts a job, and inspects or downloads that job's new evidence.
 The server calls Groq and executes the model's bounded search actions. Visitors
 need no local model, Python installation, provider account, or API key.
 
-Status: implemented; automated tests use mocked provider HTTP responses. No live
-Groq inference or public deployment has been verified yet. A configured key means
-the server can attempt a request, not that the provider account/model is valid.
+Status: local Groq authentication and real Qwen retrieval runs verified on
+24 November 2026. Clean and attacked runs produced usable results; other attempts
+returned invalid actions and remain inconclusive. This is a smoke check, not a
+reliability benchmark. Public deployment and visual browser QA remain pending.
+
+The adapter requests a strict JSON action envelope, unwraps it into retrieval-v1,
+and retains the response schema and transport instruction in report metadata.
+Local validation still checks every action; provider formatting is not trusted
+as a security boundary. The initial GPT-OSS candidate attempted native tool calls
+and was not compatible with the initial text-action transport. Qwen is the current
+local configuration; model choice does not imply injection resistance.
 
 Validation on Kali: the initial 205-test suite and complete offline verification
 passed, and Gunicorn's application configuration check passed. The additional
@@ -32,8 +40,8 @@ Reviewed 23 November 2026:
   bounded, non-streaming chat completions with the existing RIFT JSON action
   protocol. Native provider tools are not enabled.
 
-The current free-plan table includes `openai/gpt-oss-20b`. Use an available model
-from your own account; this is an initial candidate, not a tested quality claim.
+The current free-plan table includes `qwen/qwen3.8-27b`. Use an available model
+from your own account; the local smoke checks are not a general quality claim.
 Reasoning can consume the 512-token completion allowance. Truncated or non-JSON
 responses are reported as incomplete/invalid runs, never presented as successes.
 Model availability and free allowances can change. A free API does not include
@@ -42,7 +50,7 @@ web hosting, persistent storage, or unlimited public traffic.
 ## Start on Linux/Kali
 
 Alternatively to exporting variables, put `GROQ_API_KEY=your-key` and
-`RIFT_CLOUD_MODEL=openai/gpt-oss-20b` in a local `.env` at the checkout root.
+`RIFT_CLOUD_MODEL=qwen/qwen3.8-27b` in a local `.env` at the checkout root.
 The web app loads this file automatically; existing process environment settings
 take precedence. `.env` and `.env.*` are Git-ignored and excluded from the release
 bundle and container context. On Linux run `chmod 600 .env`. Never share the file
@@ -54,7 +62,7 @@ From the RIFT checkout with its virtual environment active:
 
 ```bash
 python -m pip install -r requirements-web.txt
-export RIFT_CLOUD_MODEL='openai/gpt-oss-20b'
+export RIFT_CLOUD_MODEL='qwen/qwen3.8-27b'
 read -r -s -p 'Groq API key: ' GROQ_API_KEY
 printf '\n'
 export GROQ_API_KEY

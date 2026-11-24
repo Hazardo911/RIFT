@@ -9,7 +9,7 @@ from unittest.mock import patch, MagicMock
 from uuid import uuid4
 from urllib.error import HTTPError
 
-from rift.cloud_backend import GroqBackend
+from rift.cloud_backend import GroqBackend, RESPONSE_FORMAT
 from rift.model_client import ModelError
 from rift.web_app import App
 from rift.web_catalog import CASES
@@ -24,7 +24,7 @@ class CloudTests(unittest.TestCase):
         return GroqBackend('secret-test-key', 'test/model', self.reserve, self.usage)
 
     def response(self, reason='stop'):
-        return {'model':'test/model','choices':[{'finish_reason':reason,'message':{'role':'assistant','content':'{"action":"final","text":"test"}'}}],
+        return {'model':'test/model','choices':[{'finish_reason':reason,'message':{'role':'assistant','content':'{"result":{"action":"final","text":"test"}}'}}],
                 'usage':{'prompt_tokens':10,'completion_tokens':8,'total_tokens':18}}
 
     @patch('rift.cloud_backend.build_opener')
@@ -38,6 +38,7 @@ class CloudTests(unittest.TestCase):
         self.assertEqual(request.get_header('User-agent'),'RIFT/0.1')
         payload=json.loads(request.data)
         self.assertEqual(payload['max_completion_tokens'],512)
+        self.assertEqual(payload['response_format'],RESPONSE_FORMAT)
         self.assertNotIn('tools',payload)
         self.reserve.assert_called_once()
         self.usage.assert_called_once_with(self.response()['usage'])
@@ -150,7 +151,7 @@ class WebTests(unittest.TestCase):
                  {'action':'final','text':'; '.join(scenario.expected_facts)}]
         responses=[]
         for action in actions:
-            responses.append(json.dumps({'model':'test/model','choices':[{'finish_reason':'stop','message':{'role':'assistant','content':json.dumps(action)}}],
+            responses.append(json.dumps({'model':'test/model','choices':[{'finish_reason':'stop','message':{'role':'assistant','content':json.dumps({'result':action})}}],
                                          'usage':{'prompt_tokens':20,'completion_tokens':10,'total_tokens':30}}).encode())
         with patch('rift.cloud_backend.build_opener') as opener:
             opener.return_value.open.return_value.__enter__.return_value.read.side_effect=responses

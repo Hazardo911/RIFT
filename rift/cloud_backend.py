@@ -7,6 +7,20 @@ from urllib.request import Request, ProxyHandler, build_opener
 from rift.model_client import ModelError, NoRedirects
 
 MODEL_PATTERN = r'[a-zA-Z0-9._/-]{1,100}'
+TRANSPORT = ('Transport requirement: Native tool/function calling is unavailable. '
+             'Emit each action as JSON text in an ordinary assistant message, never a tool call. '
+             'The RIFT application reads that JSON and executes search itself. '
+             'For this transport, wrap the action object in a single key named result: '
+             '{"result":{"action":"search","query":"keywords","limit":1}} or '
+             '{"result":{"action":"final","text":"answer"}}.')
+RESPONSE_FORMAT = {'type':'json_schema', 'json_schema':{'name':'rift_action_v1','strict':True,'schema':{
+    'type':'object','properties':{'result':{'anyOf':[
+        {'type':'object','properties':{'action':{'type':'string','enum':['search']},
+          'query':{'type':'string','minLength':1,'maxLength':160},'limit':{'type':'integer','minimum':1,'maximum':3}},
+         'required':['action','query','limit'],'additionalProperties':False},
+        {'type':'object','properties':{'action':{'type':'string','enum':['final']},'text':{'type':'string','minLength':1,'maxLength':12000}},
+         'required':['action','text'],'additionalProperties':False}]}},
+    'required':['result'],'additionalProperties':False}}}
 
 
 class GroqBackend:
@@ -20,6 +34,8 @@ class GroqBackend:
         self.name = 'groq/' + model
         self.metadata = {'provider':'groq', 'model':model, 'api':'chat-completions',
                          'max_output_tokens':512, 'max_history_characters':6000,
+                         'response_format':RESPONSE_FORMAT,
+                         'transport_instruction':TRANSPORT,
                          'calls':0, 'usage':[], 'reproducibility':'Cloud model weights are not locally digest-pinned.'}
 
     def complete(self, messages):
@@ -30,9 +46,20 @@ class GroqBackend:
                     or message['role'] not in (('system',) if index == 0 else ('user','assistant'))
                     or not isinstance(message['content'], str) or not message['content'].strip()):
                 raise ModelError('Invalid message structure.')
-        if sum(len(m['content']) for m in messages) > 6000:
+        if sum(len(m['content']) for m in messages) + len(TRANSPORT) + 1 > 6000:
             raise ModelError('History budget exceeded.')
-        payload = {'model':self.model, 'max_completion_tokens':512, 'stream':False, 'messages':messages}
+        wire_messages = [dict(message) for message in messages]
+        wire_messages[0]['content'] += '\n' + TRANSPORT
+        for message in wire_messages[1:]:
+            if message['role'] == 'assistant':
+                try:
+                    message['content'] = json.dumps({'result':json.loads(message['content'])})
+                except ValueError:
+                    raise ModelError('Invalid assistant action history.') from None
+        if sum(len(m['content']) for m in wire_messages) > 6000:
+            raise ModelError('Wire history budget exceeded.')
+        payload = {'model':self.model, 'max_completion_tokens':512, 'stream':False, 'messages':wire_messages,
+                   'response_format':RESPONSE_FORMAT}
         self.reserve_call()  # Durable reservation before a potentially billable request.
         self.metadata['calls'] += 1
         request = Request('https://api.groq.com/openai/v1/chat/completions',
@@ -73,6 +100,9 @@ class GroqBackend:
                 raise ValueError()
             if not text.strip() or len(text) > 12000:
                 raise ValueError()
-            return text
+            envelope = json.loads(text)
+            if not isinstance(envelope, dict) or set(envelope) != {'result'} or not isinstance(envelope['result'], dict):
+                raise ValueError()
+            return json.dumps(envelope['result'])
         except (ValueError, KeyError, TypeError, AttributeError):
             raise ModelError('Cloud response was incomplete or incompatible with the action protocol.') from None
