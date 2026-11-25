@@ -241,6 +241,10 @@ that the papers established about RIFT:
 
 ## What you can accurately say when sharing
 
+For a first-person summary of the hands-on work and lessons, see
+[What I investigated, tested, and learned](../learning-notes.md). It distinguishes
+the controlled experiments from the AI-assisted, source-linked literature review.
+
 A statement supported by the repository is:
 
 > RIFT is a local research prototype for investigating indirect prompt injection
