@@ -175,15 +175,22 @@ outside this first beta.
 Visitors select **Try RIFT for free**; no manually shared invite is needed.
 The server creates an isolated guest identity and returns a random credential to
 that browser. Only its hash is stored in the database. The browser keeps the
-credential in session storage for that tab; storage-disabled browsers use memory.
-Closing the tab or ending the session loses access from that tab. Download any
-reports before doing so. Server-side access expires after 24 hours.
+credential in local storage, so closing and reopening the page in the same browser
+restores the same session. Storage-disabled browsers use memory. Download reports
+you want to keep; server-side access expires after 24 hours. Ending the session
+removes the credential from the current browser.
 
 Default limits are two jobs per guest per UTC day, 20 new guest sessions per UTC
 day across the service, and 200 guest sessions over the database lifetime.
 Existing global request limits (40/day, 100 lifetime) also apply. Failed jobs
 still count. These conservative allowances are deliberate launch limits, not an
 unlimited free service. Guest issuance does not make a model request.
+
+Guest sessions are anonymous, not verified user accounts: clearing site data or
+using another browser or device can create another session, subject to the shared
+service limits. Persistent browser storage stops an ordinary close and reopen
+from granting a fresh allowance; it is not a strong anti-abuse identity system.
+A larger public launch would need account sign-in and reviewed abuse controls.
 
 Operators can configure `RIFT_GUEST_DAILY_JOBS`, `RIFT_GUEST_DAILY_SESSIONS`, and
 `RIFT_GUEST_TOTAL_SESSIONS`. Set `RIFT_PUBLIC_TRIAL=0` to stop issuing new guest

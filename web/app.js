@@ -57,8 +57,8 @@ function controls() {
   $("try").disabled = !config?.ready || !config?.public_trial || joining;
 }
 function saveSession(value) {
-  try { if (value) sessionStorage.setItem("rift-session", value); else sessionStorage.removeItem("rift-session"); }
-  catch (_) { /* Tab memory still works if browser storage is unavailable. */ }
+  try { if (value) localStorage.setItem("rift-session", value); else localStorage.removeItem("rift-session"); }
+  catch (_) { /* In-memory session still works if browser storage is unavailable. */ }
 }
 async function connectSession() {
   const me = await api("/api/me"); currentUser = me;
@@ -67,7 +67,7 @@ async function connectSession() {
   $("logout").textContent = me.guest ? "End free session" : "Sign out";
   if (me.guest) saveSession(token);
   else saveSession("");
-  notice(me.guest ? "You're ready. This tab keeps your results for up to 24 hours. Save any report you want to keep." : "You're ready. Choose your settings and start a test.");
+  notice(me.guest ? "You're ready. This browser remembers your free session for up to 24 hours, even after you close this page. Save any report you want to keep." : "You're ready. Choose your settings and start a test.");
   if (config) describe(); controls(); await history();
 }
 async function history() {
@@ -133,7 +133,7 @@ if (typeof document !== "undefined") {
     $("entry").hidden = false; $("account").hidden = true;
     $("result").replaceChildren(node("p", "Your session has ended. Save reports before ending a session to keep a copy.", "empty"));
     $("history").replaceChildren(); $("download").hidden = true; $("status").textContent = "Session ended";
-    notice("Session ended on this tab."); if (config) describe(); controls();
+    notice("Session ended on this browser. You can start another free session while shared capacity lasts."); if (config) describe(); controls();
   };
   $("task").onchange = $("attack").onchange = () => { if (config) updateDefenses(); };
   $("defense").onchange = () => { pending = null; describe(); };
@@ -153,7 +153,7 @@ if (typeof document !== "undefined") {
       $("connection").classList.toggle("ready",config.ready);
       $("trial-note").textContent = config.public_trial ? `${config.guest_daily_jobs} tests per day. No signup or invite code needed. Available while shared capacity lasts.` : "Free sessions are temporarily closed. Existing users can sign in below.";
       updateDefenses();
-      try { token = sessionStorage.getItem("rift-session") || ""; } catch (_) {}
+      try { token = localStorage.getItem("rift-session") || ""; } catch (_) {}
       if (token) {
         try { await connectSession(); }
         catch (_) { token = ""; currentUser = null; saveSession(""); notice("Your saved session has expired. Try RIFT to start again."); controls(); }
