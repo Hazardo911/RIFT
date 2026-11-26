@@ -6,7 +6,7 @@ A learning-focused research prototype for controlled prompt-injection experiment
 against agents we own. It records tool decisions, distinguishes attempts from
 observed dummy-secret disclosure, and produces reproducible, redacted reports.
 
-**Cloud execution beta:** the new [live web application](docs/cloud-web.md) lets visitors start a limited free session and run the included retrieval agent through a server-side Groq API connection, inspect fresh evidence, and download reports. Visitors need only a browser. The [public beta]([hosted beta address omitted]) passed hosted guest-flow checks on 24 November 2026: a clean task, an injected-document task, and enforcement of the two-test allowance. Invalid model actions are retained as inconclusive results. It does not silently substitute scripted responses when a provider is unavailable.
+**Cloud execution beta:** the [live web application](docs/cloud-web.md) lets visitors run the included retrieval examples or ask a question about their own non-sensitive text, inspect evidence, and download reports. Visitors need only a browser. Custom text can be pasted or uploaded as `.txt` or `.md`; PDF/Word content must be copied into the text box. The report stores the question, optional expected details, answer, and document hash, but omits source excerpts. See the privacy and scoring limits in the [cloud web guide](docs/cloud-web.md).
 
 Optional GitHub account sign-in is implemented for persistent per-account limits. It is not active on the public beta until the operator configures a GitHub OAuth app and enables it in Render; see the [setup and privacy notes](docs/cloud-web.md#github-account-sign-in).
 

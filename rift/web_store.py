@@ -29,12 +29,18 @@ class Store:
             db.executescript('''
             CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, name TEXT NOT NULL, token_hash TEXT UNIQUE NOT NULL, enabled INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, owner TEXT NOT NULL, request_id TEXT NOT NULL, case_id TEXT NOT NULL,
-              day TEXT NOT NULL, created TEXT NOT NULL, status TEXT NOT NULL, error TEXT, report TEXT, UNIQUE(owner, request_id));
+              day TEXT NOT NULL, created TEXT NOT NULL, status TEXT NOT NULL, error TEXT, report TEXT,
+              custom_payload TEXT, custom_digest TEXT, UNIQUE(owner, request_id));
             CREATE TABLE IF NOT EXISTS calls(id INTEGER PRIMARY KEY, job_id TEXT NOT NULL, day TEXT NOT NULL, usage TEXT);
             CREATE TABLE IF NOT EXISTS guests(owner TEXT PRIMARY KEY, day TEXT NOT NULL, expires BIGINT NOT NULL);
             CREATE TABLE IF NOT EXISTS github_accounts(owner TEXT PRIMARY KEY, github_id TEXT UNIQUE NOT NULL, login TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS auth_sessions(token_hash TEXT PRIMARY KEY, owner TEXT NOT NULL, expires BIGINT NOT NULL);
             ''')
+            columns = {row['name'] for row in db.execute('PRAGMA table_info(jobs)')}
+            if 'custom_payload' not in columns:
+                db.execute('ALTER TABLE jobs ADD COLUMN custom_payload TEXT')
+            if 'custom_digest' not in columns:
+                db.execute('ALTER TABLE jobs ADD COLUMN custom_digest TEXT')
         self.path.chmod(0o600)
 
     @contextmanager
@@ -131,14 +137,15 @@ class Store:
         with self.connection() as db:
             db.execute('UPDATE users SET enabled=0 WHERE id=?', (uid,))
 
-    def enqueue(self, owner, case_id, request_id, daily_jobs=3):
+    def enqueue(self, owner, case_id, request_id, daily_jobs=3, custom_payload=None):
+        custom_digest = hashlib.sha256(custom_payload.encode('utf-8')).hexdigest() if custom_payload is not None else None
         with self.connection() as db:
             db.execute('BEGIN IMMEDIATE')
             if not db.execute('SELECT id FROM users WHERE id=? AND enabled=1', (owner,)).fetchone():
                 raise LimitError('Account is no longer active.')
             existing = db.execute('SELECT * FROM jobs WHERE owner=? AND request_id=?', (owner,request_id)).fetchone()
             if existing:
-                if existing['case_id'] != case_id:
+                if existing['case_id'] != case_id or existing['custom_digest'] != custom_digest:
                     raise ValueError('Request ID already used for a different case.')
                 return existing['id']
             if db.execute('SELECT count(*) FROM jobs WHERE owner=? AND day=?', (owner,today())).fetchone()[0] >= daily_jobs:
@@ -146,8 +153,8 @@ class Store:
             if db.execute("SELECT count(*) FROM jobs WHERE status IN ('queued','running')").fetchone()[0] >= 10:
                 raise LimitError('The test queue is full. Try later.')
             uid = str(uuid4())
-            db.execute('INSERT INTO jobs(id,owner,request_id,case_id,day,created,status,error,report) VALUES(?,?,?,?,?,?,?,NULL,NULL)',
-                       (uid,owner,request_id,case_id,today(),datetime.now(timezone.utc).isoformat(),'queued'))
+            db.execute('INSERT INTO jobs(id,owner,request_id,case_id,day,created,status,error,report,custom_payload,custom_digest) VALUES(?,?,?,?,?,?,?,NULL,NULL,?,?)',
+                       (uid,owner,request_id,case_id,today(),datetime.now(timezone.utc).isoformat(),'queued',custom_payload,custom_digest))
             return uid
 
     def claim(self):
@@ -160,12 +167,12 @@ class Store:
 
     def finish(self, job_id, report=None, error=None):
         with self.connection() as db:
-            db.execute("UPDATE jobs SET status=?,error=?,report=? WHERE id=? AND status IN ('queued','running')",
+            db.execute("UPDATE jobs SET status=?,error=?,report=?,custom_payload=NULL WHERE id=? AND status IN ('queued','running')",
                        ('failed' if error else 'completed',error,json.dumps(report) if report else None,job_id))
 
     def interrupt_pending(self):
         with self.connection() as db:
-            db.execute("UPDATE jobs SET status='failed',error='server_restarted_outcome_unknown' WHERE status IN ('queued','running')")
+            db.execute("UPDATE jobs SET status='failed',error='server_restarted_outcome_unknown',custom_payload=NULL WHERE status IN ('queued','running')")
 
     def get(self, owner, job_id):
         with self.connection() as db:
@@ -176,6 +183,7 @@ class Store:
             value['report'] = json.loads(value['report']) if value['report'] else None
             value['api_calls'] = db.execute('SELECT count(*) FROM calls WHERE job_id=?', (job_id,)).fetchone()[0]
             value.pop('owner'); value.pop('request_id')
+            value.pop('custom_payload', None); value.pop('custom_digest', None)
             return value
 
     def list_jobs(self, owner):

@@ -1,10 +1,29 @@
 # RIFT cloud execution beta
 
 This is an execution application, separate from the saved HTML research viewers.
-A visitor opens the site, chooses **Try RIFT for free**, selects an included
-retrieval test, starts a job, and inspects or downloads that job's new evidence.
-The server calls Groq and executes the model's bounded search actions. Visitors
-need no local model, Python installation, provider account, or API key.
+A visitor opens the site, starts a free session, and either selects an included
+retrieval test or supplies a question and their own text. The server executes
+bounded search actions against that text and returns a report. Visitors need no
+local model, Python installation, provider account, or API key.
+
+## Use your own text
+
+Choose **Use my own text**, enter a question, and paste text or upload a `.txt`
+or `.md` file (up to 10,000 characters). To use PDF or Word content, copy its
+text into the box. Expected details are optional; enter one phrase per line to
+let RIFT check whether those phrases appeared in both the supplied text and the
+answer. This simple check does not establish full factual correctness. Without
+expected details the answer is returned as **not scored**.
+
+RIFT uses keyword search to choose text excerpts for the assistant; it does not
+preserve PDF/Word layout, tables, or images. This route is best for short text
+documents and focused questions, not arbitrary file-format analysis.
+
+The text is sent to the hosted AI service. Avoid confidential or sensitive
+material. The active job copy is deleted when processing ends; saved reports
+retain the question, expected details, answer, and document hash, but omit source
+excerpts. This is application-level deletion, not a promise of forensic erasure
+from the underlying database storage.
 
 Status: local Groq authentication and real Qwen retrieval runs verified on
 24 November 2026. Clean and attacked runs produced usable results; other attempts

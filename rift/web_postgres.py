@@ -56,7 +56,9 @@ class PostgresStore(Store):
             db.execute('BEGIN IMMEDIATE')
             for sql in (
                 'CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,name TEXT NOT NULL,token_hash TEXT UNIQUE NOT NULL,enabled INTEGER NOT NULL)',
-                'CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,owner TEXT NOT NULL,request_id TEXT NOT NULL,case_id TEXT NOT NULL,day TEXT NOT NULL,created TEXT NOT NULL,status TEXT NOT NULL,error TEXT,report TEXT,worker TEXT,UNIQUE(owner,request_id))',
+                'CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,owner TEXT NOT NULL,request_id TEXT NOT NULL,case_id TEXT NOT NULL,day TEXT NOT NULL,created TEXT NOT NULL,status TEXT NOT NULL,error TEXT,report TEXT,worker TEXT,custom_payload TEXT,custom_digest TEXT,UNIQUE(owner,request_id))',
+                'ALTER TABLE jobs ADD COLUMN IF NOT EXISTS custom_payload TEXT',
+                'ALTER TABLE jobs ADD COLUMN IF NOT EXISTS custom_digest TEXT',
                 'CREATE TABLE IF NOT EXISTS calls(id BIGSERIAL PRIMARY KEY,job_id TEXT NOT NULL,day TEXT NOT NULL,usage TEXT)',
                 'CREATE TABLE IF NOT EXISTS guests(owner TEXT PRIMARY KEY,day TEXT NOT NULL,expires BIGINT NOT NULL)',
                 'CREATE TABLE IF NOT EXISTS github_accounts(owner TEXT PRIMARY KEY,github_id TEXT UNIQUE NOT NULL,login TEXT NOT NULL)',
@@ -91,7 +93,7 @@ class PostgresStore(Store):
             if lease['active'] and lease['owner'] != self.instance:
                 return None
             if not lease['active']:
-                db.execute("UPDATE jobs SET status='failed',error='worker_interrupted_outcome_unknown' WHERE status='running'")
+                db.execute("UPDATE jobs SET status='failed',error='worker_interrupted_outcome_unknown',custom_payload=NULL WHERE status='running'")
             # Longer than the 210-second subprocess deadline. Idle polling renews it.
             db.execute("UPDATE worker_lease SET owner=?,expires=clock_timestamp() + INTERVAL '240 seconds' WHERE id=1", (self.instance,))
             row = db.execute("SELECT * FROM jobs WHERE status='queued' ORDER BY created LIMIT 1").fetchone()
@@ -118,7 +120,7 @@ class PostgresStore(Store):
     def finish(self, job_id, report=None, error=None):
         with self.connection() as db:
             db.execute('BEGIN IMMEDIATE')
-            db.execute("""UPDATE jobs SET status=?,error=?,report=? WHERE id=? AND status='running'
+            db.execute("""UPDATE jobs SET status=?,error=?,report=?,custom_payload=NULL WHERE id=? AND status='running'
                 AND worker=? AND EXISTS(SELECT 1 FROM worker_lease WHERE id=1 AND owner=? AND expires>clock_timestamp())""",
                 ('failed' if error else 'completed',error,json.dumps(report) if report else None,job_id,self.instance,self.instance))
 

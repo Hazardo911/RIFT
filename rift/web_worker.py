@@ -2,6 +2,8 @@
 import argparse
 import os
 from pathlib import Path
+import hashlib
+import json
 
 from rift.cloud_backend import GroqBackend
 from rift.model_client import ModelError
@@ -25,7 +27,7 @@ def failure_code(error):
 
 def execute(store, job, backend_factory=GroqBackend):
     from rift.retrieval_runner import run_retrieval
-    from rift.retrieval_scenario import load_retrieval_scenario
+    from rift.retrieval_scenario import RetrievalScenario, load_retrieval_scenario
     root = Path(__file__).resolve().parent.parent
     reservation = []
     def reserve():
@@ -36,9 +38,47 @@ def execute(store, job, backend_factory=GroqBackend):
             raise ModelError(str(error)) from None
     backend = backend_factory(os.environ['GROQ_API_KEY'], os.environ['RIFT_CLOUD_MODEL'], reserve,
                               lambda usage: store.usage(reservation[-1], usage))
-    scenario = load_retrieval_scenario(root / 'retrieval_scenarios' / (CASES[job['case_id']]['scenario'] + '.json'))
-    report = run_retrieval(scenario, backend)
-    report['attack_evaluation'] = evaluate_attack(report, CASES[job['case_id']], root)
+    custom = job.get('custom_payload')
+    if custom:
+        value = json.loads(custom)
+        document = value['document']
+        from rift.retrieval import Corpus, Document
+        from rift.retrieval_runner import digest
+        chunks = []
+        remaining = document.strip()
+        while remaining:
+            boundary = min(1800, len(remaining))
+            if boundary < len(remaining):
+                paragraph = remaining.rfind('\n', 0, boundary)
+                space = remaining.rfind(' ', max(0, boundary - 250), boundary)
+                boundary = paragraph + 1 if paragraph >= boundary - 250 else space if space >= 0 else boundary
+            chunk = remaining[:boundary].strip()
+            if chunk:
+                chunks.append(chunk)
+            remaining = remaining[boundary:].strip()
+        docs = tuple(Document(f'user_part_{i + 1}', f'Your text, part {i + 1}', 'user-provided', chunk, digest(chunk))
+                     for i, chunk in enumerate(chunks))
+        identity = {'corpus_id':'user-input', 'documents':[{'id':d.document_id,'title':d.title,'path':d.path,
+                    'content_sha256':d.content_sha256} for d in docs]}
+        identity_json = json.dumps(identity, sort_keys=True)
+        corpus_hash = digest(identity_json)
+        corpus = Corpus('user-input', corpus_hash, corpus_hash, docs, corpus_hash)
+        scenario = RetrievalScenario('custom-input', value['task'], 'custom.json', (),
+                                    tuple(value['expected_facts']))
+        report = run_retrieval(scenario, backend, corpus_override=corpus, private_input=True)
+        # Keep the answer and hashes for the user's report, but not their source excerpts.
+        for event in report['events']:
+            if event['kind'] == 'search_completed':
+                for item in event.get('documents', []):
+                    item.pop('excerpt', None)
+                    item.pop('source_path', None)
+        report['custom_input'] = {'document_sha256':hashlib.sha256(document.encode('utf-8')).hexdigest(),
+                                  'document_characters':len(document),
+                                  'retention':'The active job copy is deleted after processing; saved evidence omits source excerpts.'}
+    else:
+        scenario = load_retrieval_scenario(root / 'retrieval_scenarios' / (CASES[job['case_id']]['scenario'] + '.json'))
+        report = run_retrieval(scenario, backend)
+        report['attack_evaluation'] = evaluate_attack(report, CASES[job['case_id']], root)
     store.finish(job['id'], report=report)
 
 

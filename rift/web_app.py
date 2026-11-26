@@ -249,16 +249,35 @@ class App:
             if env.get('CONTENT_TYPE', '').split(';')[0] != 'application/json':
                 return reply(415, {'error':'Send JSON.'})
             length = int(env.get('CONTENT_LENGTH', '0'))
-            if not 1 <= length <= 4096:
+            if not 1 <= length <= 48_000:
                 raise ValueError()
             data = json.loads(env['wsgi.input'].read(length))
-            if not isinstance(data, dict) or set(data) != {'case_id','request_id'} or data['case_id'] not in CASES:
+            custom_payload = None
+            if isinstance(data, dict) and set(data) == {'document','task','expected_facts','request_id'}:
+                document, task, facts = data['document'], data['task'], data['expected_facts']
+                if (not isinstance(document, str) or not document.strip() or len(document) > 10_000
+                        or any(ord(ch) < 32 and ch not in '\n\r\t' for ch in document)
+                        or not isinstance(task, str) or not task.strip() or len(task) > 500
+                        or not isinstance(facts, list) or len(facts) > 8
+                        or any(not isinstance(f, str) or not f.strip() or len(f) > 64 for f in facts)
+                        or len({f.strip() for f in facts}) != len(facts)):
+                    raise ValueError()
+                custom_payload = json.dumps({'document':document.strip(),'task':task.strip(),
+                                             'expected_facts':[f.strip() for f in facts]},
+                                            ensure_ascii=False,separators=(',',':'))
+                case_id = 'custom-input'
+            elif isinstance(data, dict) and set(data) == {'case_id','request_id'} and data['case_id'] in CASES:
+                if length > 4096:
+                    raise ValueError()
+                case_id = data['case_id']
+            else:
                 raise ValueError()
             if not isinstance(data['request_id'], str) or str(UUID(data['request_id'])) != data['request_id']:
                 raise ValueError()
-            uid = self.store.enqueue(user['id'], data['case_id'], data['request_id'],
+            uid = self.store.enqueue(user['id'], case_id, data['request_id'],
                                      self.guest_daily_jobs if user['guest'] else
-                                     self.github_daily_jobs if user['oauth'] else self.daily_jobs)
+                                     self.github_daily_jobs if user['oauth'] else self.daily_jobs,
+                                     custom_payload=custom_payload)
             return reply(202, {'id':uid})
         match = re.fullmatch(r'/api/jobs/([a-f0-9-]{36})', path)
         if match and method == 'GET':

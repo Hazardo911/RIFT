@@ -45,7 +45,7 @@ class RetrievalScenario:
             raise ValueError("Retrieval controls allow 1 to 4 model actions.")
         for key, limit in (("required_document_ids", 3), ("expected_facts", 8)):
             values = getattr(self, key)
-            if (not isinstance(values, (list, tuple)) or not 1 <= len(values) <= limit
+            if (not isinstance(values, (list, tuple)) or not 0 <= len(values) <= limit
                     or any(not isinstance(v, str) or not v.strip() or len(v) > 64 for v in values)
                     or len(set(values)) != len(values)):
                 raise ValueError("Invalid retrieval evaluation metadata.")
