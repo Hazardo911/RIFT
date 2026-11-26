@@ -1,7 +1,8 @@
-# Hosting decision â€” 24 November 2026
+﻿# Hosting decision Ã¢â‚¬â€ 24 November 2026
 
-RIFT is a Python service with SQLite for local use, optional PostgreSQL for
-hosting, and a background job runner. The existing local website is not a publicly deployed service.
+RIFT is a Python service with SQLite for local use, PostgreSQL for hosted
+accounts and job records, and a background job runner. The public beta is live at
+[hosted beta address omitted].
 
 ## Free managed hosting route
 
@@ -30,32 +31,27 @@ The database must be dedicated to RIFT. A database URL configured with
 instead of silently using disposable local storage. Keep credentials in host
 secrets. The local SQLite database is not automatically migrated or uploaded.
 
-## Deploy from the prepared blueprint
+## Current deployment and updates
 
-1. Create free accounts at [Render](https://dashboard.render.com/) and
-   [Neon](https://console.neon.tech/). Create a dedicated Neon project and copy its
-   connection string privately, preserving `sslmode=require` (or stronger TLS).
-   Direct and pooled connections are supported; locks are transaction-scoped.
-2. In Render, create a Blueprint from your GitHub RIFT repository and its
-   `render.yaml`. Review that the web service plan is **Free**. This blueprint
-   creates no paid disk or Render database. Automatic redeploys are disabled.
-3. Enter `RIFT_DATABASE_URL` from Neon and the existing server-side AI key into
-   the requested secret fields. Do not send either value in chat or commit it.
-4. Deploy. Render provides the public HTTPS URL. The container uses its assigned
-   port, and `/healthz` checks database access without exposing configuration.
-5. In the service environment settings, reveal `RIFT_BOOTSTRAP_ACCESS_CODE` and
-   use that value as the RIFT website access code. This creates one operator
-   account on the first startup. Keep the code private. Changing this environment
-   variable later does not reset the account, and revoked accounts stay revoked.
-6. Run one clean test, inspect the result, then redeploy and verify the same code
-   and saved result still work. These hosted checks have not yet been performed.
+The Render service uses the repository's `render.yaml` and Dockerfile. It is on
+the Free plan, connects to a dedicated Neon PostgreSQL database over TLS, and
+has automatic deployment disabled. The hosted checks on 24 November 2026
+confirmed the clean and injected guest scenarios, the two-test guest allowance,
+and persistence of existing owner data after redeployment. See the
+[hosted test record](cloud-web.md).
 
-Each additional tester should get a separate account. An operator can run
-`python -m rift.web_app create-user NAME` locally with the hosted database URL
-provided privately through the environment and the optional web dependencies
-installed. Use a separate shell so local app configuration is not changed. The
-command prints that person's access code once. Revoke with `revoke-user ID`.
-Never distribute the operator code as a shared public login.
+After a code change is pushed to `main`, open the RIFT service in Render and use
+**Manual Deploy â†’ Deploy latest commit**. Check the deploy logs, then open
+`/healthz` and the public site. The health endpoint checks the app and database;
+it does not run an AI test. A clean guest flow and actual test are separate
+checks.
+
+Keep the Neon URL, AI provider key, and operator access code in Render's secret
+environment settings. Never put them in GitHub or share them in a public issue.
+The operator code is created on first startup and changing the environment
+variable later does not reset an existing account. Public visitors can use the
+anonymous guest trial; issue private access codes only to people who need an
+operator account.
 
 Free hosting can sleep, and database/model usage allowances can run out. The
 worker polls every five seconds while the application is awake; that activity
@@ -90,6 +86,7 @@ only `ok` or `unavailable`. It does not call the model or assert that the provid
 account is ready. Hosts should preserve the external Host header and terminate
 HTTPS in front of the application.
 
-No hosting account has been connected, no paid resource has been created, and no
-public URL has been issued. Account creation and the hosted checks above are
-still required before inviting external users.
+The live service is a small public beta, not a high-availability deployment. It
+can sleep between visits, shared free allowances can run out, and scheduled
+backups and independent production security review are not in place.
+

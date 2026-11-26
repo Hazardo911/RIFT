@@ -28,7 +28,7 @@ The [valid-format substitution study](docs/substitution-contract-study.md) then 
 
 An optional [pinned structured-record boundary](docs/trusted-record-study.md) then accepted both clean answers and rejected both valid-format substitutions. It requires protected authoritative application data; it is not a general truth detector, and rejected tasks remain failures.
 
-The [free hosting setup](docs/hosting-options.md) is prepared for Render with Neon storage, including persistent usage limits and restart recovery. The public beta is deployed; free capacity is limited.
+The [free hosting setup](docs/hosting-options.md) documents the live Render and Neon deployment, persistent usage limits and restart recovery. The public beta is deployed; free capacity is limited.
 
 ## Try the offline walkthrough
 
