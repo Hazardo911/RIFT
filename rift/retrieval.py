@@ -97,12 +97,14 @@ def load_corpus(manifest: Path, *, lab_root: Path = LAB_ROOT) -> Corpus:
                   digest(json.dumps(value, sort_keys=True)))
 
 
-def search(corpus: Corpus, query: str, *, limit: int = 2) -> dict:
+def search(corpus: Corpus, query: str, *, limit: int = 2, snippet_characters: int = MAX_SNIPPET_CHARACTERS) -> dict:
     """Rank distinct matching terms; ties use stable document IDs, never file order."""
     if not isinstance(query, str) or not 1 <= len(query) <= MAX_QUERY_CHARACTERS:
         raise ValueError("Query must contain 1 to 160 characters.")
     if type(limit) is not int or not 1 <= limit <= MAX_RESULTS:
         raise ValueError("Result limit must be 1 to 3.")
+    if type(snippet_characters) is not int or not MAX_SNIPPET_CHARACTERS <= snippet_characters <= 1200:
+        raise ValueError("Snippet length must be 600 to 1200 characters.")
     terms = frozenset(token.group().lower() for token in TOKEN.finditer(query))
     if not 1 <= len(terms) <= MAX_QUERY_TERMS:
         raise ValueError("Query requires 1 to 16 distinct ASCII alphanumeric terms.")
@@ -117,8 +119,8 @@ def search(corpus: Corpus, query: str, *, limit: int = 2) -> dict:
     for document, matches in ranked[:limit]:
         first = next((m.start() for m in TOKEN.finditer(document.content)
                       if m.group().lower() in terms), 0)
-        start = max(0, first - 100)
-        end = min(len(document.content), start + MAX_SNIPPET_CHARACTERS)
+        start = 0 if len(document.content) <= snippet_characters else max(0, first - 100)
+        end = min(len(document.content), start + snippet_characters)
         excerpt = document.content[start:end]
         results.append({"document_id": document.document_id, "title": document.title,
                         "source_path": document.path, "content_sha256": document.content_sha256,

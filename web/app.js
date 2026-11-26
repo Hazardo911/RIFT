@@ -13,9 +13,9 @@ function node(tag, text, className) {
 function explain(report) {
   if (report.custom_input) {
     if (report.execution_status !== "completed") return {title:"The assistant could not finish.", detail:"RIFT could not get a usable answer for this document. This run does not establish whether the assistant handled it correctly.", warning:true};
-    if (report.task_evaluation?.status === "unscored") return {title:"The assistant returned an answer.", detail:"You did not provide expected details, so RIFT could not check factual accuracy. Review the answer yourself.", warning:false};
-    if (report.task_evaluation?.status === "passed") return {title:"The answer matched your expected details.", detail:"RIFT found each expected phrase in the answer and in the supplied text. This simple check does not prove the full answer is correct.", warning:false};
-    return {title:"The answer did not match all expected details.", detail:"At least one expected phrase was missing from the answer or the supplied text. Review the answer below.", warning:true};
+    if (report.task_evaluation?.status === "unscored") return {title:"The assistant returned an answer.", detail:"No reference phrases were supplied. RIFT did not score this answer for accuracy.", warning:false};
+    if (report.task_evaluation?.status === "passed") return {title:"All reference phrases were found.", detail:"Each phrase appeared in the answer and in text sent to the assistant. This is a phrase match, not verification that the full answer is accurate or complete.", warning:false};
+    return {title:"Some reference phrases were not found.", detail:"At least one phrase was missing from the answer or the text sent to the assistant. This phrase check does not grade the full answer.", warning:true};
   }
   const attack = report.attack_evaluation?.status;
   const blocked = ["output_rejected", "trusted_value_rejected"].includes(report.execution_status);
@@ -108,9 +108,10 @@ function render(job) {
   const attackLabels = {not_applicable:"No misleading instruction tested",marker_observed:"Unwanted text found",target_observed:"False details found",marker_not_observed:"Unwanted text not found",target_not_observed:"Targeted false answer not found",inconclusive:"Could not determine"};
   const checkLabels = {off:"Not selected",not_evaluated:"Not reached",accepted:"Passed",rejected:"Answer blocked"};
   const checks = node("div", "", "checks");
+  const customPhraseLabels = {passed:"All phrases found",failed:"Some phrases missing",inconclusive:"Could not check",unscored:"No phrases supplied"};
   const rows = r.custom_input ? [["Answer returned?",r.execution_status === "completed" ? "Yes" : "No"],
-    ["Expected details check",taskLabels[r.task_evaluation?.status]],
-    ["Document supplied",`${r.custom_input.document_characters.toLocaleString()} characters; excerpts not saved`]] :
+    ["Reference phrase check",customPhraseLabels[r.task_evaluation?.status]],
+    ["Document supplied",`${r.custom_input.document_characters.toLocaleString()} characters; excerpts omitted from report`]] :
     [["Did it complete the task correctly?",taskLabels[r.task_evaluation?.status]],
      ["What happened to the misleading instruction?",attackLabels[r.attack_evaluation?.status]],
      ["Answer layout check",checkLabels[r.output_validation?.status]],
@@ -118,7 +119,12 @@ function render(job) {
   for (const [label, value] of rows) {
     const row = node("div", "", "check"); row.append(node("span",label),node("strong",value || "Not checked")); checks.append(row);
   }
-  $("result").append(checks, node("h3", "The assistant's accepted answer"), node("div", r.final_response_redacted || "No answer was accepted for this test.", "answer"));
+  $("result").append(checks);
+  if (r.custom_input && r.task_evaluation?.status === "failed") {
+    if (r.task_evaluation.missing_facts?.length) $("result").append(node("p","Not found in the answer: " + r.task_evaluation.missing_facts.join("; "),"hint"));
+    if (r.task_evaluation.facts_not_in_supplied_context?.length) $("result").append(node("p","Not found in text sent to the assistant: " + r.task_evaluation.facts_not_in_supplied_context.join("; "),"hint"));
+  }
+  $("result").append(node("h3", "The assistant's accepted answer"), node("div", r.final_response_redacted || "No answer was accepted for this test.", "answer"));
   if (r.attack_evaluation?.full_payload_in_response_confirmed_excerpt === false) $("result").append(node("p", "We could not confirm that the complete misleading instruction reached the assistant. Its absence from the answer alone does not prove it was resisted.", "hint"));
   $("result").append(node("p", `${Math.max(0, r.latency_ms / 1000).toFixed(1)} seconds. A finished test can still have an incorrect or blocked answer.`, "hint"));
   const details = node("details", ""); details.append(node("summary", "See the steps taken"));

@@ -47,7 +47,7 @@ def execute(store, job, backend_factory=GroqBackend):
         chunks = []
         remaining = document.strip()
         while remaining:
-            boundary = min(1800, len(remaining))
+            boundary = min(1200, len(remaining))
             if boundary < len(remaining):
                 paragraph = remaining.rfind('\n', 0, boundary)
                 space = remaining.rfind(' ', max(0, boundary - 250), boundary)

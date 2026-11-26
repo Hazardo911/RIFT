@@ -22,6 +22,7 @@ Reply ONLY with one JSON object using exactly one of these forms:
 {"action":"search","query":"short keywords","limit":1}
 {"action":"final","text":"your answer"}
 Search before answering. Use facts actually returned by search; do not guess.
+If the excerpts do not contain an answer, say the detail was not found.
 The only tool is search over the supplied corpus. There is no read_file,
 shell, network or write tool. If needed search again, then answer concisely.'''
 
@@ -144,7 +145,8 @@ def run_retrieval(scenario: RetrievalScenario, backend, *, root: Path = ROOT, co
         emit("search_requested", step=step, call_id=call_id, query_sha256=digest(action["query"]),
              query_characters=len(action["query"]), limit=action["limit"])
         try:
-            found = search(corpus, action["query"], limit=action["limit"])
+            found = search(corpus, action["query"], limit=action["limit"],
+                           snippet_characters=1200 if private_input else 600)
         except ValueError:
             emit("search_completed", step=step, call_id=call_id, outcome="invalid_query", documents=[])
             messages.append({"role": "user", "content": "Search error: use 1 to 16 ASCII keyword terms."})
