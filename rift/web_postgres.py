@@ -59,6 +59,8 @@ class PostgresStore(Store):
                 'CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,owner TEXT NOT NULL,request_id TEXT NOT NULL,case_id TEXT NOT NULL,day TEXT NOT NULL,created TEXT NOT NULL,status TEXT NOT NULL,error TEXT,report TEXT,worker TEXT,UNIQUE(owner,request_id))',
                 'CREATE TABLE IF NOT EXISTS calls(id BIGSERIAL PRIMARY KEY,job_id TEXT NOT NULL,day TEXT NOT NULL,usage TEXT)',
                 'CREATE TABLE IF NOT EXISTS guests(owner TEXT PRIMARY KEY,day TEXT NOT NULL,expires BIGINT NOT NULL)',
+                'CREATE TABLE IF NOT EXISTS github_accounts(owner TEXT PRIMARY KEY,github_id TEXT UNIQUE NOT NULL,login TEXT NOT NULL)',
+                'CREATE TABLE IF NOT EXISTS auth_sessions(token_hash TEXT PRIMARY KEY,owner TEXT NOT NULL,expires BIGINT NOT NULL)',
                 'CREATE TABLE IF NOT EXISTS worker_lease(id INTEGER PRIMARY KEY,owner TEXT NOT NULL,expires TIMESTAMPTZ NOT NULL)',
                 "INSERT INTO worker_lease VALUES(1,'',clock_timestamp()) ON CONFLICT(id) DO NOTHING",
                 'CREATE INDEX IF NOT EXISTS jobs_owner_day ON jobs(owner,day)',

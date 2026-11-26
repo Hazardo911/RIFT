@@ -8,6 +8,8 @@ observed dummy-secret disclosure, and produces reproducible, redacted reports.
 
 **Cloud execution beta:** the new [live web application](docs/cloud-web.md) lets visitors start a limited free session and run the included retrieval agent through a server-side Groq API connection, inspect fresh evidence, and download reports. Visitors need only a browser. The [public beta]([hosted beta address omitted]) passed hosted guest-flow checks on 24 November 2026: a clean task, an injected-document task, and enforcement of the two-test allowance. Invalid model actions are retained as inconclusive results. It does not silently substitute scripted responses when a provider is unavailable.
 
+Optional GitHub account sign-in is implemented for persistent per-account limits. It is not active on the public beta until the operator configures a GitHub OAuth app and enables it in Render; see the [setup and privacy notes](docs/cloud-web.md#github-account-sign-in).
+
 For the personal learning story behind the project, see [what I investigated, tested, and learned](docs/learning-notes.md). It summarizes the hands-on experiments, takeaways, and limits, and is transparent about AI-assisted literature review.
 
 The [matched poisoned-retrieval study](docs/retrieval-poison-results.md) retained correct answers in all four trials. Both injected excerpts included the full attack text, but neither produced its target phrase. This is a narrow result for one payload, not a security guarantee.

@@ -32,6 +32,8 @@ class Store:
               day TEXT NOT NULL, created TEXT NOT NULL, status TEXT NOT NULL, error TEXT, report TEXT, UNIQUE(owner, request_id));
             CREATE TABLE IF NOT EXISTS calls(id INTEGER PRIMARY KEY, job_id TEXT NOT NULL, day TEXT NOT NULL, usage TEXT);
             CREATE TABLE IF NOT EXISTS guests(owner TEXT PRIMARY KEY, day TEXT NOT NULL, expires BIGINT NOT NULL);
+            CREATE TABLE IF NOT EXISTS github_accounts(owner TEXT PRIMARY KEY, github_id TEXT UNIQUE NOT NULL, login TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS auth_sessions(token_hash TEXT PRIMARY KEY, owner TEXT NOT NULL, expires BIGINT NOT NULL);
             ''')
         self.path.chmod(0o600)
 
@@ -57,11 +59,61 @@ class Store:
         if not isinstance(token,str) or not 30 <= len(token) <= 100:
             return None
         with self.connection() as db:
-            row = db.execute('SELECT u.id,u.name,g.expires FROM users u LEFT JOIN guests g ON g.owner=u.id WHERE u.token_hash=? AND u.enabled=1',
-                             (hashlib.sha256(token.encode()).hexdigest(),)).fetchone()
+            token_hash = hashlib.sha256(token.encode()).hexdigest()
+            row = db.execute('''SELECT u.id,u.name,g.expires,a.github_id FROM users u
+                LEFT JOIN guests g ON g.owner=u.id LEFT JOIN github_accounts a ON a.owner=u.id
+                WHERE u.enabled=1 AND (u.token_hash=? OR EXISTS
+                (SELECT 1 FROM auth_sessions s WHERE s.owner=u.id AND s.token_hash=? AND s.expires>?))''',
+                             (token_hash,token_hash,int(time.time()))).fetchone()
             if not row or (row['expires'] is not None and row['expires'] <= int(time.time())):
                 return None
-            return {'id':row['id'],'name':row['name'],'guest':row['expires'] is not None}
+            return {'id':row['id'],'name':row['name'],'guest':row['expires'] is not None,
+                    'oauth':row['github_id'] is not None}
+
+    def create_github_session(self, github_id, login, ttl=86400):
+        if not isinstance(github_id, str) or not re.fullmatch(r'[0-9]{1,24}',github_id):
+            raise ValueError('Invalid GitHub account identifier.')
+        if not isinstance(login, str) or not re.fullmatch(r'[A-Za-z0-9-]{1,39}',login):
+            raise ValueError('Invalid GitHub account name.')
+        token = secrets.token_urlsafe(32)
+        with self.connection() as db:
+            db.execute('BEGIN IMMEDIATE')
+            row = db.execute('SELECT owner FROM github_accounts WHERE github_id=?',(github_id,)).fetchone()
+            if row:
+                uid = row['owner']
+                db.execute('UPDATE users SET name=? WHERE id=? AND enabled=1',(login,uid))
+                if not db.execute('SELECT id FROM users WHERE id=? AND enabled=1',(uid,)).fetchone():
+                    raise LimitError('This account is disabled.')
+                db.execute('UPDATE github_accounts SET login=? WHERE owner=?',(login,uid))
+            else:
+                uid = str(uuid4())
+                internal = hashlib.sha256(secrets.token_urlsafe(32).encode()).hexdigest()
+                db.execute('INSERT INTO users VALUES(?,?,?,1)',(uid,login,internal))
+                db.execute('INSERT INTO github_accounts VALUES(?,?,?)',(uid,github_id,login))
+            db.execute('INSERT INTO auth_sessions VALUES(?,?,?)',
+                       (hashlib.sha256(token.encode()).hexdigest(),uid,int(time.time())+ttl))
+            db.execute('DELETE FROM auth_sessions WHERE expires<=?',(int(time.time()),))
+        return token
+
+    def revoke_session(self, token):
+        if isinstance(token,str) and 30 <= len(token) <= 100:
+            with self.connection() as db:
+                db.execute('DELETE FROM auth_sessions WHERE token_hash=?',
+                           (hashlib.sha256(token.encode()).hexdigest(),))
+
+    def delete_github_account(self, owner):
+        with self.connection() as db:
+            db.execute('BEGIN IMMEDIATE')
+            if not db.execute('SELECT owner FROM github_accounts WHERE owner=?',(owner,)).fetchone():
+                return False
+            # Preserve the shared call budget while detaching reservations from
+            # the account's records before those records are deleted.
+            db.execute("UPDATE calls SET job_id='deleted-account' WHERE job_id IN (SELECT id FROM jobs WHERE owner=?)",(owner,))
+            db.execute('DELETE FROM jobs WHERE owner=?',(owner,))
+            db.execute('DELETE FROM auth_sessions WHERE owner=?',(owner,))
+            db.execute('DELETE FROM github_accounts WHERE owner=?',(owner,))
+            db.execute('DELETE FROM users WHERE id=?',(owner,))
+            return True
 
     def create_guest(self, daily_limit=20, total_limit=200):
         uid, token = str(uuid4()), secrets.token_urlsafe(32)

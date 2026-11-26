@@ -25,10 +25,12 @@ function caseName(id) {
 }
 function chosen() { return config?.cases.find(c => c.task === $("task").value && c.attack === $("attack").value && c.defense === $("defense").value); }
 async function api(path, options = {}) {
-  const response = await fetch(path, {...options, headers:{Authorization:"Bearer " + token, ...options.headers}});
+  const headers = {...options.headers};
+  if (token) headers.Authorization = "Bearer " + token;
+  const response = await fetch(path, {...options, credentials:"same-origin", headers});
   const data = await response.json();
   if (!response.ok) {
-    const messages = {401:"Your session has expired or the access code is invalid. Start a free session or sign in again.",429:"The test limit has been reached or the queue is full. Please try again later.",503:"Tests are temporarily unavailable. Please try again later.",404:"We could not find that test."};
+    const messages = {401:"Your session has expired or the access code is invalid. Sign in again to continue.",429:"The test limit has been reached or the queue is full. Please try again later.",503:"Tests are temporarily unavailable. Please try again later.",404:"We could not find that test."};
     throw Error(messages[response.status] || "We couldn't complete that request. Please try again.");
   }
   return data;
@@ -52,9 +54,11 @@ function updateDefenses() {
   pending = null; describe();
 }
 function controls() {
-  $("start").disabled = !token || !config?.ready || !chosen() || submitting;
-  $("refresh").disabled = !token;
+  const authenticated = Boolean(token || currentUser?.oauth);
+  $("start").disabled = !authenticated || !config?.ready || !chosen() || submitting;
+  $("refresh").disabled = !authenticated;
   $("try").disabled = !config?.ready || !config?.public_trial || joining;
+  $("github-login").disabled = !config?.ready;
 }
 function saveSession(value) {
   try { if (value) localStorage.setItem("rift-session", value); else localStorage.removeItem("rift-session"); }
@@ -62,12 +66,13 @@ function saveSession(value) {
 }
 async function connectSession() {
   const me = await api("/api/me"); currentUser = me;
-  $("identity").textContent = me.guest ? "Free session active" : "Welcome, " + me.name;
+  $("identity").textContent = me.oauth ? "Signed in with GitHub / " + me.name : me.guest ? "Free session active" : "Welcome, " + me.name;
   $("entry").hidden = true; $("account").hidden = false;
+  $("delete-account").hidden = !me.oauth;
   $("logout").textContent = me.guest ? "End free session" : "Sign out";
   if (me.guest) saveSession(token);
   else saveSession("");
-  notice(me.guest ? "You're ready. This browser remembers your free session for up to 24 hours, even after you close this page. Save any report you want to keep." : "You're ready. Choose your settings and start a test.");
+  notice(me.guest ? "You're ready. This browser remembers your free session for up to 24 hours, even after you close this page. Save any report you want to keep." : me.oauth ? "You're signed in. Your tests and daily allowance are linked to your GitHub account." : "You're ready. Choose your settings and start a test.");
   if (config) describe(); controls(); await history();
 }
 async function history() {
@@ -123,17 +128,38 @@ if (typeof document !== "undefined") {
     } catch (error) { token = ""; notice(error.message); }
     finally { joining = false; controls(); }
   };
+  $("github-login").onclick = () => { window.location.assign("/auth/github"); };
+  $("delete-account").onclick = async () => {
+    if (!currentUser?.oauth || !window.confirm("Permanently delete your RIFT account and all saved tests? You can also remove RIFT's authorization from GitHub Settings → Applications.")) return;
+    try {
+      const response = await fetch("/api/account/delete",{method:"POST",credentials:"same-origin"});
+      if (!response.ok) throw Error();
+      token = ""; currentUser = null; saveSession(""); generation++; clearTimeout(timer); selected = null; pending = null;
+      $("entry").hidden = false; $("account").hidden = true;
+      $("history").replaceChildren(node("p","Your RIFT account and saved tests were deleted.","hint"));
+      $("result").replaceChildren(); $("download").hidden = true; $("status").textContent = "Account deleted";
+      notice("Your RIFT account and saved tests were deleted. Remove RIFT from GitHub Settings → Applications to revoke its authorization.");
+      if (config) describe(); controls();
+    } catch (_) { notice("We couldn't delete the account data. Please try again."); }
+  };
   $("login").onsubmit = async e => {
     e.preventDefault(); token = $("code").value.trim(); $("code").value = "";
     try { await connectSession(); }
     catch (error) { token = ""; currentUser = null; controls(); notice(error.message); }
   };
-  $("logout").onclick = () => {
+  $("logout").onclick = async () => {
+    const wasOAuth = Boolean(currentUser?.oauth);
+    if (wasOAuth) {
+      try {
+        const response = await fetch("/api/logout",{method:"POST",credentials:"same-origin"});
+        if (!response.ok) throw Error();
+      } catch (_) { notice("Could not end your GitHub session. Please try again."); return; }
+    }
     token = ""; currentUser = null; saveSession(""); generation++; clearTimeout(timer); selected = null; pending = null;
     $("entry").hidden = false; $("account").hidden = true;
     $("result").replaceChildren(node("p", "Your session has ended. Save reports before ending a session to keep a copy.", "empty"));
     $("history").replaceChildren(); $("download").hidden = true; $("status").textContent = "Session ended";
-    notice("Session ended on this browser. You can start another free session while shared capacity lasts."); if (config) describe(); controls();
+    notice(wasOAuth ? "You are signed out of RIFT." : "Session ended on this browser. You can start another free session while shared capacity lasts."); if (config) describe(); controls();
   };
   $("task").onchange = $("attack").onchange = () => { if (config) updateDefenses(); };
   $("defense").onchange = () => { pending = null; describe(); };
@@ -151,12 +177,33 @@ if (typeof document !== "undefined") {
       config = await api("/api/config");
       $("connection").textContent = config.ready ? "Ready to test" : "Tests temporarily unavailable";
       $("connection").classList.toggle("ready",config.ready);
-      $("trial-note").textContent = config.public_trial ? `${config.guest_daily_jobs} tests per day. No signup or invite code needed. Available while shared capacity lasts.` : "Free sessions are temporarily closed. Existing users can sign in below.";
+      $("github-login").hidden = !config.github_auth;
+      $("try").hidden = config.github_auth_required;
+      if (config.github_auth_required) {
+        $("trial-note").textContent = `Sign in to use ${config.github_daily_jobs} tests per day. We use your public GitHub account name and ID. RIFT does not ask for repository access.`;
+      } else if (config.github_auth) {
+        $("trial-note").textContent = `${config.guest_daily_jobs} guest tests per day, or sign in with GitHub for ${config.github_daily_jobs} tests per account per day.`;
+      } else {
+        $("trial-note").textContent = config.public_trial ? `${config.guest_daily_jobs} tests per day. No signup or invite code needed. Available while shared capacity lasts.` : "Free sessions are temporarily closed. Existing users can sign in below.";
+      }
       updateDefenses();
+      const query = new URLSearchParams(window.location.search);
+      if (query.has("auth")) {
+        if (query.get("auth") === "success") { saveSession(""); token = ""; }
+        window.history.replaceState(null,"",window.location.pathname + window.location.hash);
+        if (query.get("auth") === "failed") notice("GitHub sign-in did not complete. Please try again.");
+      }
       try { token = localStorage.getItem("rift-session") || ""; } catch (_) {}
-      if (token) {
+      if (query.get("auth") === "failed") notice("GitHub sign-in did not complete. Please try again.");
+      if (token || config.github_auth) {
         try { await connectSession(); }
-        catch (_) { token = ""; currentUser = null; saveSession(""); notice("Your saved session has expired. Try RIFT to start again."); controls(); }
+        catch (_) {
+          if (token) {
+            token = ""; currentUser = null; saveSession("");
+            notice(config.github_auth_required ? "This beta now requires GitHub sign-in. Continue with GitHub to keep testing." : "Your saved session has expired. Try RIFT to start again.");
+          }
+          controls();
+        }
       }
     } catch (error) { $("connection").textContent = "Unable to connect. Refresh to try again."; }
   })();

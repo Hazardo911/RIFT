@@ -8,6 +8,16 @@ services:
     envVars:
       - key: RIFT_REQUIRE_DATABASE
         value: "1"
+      - key: RIFT_PUBLIC_URL
+        value: [hosted beta address omitted]
+      - key: RIFT_GITHUB_OAUTH_CLIENT_ID
+        sync: false
+      - key: RIFT_GITHUB_OAUTH_CLIENT_SECRET
+        sync: false
+      - key: RIFT_REQUIRE_GITHUB_AUTH
+        value: "0"
+      - key: RIFT_GITHUB_DAILY_JOBS
+        value: "2"
       - key: RIFT_DATABASE_URL
         sync: false
       - key: GROQ_API_KEY

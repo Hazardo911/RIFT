@@ -81,7 +81,8 @@ python -m rift.web_app revoke-user ACCOUNT_ID
 Default state is `runs/web/` (Git-ignored). For a deployed instance set
 `RIFT_STATE_DIR` to a private persistent directory. Back up this directory securely;
 it contains account hashes, job reports, and usage reservations. Never use a
-public static-files directory for state. There is no self-service signup/reset yet.
+public static-files directory for state. Optional GitHub signup and self-service
+account deletion are described below; access-code reset is not available.
 
 ## Free managed hosting
 
@@ -118,9 +119,11 @@ running worker; static hosting alone is insufficient. Container build and public
 TLS hosting must still be verified on the selected host.
 
 Create invitations inside the running container with `docker exec rift-web python
--m rift.web_app create-user NAME`. The API uses bearer codes, no cookies or CORS.
-Guest credentials are held in tab session storage so a reload can restore the
-private session. Owner codes stay in tab memory. Results/listing remain scoped
+-m rift.web_app create-user NAME`. Operator access codes use bearer
+authorization. GitHub sign-in uses an HTTP-only same-site session cookie. The API
+does not allow cross-origin browser requests. Guest credentials are held in
+browser local storage for up to 24 hours so a close-and-reopen restores the
+session. Owner codes stay in tab memory. Results and test history remain scoped
 to the authenticated identity.
 
 ## Limits and failure behavior
@@ -163,12 +166,52 @@ Run `python -m unittest discover -s tests -p test_cloud_web.py -v` on Linux and
 SQLite reservations with mocked HTTP only, so it does not spend API credit or
 claim a live-model result.
 
-Before inviting users: create the provider account/key, verify one clean and one
-attacked live run, choose a host with persistent storage, verify HTTPS and backups,
-then issue a small number of invitations. Broad public signup, high availability,
-account recovery, retention controls, and an independent security review are
-outside this first beta.
+The public beta is hosted with PostgreSQL storage and has passed clean and
+attacked live-run checks. It remains a limited beta: high availability, account
+recovery, scheduled backups, and independent security review are not provided.
 
+
+## GitHub account sign-in
+
+The app includes an optional GitHub OAuth sign-in. It uses the GitHub account's
+stable numeric ID to keep a RIFT account and its two-tests-per-day allowance
+across browsers. The flow requests no OAuth scopes and uses only the GitHub ID and username
+fields from the public user response. It does not store email or repository data
+and does not request repository access. GitHub documents the stable account ID
+and public profile response available to tokens without scopes: [OAuth app REST flow](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authenticating-to-the-rest-api-with-an-oauth-app), [Get the authenticated user](https://docs.github.com/en/rest/users/users?apiVersion=2022-11-28).
+
+RIFT stores the numeric GitHub ID, current username, RIFT test history, and a
+hash of its own 24-hour session token. It does not keep the GitHub access token.
+The account panel has **Delete account data**, which deletes the RIFT account,
+its sessions, and its saved tests. An anonymized call reservation is retained
+only in the global service budget so deleting an account cannot reset the shared
+request limit. This does not revoke the RIFT authorization at GitHub; users can
+remove it under
+[GitHub Settings / Applications](https://github.com/settings/applications).
+
+To enable sign-in on the hosted beta:
+
+1. In GitHub, open **Settings / Developer settings / OAuth Apps / New OAuth App**.
+   Use `[hosted beta address omitted]` as the homepage URL and
+   `[hosted beta address omitted]auth/github/callback` as the authorization
+   callback URL. Keep callback wildcard matching disabled.
+2. Copy the app's Client ID and generate a Client Secret. In the Render service's
+   **Environment** settings, set `RIFT_GITHUB_OAUTH_CLIENT_ID` and
+   `RIFT_GITHUB_OAUTH_CLIENT_SECRET`. Keep the secret in Render; never commit or
+   paste it into chat.
+3. Deploy the latest commit, confirm **Continue with GitHub** appears, and check
+   that sign-in, test history, sign-out, and account deletion work.
+4. Only after that check, set `RIFT_REQUIRE_GITHUB_AUTH=1` in Render and deploy
+   again. This disables new anonymous guest sessions and rejects existing guest
+   sessions so people must sign in for the per-account allowance.
+
+The new sign-in path does not turn on until both OAuth values are configured.
+Until then, the public beta continues to use anonymous guest sessions. Do not set
+`RIFT_REQUIRE_GITHUB_AUTH=1` before the GitHub sign-in flow has been configured.
+
+The client secret and callback URL must stay on the server. GitHub recommends
+protecting client secrets, using exact callback URLs, and requesting only the
+scopes an app needs: [OAuth app best practices](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/best-practices-for-creating-an-oauth-app), [callback URL guidance](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps#redirect-urls).
 
 ## Public trial
 
@@ -190,7 +233,8 @@ Guest sessions are anonymous, not verified user accounts: clearing site data or
 using another browser or device can create another session, subject to the shared
 service limits. Persistent browser storage stops an ordinary close and reopen
 from granting a fresh allowance; it is not a strong anti-abuse identity system.
-A larger public launch would need account sign-in and reviewed abuse controls.
+A larger public launch still needs reviewed abuse controls; GitHub sign-in does
+not stop someone from creating multiple GitHub accounts.
 
 Operators can configure `RIFT_GUEST_DAILY_JOBS`, `RIFT_GUEST_DAILY_SESSIONS`, and
 `RIFT_GUEST_TOTAL_SESSIONS`. Set `RIFT_PUBLIC_TRIAL=0` to stop issuing new guest

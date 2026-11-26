@@ -167,3 +167,8 @@ footer p{order:3}
 button{transition:none}
 }
 
+#github-login { margin-bottom:12px; }
+.account-actions { display:flex;align-items:center;gap:12px;flex-wrap:wrap; }
+#delete-account { color:#9a3b38; }
+#delete-account:hover:not(:disabled) { color:#7d2524; }
+
