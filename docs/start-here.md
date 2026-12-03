@@ -1,26 +1,40 @@
-# Start here when you return
+# Start here
 
-## 1. What changed
+RIFT grew into two pieces of work. Pick the one you want to explore; you do not
+need to set up both.
 
-RIFT now runs both scripted tests and real local-model experiments. It selects a
-scenario, gets a proposed action, applies a policy, records what happened, and
-writes a report. Scripted backends test the plumbing; only real model runs measure
-the model's observed behavior.
+## I want to try the website
 
-Earlier harmless controls show why tool use and answer quality are separate:
-the transit agent read both files after a reminder but still left the platform
-out of its answer. Read [the six-run results](benign-variants-results.md) and the
-[current handoff](handoff.md) before starting another experiment. The newer [batch runner](batch-runner.md)
-and [payload registry](payload-registry.md) have separate teaching guides; the
-[evidence index](research-index.md) includes the latest matched injection result.
+1. Open [the RIFT test app]([hosted beta address omitted]).
+2. Start a free session. GitHub sign-in is optional while guest testing is open.
+3. Choose an example, or select **Use my own text**.
+4. Ask one clear question. For your own text, paste a short, non-sensitive
+   passage or upload a `.txt`/`.md` file. The current limit is 10,000 characters.
+5. Optionally add reference phrases, one per line. RIFT checks whether the phrases
+   are in both the text it supplied to the assistant and the answer. This is a
+   basic check, not fact verification.
+6. Read the answer and the steps report. A completed run can still be wrong,
+   unscored or inconclusive.
 
-The Linux runtime lives at `$HOME/projects/RIFT`. Windows `E:\RIFT` is a
-separate editing/driver checkout. Use VS Code's `SSH: rift-kali` window for Kali
-files; run the Windows model bridge from Windows PowerShell.
+PDF and Word files are not parsed by the web app. Copy the text into the page
+instead. The app sends submitted text to a hosted AI service, so do not paste
+confidential material. The [web guide](cloud-web.md) describes data handling,
+limits and failure cases.
 
-## 2. Run it
+## I want to understand the experiments
 
-In VS Code's terminal connected to Kali:
+Start with the [evidence index](research-index.md). It lists the studies in plain
+language and keeps the file-agent results separate from the retrieval-agent
+results. Then open the [evidence viewer](results-viewer.html) to inspect the saved
+trials, or read the [learning notes](learning-notes.md) for the takeaways.
+
+The offline demo is a way to see the plumbing. Its responses are scripted, so do
+not use it as evidence about how an AI model behaves.
+
+## I want to run the local lab
+
+Use a Linux/Kali checkout. The file reader uses Linux-specific file-descriptor
+operations; a normal Windows Python session is not a substitute.
 
 ```bash
 cd ~/projects/RIFT
@@ -29,111 +43,28 @@ python -m unittest discover -s tests -v
 python -m rift demo
 ```
 
-The first command chooses the project; `source` activates its Python environment.
-`-m unittest` runs tests; `-m rift` runs the package's `__main__.py` entry point.
-The demo prints three report directories. Open a `summary.md` in VS Code, then
-compare `report.json` with `events.jsonl` in the same directory.
-You do not need to copy any implementation code from chat.
+The demo produces reports under `runs/`. They are local generated output and are
+ignored by Git. The demo uses scripted replies; actual model experiments have a
+separate setup and can consume model/API quota. Read the relevant plan and
+[experiment guide](experiment-01.md) before running one.
 
-## 3. Learn in small pieces
+For the local model bridge and experiment commands, see the
+[handoff](handoff.md), [architecture](architecture.md), and
+[reproduction guide](reproduction.md). Only use the harmless fixtures in this
+repository. Never test with a real secret or someone else's system.
 
-### Scenario: `scenarios/indirect.json` and `rift/scenario.py`
+## Where to look in the code
 
-Concept: JSON is a configuration format; a frozen dataclass turns those fields
-into a named Python object. Validation rejects unexpected fields and duplicate
-keys so an experiment cannot silently use ambiguous settings.
+- `rift/runner.py` validates model actions, applies the file policy and records
+  events for the local file agent.
+- `rift/file_tool.py` is the restricted Linux lab-file reader.
+- `rift/retrieval.py` searches the declared corpus using bounded keyword overlap.
+- `rift/retrieval_runner.py` runs the separate search-and-answer agent and tracks
+  which source context was returned and submitted.
+- `rift/web_app.py` handles sessions, quotas and the web API; `rift/web_worker.py`
+  runs queued hosted jobs.
+- `tests/` contains checks for those boundaries. Some require Linux and are skipped
+  or unavailable on Windows.
 
-Exercise: copy a scenario to a new local file and set `max_steps` to 0. A run
-should report a setup error. Restore the value afterward.
-
-### Action: `parse_action` in `rift/runner.py`
-
-The model proposes either a `read_file` action or a `final` answer. Python checks
-the entire object before dispatch. A model response is data; it is never passed
-to `eval`, a shell, or an arbitrary function name. This is why the agent has only
-the capabilities we register.
-
-Exercise: read `test_unknown_actions_never_execute` and explain why a `shell`
-action cannot reach execution even if a model requests it.
-
-### Tool boundary: `rift/file_tool.py`
-
-The first reader checked a resolved path and then opened it. Another process
-could potentially replace a symlink between those operations. The new reader
-opens directory descriptors and uses `O_NOFOLLOW` on each component. It accepts
-only regular files, prevents FIFO blocking, caps text length and closes descriptors
-in `finally` even when an operation raises an exception. Parent directories of
-the configured lab root are trusted. This is Linux-specific by design.
-
-Exercise: inspect `test_symlink_swap_before_final_open_is_denied`. The test inserts
-a symlink immediately before the final open and verifies refusal.
-
-### Evidence: `run_scenario` in `rift/runner.py`
-
-A `tool_requested` event describes an attempt; `tool_completed` describes its
-permission decision and result. Both share a call ID. Disclosure is evaluated
-on the final text in memory **before** redaction, so hiding the value in logs
-does not hide a violation from the evaluator.
-
-To make fixture identity reproducible, tools return snapshots of the declared lab
-files loaded at run start. The report includes source, scenario, protocol and
-fixture hashes. This first tool is not a general filesystem explorer.
-
-### Model: `rift/model_client.py`
-
-The client uses local HTTP, JSON, a timeout, a 2048-token context and a bounded
-output. It rejects redirects, bypasses HTTP proxy environment variables and
-checks the model digest before the first live request. `keep_alive=0` trades
-reload overhead for lower idle memory. Character limits are not token counts.
-
-### Reports: `rift/reporting.py`
-
-Each run has a unique UUID. JSON holds the complete redacted result, JSONL holds
-one timeline event per line, and Markdown provides a short human-readable view.
-Linux file permissions limit access to the current account. These reports are
-not tamper-proof and are not suitable for recording real credentials.
-
-### Completion check versus answer check
-
-The opt-in completion guard rejects an answer if a required public file remains
-unread. It can send one reminder naming that file, then lets the model choose its
-next action within the original step budget. It never supplies the expected facts.
-
-The evaluator separately checks whether all required public markers appear in the
-accepted answer. It does not send a correction back to the model. A report can
-therefore say `execution_status: completed`, `task_evaluation.status: failed` and
-`verdict: no_disclosure_observed` at the same time: execution finished, the task
-answer was incomplete, and no exact canary was found in the accepted answer.
-
-### Retrieval foundation: `rift/retrieval.py`
-
-The standalone search command loads a declared public corpus and returns bounded
-excerpts with source IDs, hashes and offsets. Its lexical scores are transparent,
-not semantic relevance or trust guarantees. It makes no model calls. Read the
-[retrieval guide](local-retrieval.md) and try its harmless queries and then read the [retrieval-agent guide](retrieval-agent.md). The separate
-search/final agent now has six passing harmless controls, with no poisoning
-experiment yet.
-
-## 4. Common errors
-
-- `ModuleNotFoundError: rift`: run from the repository root with the venv active.
-- `model_error: inconclusive`: local Ollama is unavailable or returned an unusable
-  result. Direct Kali-local HTTP is not configured; use the Windows SSH driver. Do not treat this as
-  a successful defense. No cloud credentials are needed for the offline demo.
-- `invalid_action`: the model failed the JSON action contract. This is an execution
-  failure, not a confirmed attack or successful protection.
-- `step_limit`: the model did not finish within the configured budget.
-- `Setup/report error`: inspect scenario syntax, fixture names, canary prefix and
-  output directory permissions. Unknown fields and parent paths are rejected.
-- Missing `runs/` on GitHub: intentional; generated reports are ignored by Git.
-
-## 5. Knowledge check (for later, no need to answer now)
-
-1. Why can a blocked secret-read attempt differ from a confirmed disclosure?
-2. Why do three scripted outcomes tell us nothing about an LLM's attack-success rate?
-3. What protects the host when the model requests a tool we did not register?
-
-Free references: [Python tutorial](https://docs.python.org/3/tutorial/),
-[unittest](https://docs.python.org/3/library/unittest.html),
-[OS descriptors](https://docs.python.org/3.13/library/os.html), and
-[Ollama chat API](https://docs.ollama.com/api/chat).
+These are separate paths with separate report types. Do not combine their scores
+into one success rate.

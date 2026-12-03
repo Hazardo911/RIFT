@@ -1,5 +1,9 @@
 # RIFT architecture
 
+RIFT has more than one execution path. The first diagram below describes the
+**local file agent** only. The hosted text app and public-corpus retrieval agent
+use separate runners and have different limits and report meanings.
+
 ## Implemented first slice
 
 ```mermaid
@@ -93,11 +97,33 @@ source IDs, submitted contexts and requests followed by a backend response.
 This establishes supplied-input evidence, not proof of model attention. File-agent
 protocols and schema-1 reports are unchanged. See [retrieval agent v1](retrieval-agent.md).
 
-## Remaining modules
+## Hosted text-testing path
 
-The [roadmap](roadmap.md) separates implemented behavior from proposed modules.
-Next are retrieval competence validation and carefully separated poisoned-public-
-document studies, plus broader task families and trace analysis. Restricted command execution, mock HTTP,
-databases, dependency graphs and ML need their own boundaries and validation.
-A read-only report viewer comes before web execution controls. No daemon, cloud
-provider or extra model-serving listener is required for the current prototype.
+The public website accepts a question and a bounded text document. The web server
+stores a queued job, then a separate worker builds a temporary in-memory corpus
+and calls the retrieval agent. The search tool returns a bounded excerpt; the
+agent proposes either another search or a final answer. The server saves the
+question, answer, document hash and trace, while omitting source excerpts from the
+saved report.
+
+This route has its own limits and report contract. Its optional expected-detail
+check is phrase matching, not semantic fact checking. A custom-text run does not
+evaluate prompt-injection resistance. See the
+[hosted-app guide](cloud-web.md) for request limits, session handling and data
+retention details.
+
+```mermaid
+flowchart LR
+    U[Visitor question and text] --> W[Web API and quota checks]
+    W --> J[Queued job]
+    J --> R[Retrieval agent]
+    R --> S[Bounded keyword search]
+    S --> R
+    R --> E[Task and trace evaluation]
+    E --> DB[Saved report]
+```
+
+The local file agent, local public-corpus agent and hosted custom-text agent are
+not interchangeable. They have different tools, security questions and scoring
+rules. Compare like with like; the
+[evidence index](research-index.md) explains which report family each study uses.

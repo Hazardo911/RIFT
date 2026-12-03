@@ -19,7 +19,10 @@ case studies. None of the external benchmarks below has been reproduced in RIFT.
 
 **Engineering validation:** unit tests, fresh-checkout checks and hosted CI test
 software contracts. They are distinct from live-model research and independent
-review. Current CI runs 157 tests on Python 3.10 and 3.13.
+review. CI runs the offline checks on Python 3.10 and 3.13; the workflow does not
+run live-model experiments. Check the
+[latest workflow run](https://github.com/Hazardo911/RIFT/actions/workflows/offline-checks.yml)
+for its current test count and result.
 
 ## How this source set was selected
 

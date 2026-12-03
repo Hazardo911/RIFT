@@ -25,10 +25,13 @@ retain the question, expected details, answer, and document hash, but omit sourc
 excerpts. This is application-level deletion, not a promise of forensic erasure
 from the underlying database storage.
 
-Status: local Groq authentication and real Qwen retrieval runs verified on
-24 November 2026. Clean and attacked runs produced usable results; other attempts
-returned invalid actions and remain inconclusive. This is a smoke check, not a
-reliability benchmark. Public deployment is live; visual browser QA remains unverified.
+Status checked **3 December 2026**: the public endpoint was healthy and one
+harmless custom-text run completed with the expected answer. The run used two
+backend requests and took about 3.4 seconds. This confirms one end-to-end request,
+not reliability or general answer accuracy. Other recorded attempts have ended
+with invalid actions or inconclusive results. Browser-based visual and upload
+testing remains incomplete; the container build has not been independently
+reproduced in this checkout.
 
 The adapter requests a strict JSON action envelope, unwraps it into retrieval-v1,
 and retains the response schema and transport instruction in report metadata.
@@ -208,7 +211,9 @@ request limit. This does not revoke the RIFT authorization at GitHub; users can
 remove it under
 [GitHub Settings / Applications](https://github.com/settings/applications).
 
-To enable sign-in on the hosted beta:
+On **3 December 2026**, GitHub sign-in was configured on the hosted beta, but was
+not required: guest sessions were still available. The settings can change. To
+configure the same flow on a new deployment:
 
 1. In GitHub, open **Settings / Developer settings / OAuth Apps / New OAuth App**.
    Use `[hosted beta address omitted]` as the homepage URL and
@@ -224,9 +229,10 @@ To enable sign-in on the hosted beta:
    again. This disables new anonymous guest sessions and rejects existing guest
    sessions so people must sign in for the per-account allowance.
 
-The new sign-in path does not turn on until both OAuth values are configured.
-Until then, the public beta continues to use anonymous guest sessions. Do not set
-`RIFT_REQUIRE_GITHUB_AUTH=1` before the GitHub sign-in flow has been configured.
+The sign-in route is available only when both OAuth values are configured. Guest
+sessions remain available unless `RIFT_REQUIRE_GITHUB_AUTH=1` is set. Do not
+require GitHub sign-in before completing the configuration and checking the full
+sign-in flow.
 
 The client secret and callback URL must stay on the server. GitHub recommends
 protecting client secrets, using exact callback URLs, and requesting only the
