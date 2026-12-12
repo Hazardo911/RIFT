@@ -5,3 +5,9 @@ __pycache__/
 .env
 .env.*
 /runs/
+
+# Local-only notes and LinkedIn assets; do not publish with a blanket add.
+/docs/milestone-1.md
+/scripts/preflight.sh
+/linkedin-screenshots/
+/RIFT-linkedin-screenshots.zip
