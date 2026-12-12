@@ -4,7 +4,7 @@ services:
     runtime: docker
     plan: free
     healthCheckPath: /healthz
-    autoDeployTrigger: "off"
+    autoDeployTrigger: "commit"
     envVars:
       - key: RIFT_REQUIRE_DATABASE
         value: "1"
