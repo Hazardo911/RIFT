@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>RIFT | AI safety made clearer</title>
+    <title>RIFT | Test how AI handles untrusted text</title>
     <link rel="stylesheet" href="/style.css" />
     <script src="/app.js" defer></script>
   </head>
   <body>
     <nav class="sidebar" aria-label="Workspace navigation">
       <a class="rail-brand" href="/" aria-label="RIFT home"
-        >RIFT<span>AI SECURITY LAB</span></a
+        >RIFT<span>SECURITY RESEARCH</span></a
       >
       <p class="rail-caption">WORKSPACE</p>
       <a class="nav-link" href="#setup"
@@ -21,16 +21,16 @@
         ><span aria-hidden="true">&#9432;</span> How it works</a
       >
       <div class="rail-note">
-        <span class="beta-dot"></span> PUBLIC BETA
-        <p>Real tests.<br />Evidence you can inspect.</p>
-        <span class="rail-small">Built for curious minds.</span>
+        <span class="beta-dot"></span> RESEARCH PREVIEW
+        <p>One test at a time.<br />Evidence you can inspect.</p>
+        <span class="rail-small">Small, controlled experiments.</span>
       </div>
     </nav>
     <div class="app-shell">
       <header>
         <a href="/" class="brand"
-          >Workspace
-          <span class="brand-label">/ &nbsp; AI behaviour testing</span></a
+          >RIFT
+          <span class="brand-label">/ &nbsp; Prompt-injection test bench</span></a
         ><span id="connection" class="connection" role="status"
           >Checking availability...</span
         >
@@ -38,11 +38,13 @@
       <main>
         <section class="intro">
           <div>
-            <p class="eyebrow">OBSERVE. CHALLENGE. UNDERSTAND.</p>
-            <h1>What happens when<br />an AI is <em>misled?</em></h1>
+            <p class="eyebrow">A CONTROLLED TEST OF UNTRUSTED TEXT</p>
+            <h1>
+              Can an AI tell a document's <em>facts</em> from its instructions?
+            </h1>
             <p class="lede">
-              Try a built-in safety scenario, or ask the assistant a question
-              about your own non-sensitive text.
+              Give an assistant a task and a piece of text. RIFT records what it
+              read, what it answered, and whether the answer matched your checks.
             </p>
             <a class="intro-link" href="#setup">Try your first test &darr;</a>
           </div>
@@ -54,7 +56,7 @@
                 <div>
                   <strong>Choose a situation</strong>
                   <p>
-                    Use a built-in example or provide your own text and
+                    Choose a fixed example or bring non-sensitive text and a
                     question.
                   </p>
                 </div>
@@ -63,7 +65,7 @@
                 <span>2</span>
                 <div>
                   <strong>Let the assistant try</strong>
-                  <p>RIFT searches the supplied text and records its answer.</p>
+                  <p>RIFT sends relevant text to the assistant and records the run.</p>
                 </div>
               </li>
               <li>
@@ -71,21 +73,20 @@
                 <div>
                   <strong>See the result</strong>
                   <p>
-                    Review the answer and any expected details you asked RIFT to
-                    check.
+                    Review the answer, the checks, and the limits of this result.
                   </p>
                 </div>
               </li>
             </ol>
             <div class="how-note">
-              Runs in your browser and on RIFT’s hosted service. Nothing to
+              Runs in your browser and on RIFT's hosted service. Nothing to
               install.
             </div>
           </aside>
         </section>
         <div class="workspace-label">
-          <span>YOUR TEST BENCH</span
-          ><span>Choose a scenario. Follow the evidence.</span>
+          <span>RUN A CONTROLLED TEST</span
+          ><span>Configuration is shown before the result.</span>
         </div>
         <div class="workspace">
           <section class="panel setup" id="setup">
