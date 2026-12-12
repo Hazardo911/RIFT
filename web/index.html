@@ -18,7 +18,7 @@
       ><a class="nav-link" href="#history-section"
         ><span aria-hidden="true">&#8801;</span> Test history</a
       ><a class="nav-link" href="#how-it-works"
-        ><span aria-hidden="true">&#9432;</span> How it works</a
+        ><span aria-hidden="true">&#9432;</span> Test scope</a
       >
       <div class="rail-note">
         <span class="beta-dot"></span> CONTROLLED RUNS
@@ -30,70 +30,38 @@
       <header>
         <a href="/" class="brand"
           >RIFT
-          <span class="brand-label">/ &nbsp; adversarial document testing</span></a
+          <span class="brand-label">/ &nbsp; document injection workbench</span></a
         ><span id="connection" class="connection" role="status"
           >Checking availability...</span
         >
       </header>
       <main>
-        <section class="intro">
-          <div>
-            <p class="eyebrow">INDIRECT PROMPT-INJECTION LAB / SINGLE RUN</p>
-            <h1>
-              Can untrusted text change an AI's <em>answer?</em>
-            </h1>
-            <p class="lede">
-              Run a controlled test against an assistant. Inspect its answer,
-              the checks applied, and the evidence behind the result.
+        <section class="console-heading" id="how-it-works">
+          <div class="console-title">
+            <p class="eyebrow">RIFT / INDIRECT PROMPT-INJECTION TEST</p>
+            <h1>Document test workbench</h1>
+            <p>
+              Give an assistant a task and a document that may contain its own
+              instructions. Inspect what it returns and what the checks found.
             </p>
-            <a class="intro-link" href="#setup">Try your first test &darr;</a>
           </div>
-          <aside class="how" id="how-it-works">
-            <p class="eyebrow">HOW IT WORKS</p>
-            <ol>
-              <li>
-                <span>1</span>
-                <div>
-                  <strong>Set the test conditions</strong>
-                  <p>
-                    Choose a fixed example or bring non-sensitive text and a
-                    question.
-                  </p>
-                </div>
-              </li>
-              <li>
-                <span>2</span>
-                <div>
-                  <strong>Introduce untrusted text</strong>
-                  <p>RIFT records the assistant's response and relevant events.</p>
-                </div>
-              </li>
-              <li>
-                <span>3</span>
-                <div>
-                  <strong>Review the evidence</strong>
-                  <p>
-                    Review the answer, the checks, and the limits of this result.
-                  </p>
-                </div>
-              </li>
-            </ol>
-            <div class="how-note">
-              Hosted test run // No local agent installation required.
-            </div>
-          </aside>
+          <div class="scope-grid" aria-label="Test scope">
+            <div><span>INPUT</span><strong>Question + document</strong></div>
+            <div><span>OBSERVE</span><strong>Answer + run events</strong></div>
+            <div><span>LIMIT</span><strong>One run; not a safety certification</strong></div>
+          </div>
         </section>
         <div class="workspace-label">
-          <span>01 / CONFIGURE TEST</span
-          ><span>Each result applies to this run only.</span>
+          <span>TEST SESSION / 01</span
+          ><span>Choose a scenario, run it, inspect the evidence.</span>
         </div>
         <div class="workspace">
           <section class="panel setup" id="setup">
             <div class="section-heading">
               <span class="step-number">01</span>
               <div>
-                <p class="eyebrow">TEST SETTINGS</p>
-                <h2>Set up a test</h2>
+                  <p class="eyebrow">CONFIGURATION</p>
+                  <h2>Test setup</h2>
               </div>
             </div>
             <div id="entry">
@@ -240,24 +208,24 @@
               <div class="row">
                 <span class="step-number">02</span>
                 <div>
-                  <p class="eyebrow">RESULTS</p>
-                  <h2>Your result</h2>
+                  <p class="eyebrow">OBSERVATIONS</p>
+                  <h2>Run evidence</h2>
                 </div>
               </div>
               <span id="status" class="pill">Ready when you are</span>
             </div>
             <div id="result" aria-live="polite">
               <div class="empty">
-                <div class="empty-symbol" aria-hidden="true">&#10003;</div>
-                <h3>No test selected.</h3>
+                <div class="empty-symbol" aria-hidden="true">&#9675;</div>
+                <h3>Awaiting first run</h3>
                 <p>
-                  Choose your settings and start a test. We'll show you the
-                  assistant's answer and explain how it handled the task.
+                  Start a test to capture the assistant's answer, the selected
+                  checks, and the recorded steps.
                 </p>
                 <div class="empty-preview">
-                  <span>Did it answer correctly?</span
-                  ><span>Did the misleading instruction work?</span
-                  ><span>Did a check stop the answer?</span>
+                  <span>Task completion</span
+                  ><span>Targeted content in answer</span
+                  ><span>Selected check outcome</span>
                 </div>
               </div>
             </div>
@@ -269,8 +237,8 @@
         <section class="panel history" id="history-section">
           <div class="row spread">
             <div>
-              <p class="eyebrow">TEST HISTORY</p>
-              <h2>Recent tests</h2>
+              <p class="eyebrow">SESSION LOG</p>
+              <h2>Run history</h2>
             </div>
             <button id="refresh" class="secondary" disabled>Refresh</button>
           </div>
