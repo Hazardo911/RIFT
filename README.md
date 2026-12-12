@@ -10,7 +10,7 @@ It has two related, but separate, parts:
 
 - **A hosted text-testing app** where you can try a question on a built-in example
   or your own short text. It runs in a browser; you do not need to install an AI
-  model. [Open RIFT]([hosted beta address omitted]).
+  model. Its address is shared separately from this repository.
 - **A local experiment lab** for running controlled tests with synthetic files,
   restricted tools and saved evidence. This part is designed for Linux/Kali.
 
@@ -32,7 +32,7 @@ away from them.
 
 ## Try the hosted app
 
-Open [[hosted beta address omitted]]([hosted beta address omitted]), start a free session,
+Open the hosted app using its separately shared address, start a free session,
 and choose an example or **Use my own text**. You can paste text or upload a `.txt`
 or `.md` file. Keep it under 10,000 characters; for a PDF or Word file, copy its
 text into the box.

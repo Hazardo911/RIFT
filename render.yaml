@@ -9,7 +9,7 @@ services:
       - key: RIFT_REQUIRE_DATABASE
         value: "1"
       - key: RIFT_PUBLIC_URL
-        value: [hosted beta address omitted]
+        sync: false
       - key: RIFT_GITHUB_OAUTH_CLIENT_ID
         sync: false
       - key: RIFT_GITHUB_OAUTH_CLIENT_SECRET

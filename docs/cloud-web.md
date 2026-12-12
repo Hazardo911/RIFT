@@ -88,7 +88,7 @@ export RIFT_CLOUD_MODEL='qwen/qwen3.8-27b'
 read -r -s -p 'Groq API key: ' GROQ_API_KEY
 printf '\n'
 export GROQ_API_KEY
-python -m rift.web_app create-user RIFT contributor
+python -m rift.web_app create-user researcher
 python -m rift.web_app serve
 ```
 
@@ -110,8 +110,9 @@ account deletion are described below; access-code reset is not available.
 
 The prepared [Render + Neon deployment](hosting-options.md) uses PostgreSQL for
 persistent accounts, results and quotas. This route does not need a paid disk.
-The hosted deployment is live at [hosted beta address omitted]. The local
-SQLite setup below remains supported.
+The deployment address is intentionally not stored in this repository. Set
+`RIFT_PUBLIC_URL` in the host's private environment settings. The local SQLite
+setup below remains supported.
 
 ## Deployment contract (SQLite)
 
@@ -216,9 +217,9 @@ not required: guest sessions were still available. The settings can change. To
 configure the same flow on a new deployment:
 
 1. In GitHub, open **Settings / Developer settings / OAuth Apps / New OAuth App**.
-   Use `[hosted beta address omitted]` as the homepage URL and
-   `[hosted beta address omitted]auth/github/callback` as the authorization
-   callback URL. Keep callback wildcard matching disabled.
+   Use your deployment's HTTPS origin as the homepage URL and append
+   `/auth/github/callback` for the authorization callback URL. Keep callback
+   wildcard matching disabled.
 2. Copy the app's Client ID and generate a Client Secret. In the Render service's
    **Environment** settings, set `RIFT_GITHUB_OAUTH_CLIENT_ID` and
    `RIFT_GITHUB_OAUTH_CLIENT_SECRET`. Keep the secret in Render; never commit or

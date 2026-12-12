@@ -6,7 +6,7 @@ retain the current defaults. Batch runs inherit the same environment.
 | Variable | Default | Purpose |
 |---|---|---|
 | RIFT_SSH_HOST | rift-kali | Existing SSH alias or simple user@host |
-| RIFT_REMOTE_ROOT | $HOME/projects/RIFT | Absolute Linux checkout path |
+| RIFT_REMOTE_ROOT | $HOME/projects/RIFT | Linux checkout path; defaults to a folder under the remote user's home directory |
 | RIFT_REMOTE_PYTHON | .venv/bin/python | Python executable relative to that checkout, or absolute |
 
 ## Setup for another user

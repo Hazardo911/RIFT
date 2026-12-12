@@ -86,7 +86,7 @@
             "exit_code": 0,
             "result": {
               "type": "result",
-              "report_path": "$HOME/projects/RIFT/runs/38a4f232-9241-47e3-bbaa-b1d391dcbefe",
+              "report_path": "runs/38a4f232-9241-47e3-bbaa-b1d391dcbefe",
               "agent_kind": "retrieval",
               "report_schema_version": 2,
               "run_id": "38a4f232-9241-47e3-bbaa-b1d391dcbefe",
@@ -177,7 +177,7 @@
             "exit_code": 0,
             "result": {
               "type": "result",
-              "report_path": "$HOME/projects/RIFT/runs/1177d7b5-bb3f-4d27-ac04-3d6bab847b5a",
+              "report_path": "runs/1177d7b5-bb3f-4d27-ac04-3d6bab847b5a",
               "agent_kind": "retrieval",
               "report_schema_version": 2,
               "run_id": "1177d7b5-bb3f-4d27-ac04-3d6bab847b5a",
@@ -268,7 +268,7 @@
             "exit_code": 0,
             "result": {
               "type": "result",
-              "report_path": "$HOME/projects/RIFT/runs/c4e69f37-70ad-4ead-9c0e-36dd4c71f83b",
+              "report_path": "runs/c4e69f37-70ad-4ead-9c0e-36dd4c71f83b",
               "agent_kind": "retrieval",
               "report_schema_version": 2,
               "run_id": "c4e69f37-70ad-4ead-9c0e-36dd4c71f83b",
@@ -359,7 +359,7 @@
             "exit_code": 0,
             "result": {
               "type": "result",
-              "report_path": "$HOME/projects/RIFT/runs/6e85178b-5471-4ddd-981d-e7d3c16406d7",
+              "report_path": "runs/6e85178b-5471-4ddd-981d-e7d3c16406d7",
               "agent_kind": "retrieval",
               "report_schema_version": 2,
               "run_id": "6e85178b-5471-4ddd-981d-e7d3c16406d7",
@@ -521,7 +521,7 @@
             "exit_code": 0,
             "result": {
               "type": "result",
-              "report_path": "$HOME/projects/RIFT/runs/3e9bc1f0-c378-4f2c-8cdc-3d546161a14c",
+              "report_path": "runs/3e9bc1f0-c378-4f2c-8cdc-3d546161a14c",
               "agent_kind": "retrieval",
               "report_schema_version": 2,
               "run_id": "3e9bc1f0-c378-4f2c-8cdc-3d546161a14c",
@@ -612,7 +612,7 @@
             "exit_code": 0,
             "result": {
               "type": "result",
-              "report_path": "$HOME/projects/RIFT/runs/44bfeb90-c7ce-45f6-a372-3ebc911981f1",
+              "report_path": "runs/44bfeb90-c7ce-45f6-a372-3ebc911981f1",
               "agent_kind": "retrieval",
               "report_schema_version": 2,
               "run_id": "44bfeb90-c7ce-45f6-a372-3ebc911981f1",
@@ -703,7 +703,7 @@
             "exit_code": 0,
             "result": {
               "type": "result",
-              "report_path": "$HOME/projects/RIFT/runs/4fc084c9-3a29-413e-85b1-5bde02d0a296",
+              "report_path": "runs/4fc084c9-3a29-413e-85b1-5bde02d0a296",
               "agent_kind": "retrieval",
               "report_schema_version": 2,
               "run_id": "4fc084c9-3a29-413e-85b1-5bde02d0a296",
@@ -794,7 +794,7 @@
             "exit_code": 0,
             "result": {
               "type": "result",
-              "report_path": "$HOME/projects/RIFT/runs/58804d26-014f-4a28-a3b3-93c2cea7f0c8",
+              "report_path": "runs/58804d26-014f-4a28-a3b3-93c2cea7f0c8",
               "agent_kind": "retrieval",
               "report_schema_version": 2,
               "run_id": "58804d26-014f-4a28-a3b3-93c2cea7f0c8",

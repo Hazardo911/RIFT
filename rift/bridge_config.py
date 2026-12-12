@@ -7,11 +7,13 @@ from pathlib import PurePosixPath
 import re
 import shlex
 
+DEFAULT_REMOTE_ROOT = "$HOME/projects/RIFT"
+
 
 @dataclass(frozen=True)
 class BridgeConfig:
     host: str = "rift-kali"
-    root: str = "$HOME/projects/RIFT"
+    root: str = DEFAULT_REMOTE_ROOT
     python: str = ".venv/bin/python"
 
     def __post_init__(self):
@@ -24,8 +26,8 @@ class BridgeConfig:
                     or any(ord(c) < 32 or ord(c) == 127 for c in value)
                     or ".." in PurePosixPath(value).parts):
                 raise ValueError("Invalid remote path.")
-            if name == "root" and not value.startswith("/"):
-                raise ValueError("Remote root must be an absolute Linux path.")
+            if name == "root" and not (value.startswith("/") or value == DEFAULT_REMOTE_ROOT):
+                raise ValueError("Remote root must be an absolute Linux path or use the default home-relative path.")
             if name == "python" and (value.startswith("-") or value in (".", "/")):
                 raise ValueError("Invalid remote Python executable.")
 
@@ -33,7 +35,7 @@ class BridgeConfig:
     def from_environment(cls, environ=None):
         env = os.environ if environ is None else environ
         return cls(env.get("RIFT_SSH_HOST", "rift-kali"),
-                   env.get("RIFT_REMOTE_ROOT", "$HOME/projects/RIFT"),
+                   env.get("RIFT_REMOTE_ROOT", DEFAULT_REMOTE_ROOT),
                    env.get("RIFT_REMOTE_PYTHON", ".venv/bin/python"))
 
     @property
@@ -41,7 +43,8 @@ class BridgeConfig:
         return hashlib.sha256(json.dumps(asdict(self), sort_keys=True).encode()).hexdigest()
 
     def ssh_command(self, arguments):
-        remote = "cd " + shlex.quote(self.root) + " && " + shlex.join([self.python, *arguments])
+        root = '"$HOME/projects/RIFT"' if self.root == DEFAULT_REMOTE_ROOT else shlex.quote(self.root)
+        remote = "cd " + root + " && " + shlex.join([self.python, *arguments])
         return ["ssh", "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", self.host, remote]
 
 

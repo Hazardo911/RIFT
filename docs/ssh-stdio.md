@@ -19,10 +19,11 @@ cd E:\RIFT
 python scripts/windows_runner.py --scenario benign --policy deny-secret
 ```
 
-The driver uses a fixed remote project path `$HOME/projects/RIFT`. If you
-reproduce this on another machine, review/update the SSH alias and that path.
-The same code revision should be present on both machines. Do not run this driver
-inside Kali: it is deliberately the Windows-side half of the connection.
+The driver defaults to `$HOME/projects/RIFT` on the remote machine. Set
+`RIFT_SSH_HOST` or `RIFT_REMOTE_ROOT` in the current PowerShell session if your
+SSH alias or remote checkout path differs. The same code revision should be
+present on both machines. Do not run this driver inside Kali: it is deliberately
+the Windows-side half of the connection.
 
 `rift/stdio_worker.py` runs in Kali. It validates response IDs, length, structure,
 and timeouts. `scripts/windows_runner.py` only accepts a closed list of scenario

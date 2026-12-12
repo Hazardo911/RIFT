@@ -5,7 +5,7 @@ need to set up both.
 
 ## I want to try the website
 
-1. Open [the RIFT test app]([hosted beta address omitted]).
+1. Open the RIFT test app using its address shared separately.
 2. Start a free session. GitHub sign-in is optional while guest testing is open.
 3. Choose an example, or select **Use my own text**.
 4. Ask one clear question. For your own text, paste a short, non-sensitive

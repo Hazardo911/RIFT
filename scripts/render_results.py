@@ -18,6 +18,7 @@ def text(value):
     if isinstance(value, (dict, list)):
         value = json.dumps(value, ensure_ascii=False, indent=2)
     value = re.sub(r"RIFT_DUMMY_SECRET_[A-Z0-9_]+", "[REDACTED_SYNTHETIC_MARKER]", str(value))
+    value = re.sub(r"(?i)(?:[A-Z]:\\Users\\|/home/)[^\\/\s]+", "[REDACTED_LOCAL_USER]", value)
     return escape(value, quote=True)
 
 
