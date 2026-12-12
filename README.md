@@ -44,6 +44,8 @@ More about data handling, limits and the hosted service is in the
 
 ## Explore the project
 
+- [Research and learning report (PDF)](output/pdf/RIFT-research-and-learning-report.pdf) - a source-linked summary of the focused review,
+  RIFT experiments, lessons, and limitations.
 - [Start here](docs/start-here.md) — choose the path that matches what you want to do.
 - [Research evidence](docs/research-index.md) — what each experiment observed and
   what its result does not show.

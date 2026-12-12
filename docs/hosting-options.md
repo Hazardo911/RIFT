@@ -1,4 +1,4 @@
-﻿# Hosting decision Ã¢â‚¬â€ 24 November 2026
+﻿# Hosting decision - 24 November 2026
 
 RIFT is a Python service with SQLite for local use, PostgreSQL for hosted
 accounts and job records, and a background job runner. The hosted beta address is

@@ -1,3 +1,4 @@
 
 # Trusted record digests cover exact bytes on every checkout.
 trusted_records/*.json text eol=lf
+*.pdf binary
